@@ -278,6 +278,9 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   vídeo, "Tenho um código" troca a compra pelo resgate (função pública `resgatar-codigo`, até 8 erros por IP a cada
   15 min, resgate atômico na função SQL `resgatar_codigo`). O resgate cria um pedido `origem: codigo`, valor 0, pago, e
   manda o e-mail de sempre. Métricas: vendas e arrecadado somam códigos vendidos (pelo valor da venda), sem contar o resgate.
+  **Cortesia não é venda (30/11/2026):** códigos com `metodo: cortesia` ficam fora de vendas, arrecadado, compradores,
+  vídeos vendidos e mais vendidos (e seus resgates também); aparecem à parte como "Cortesias" no painel (`codigos.cortesias`,
+  `totais.codigos_cortesia`). Continuam contando em "a resgatar", porque ainda viram vídeo.
   Primeiro lote: 25 códigos (24/11/2026), preço no I Dá-lhe Samba R$ 35.
 - **Pix dentro da galeria (26/11/2026):** a janela do vídeo tem "Pagar com Pix" (principal) e "Pagar com cartão".
   Pix: `criar-checkout` com `metodo: "pix"` cria o pagamento direto em `/v1/payments` (vence em 30 min,

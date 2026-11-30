@@ -449,7 +449,8 @@ function card(b) {
         <div class="leg"><span><i style="background:var(--ink-2)"></i>Pix ${num(b.pix)}</span><span><i style="background:#6d6461"></i>Cartão ${num(b.cartao)}</span>${b.dinheiro ? `<span><i style="background:#3d3735"></i>Dinheiro ${num(b.dinheiro)}</span>` : ""}</div></div>` : ""}
       ${b.por_dia.length ? `<div><div class="linha"><span>Vendas por dia</span><b>${num(b.por_dia.length)} ${b.por_dia.length === 1 ? "dia" : "dias"} com venda</b></div>
         <div class="spark">${b.por_dia.map((d) => `<i style="height:${Math.max(8, (d.n / maxDia) * 100)}%" data-tip="${diaCurto(d.dia)}: ${d.n} ${d.n === 1 ? "venda" : "vendas"} · ${brl(d.valor)}"></i>`).join("")}</div></div>` : ""}
-      ${b.codigos && b.codigos.vendidos ? `<div class="linha"><span>Códigos vendidos no baile</span><b>${num(b.codigos.vendidos)} · ${brl(b.codigos.receita_centavos)} · ${num(b.codigos.a_resgatar)} a resgatar</b></div>` : ""}
+      ${b.codigos && (b.codigos.vendidos || b.codigos.cortesias) ? `<div class="linha"><span>Códigos vendidos no baile</span><b>${num(b.codigos.vendidos)} · ${brl(b.codigos.receita_centavos)} · ${num(b.codigos.a_resgatar)} a resgatar</b></div>` : ""}
+      ${b.codigos && b.codigos.cortesias ? `<div class="linha"><span>Cortesias (não contam como venda)</span><b>${num(b.codigos.cortesias)} · ${num(b.codigos.cortesias_resgatadas || 0)} resgatadas</b></div>` : ""}
       <div class="linha"><span>Pediram aviso (Me avise)</span><b>${num(b.avisos ? b.avisos.total : 0)}${b.avisos && b.avisos.pendentes ? ` · ${num(b.avisos.pendentes)} a avisar` : ""}</b></div>
       <div class="linha"><span>Checkouts online</span><b>${num(b.checkouts)} (${pct(b.vendas_online, b.checkouts)}% viraram venda)</b></div>
       <div class="linha"><span>Downloads</span><b>${num(b.downloads)}</b></div>
@@ -484,7 +485,7 @@ const reaisCampo = (c) => (c / 100).toLocaleString("pt-BR");
 
 function resumoCodigos() {
   const t = D.totais;
-  $("#codResumo").innerHTML = [["Em estoque", num(t.codigos_estoque || 0)], ["Vendidos", num(t.codigos_vendidos || 0)], ["A resgatar", num(t.codigos_a_resgatar || 0)],
+  $("#codResumo").innerHTML = [["Em estoque", num(t.codigos_estoque || 0)], ["Vendidos", num(t.codigos_vendidos || 0)], ["Cortesias", num(t.codigos_cortesia || 0)], ["A resgatar", num(t.codigos_a_resgatar || 0)],
     ["Arrecadado", brl(D.bailes.reduce((s, b) => s + ((b.codigos && b.codigos.receita_centavos) || 0), 0))]].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
 }
 
