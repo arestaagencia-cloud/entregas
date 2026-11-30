@@ -401,10 +401,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   "subindo"/"demorando". O telão do app lê o site a cada 10 s e também a fila do editor (vídeo publicado vira
   "Já disponível" na hora). Vídeo que não tocou no telão (ainda sendo copiado do cartão ou com erro) volta a ser tentado quando o tamanho
   do arquivo muda ou a cada 20 s (antes ficava pulado até reabrir o telão).
-- **Baile de teste "planet-teste" (25/11/2026):** "Baile Teste - Aula de Samba Planet", vídeo R$ 2 (de R$ 5), código R$ 2,
-  galeria `/bailes/planet-teste/`, Drive "Baile Teste - Aula de Samba Planet - 25-11-26" (`1YMqavplEyWNO99xs8nIW6KzkTUtaNZ3_`,
-  link público; Capas/Prévias/Finais dentro). Logo colorido (só para teste). Telão mostra "de R$ X" riscado quando há
-  preço cheio (`preco_cheio_centavos` no site; `preco_cheio` nos ajustes do baile no app).
+- **Baile de teste "planet-teste":** usado em 25/11/2026 para testar tudo antes do I Dá-lhe Samba e **apagado em
+  30/11/2026** a pedido da Aresta (evento, vídeos, pedidos de teste e "Me avise" no Supabase; galeria do site; entrada
+  no telão do app). A pasta dele no Google Drive não foi apagada (regra: nunca apagar arquivos do Drive). O telão continua
+  mostrando "de R$ X" riscado quando há preço cheio (`preco_cheio_centavos`).
 - **Situação por vídeo no telão + "Me avise" separado (25/11/2026):** cada baile tem `/bailes/<pasta>/avise/` (mesmo
   `galeria_template.html` com `{{MODO}}=avise`: só o formulário, sempre genérico, sem número de vídeo; `?de=telao` grava `origem: telao`).
   A galeria não mostra mais o formulário: no "Em breve" há o botão "Quero ser avisado" (→ `/avise/`); `?avise=1` antigo

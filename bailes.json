@@ -1,14 +1,6 @@
 {
   "galerias": [
     {
-      "pasta": "planet-teste",
-      "evento": "planet-teste",
-      "parceiro": {
-        "nome": "Planet",
-        "logo": "logo-cliente.png"
-      }
-    },
-    {
       "pasta": "idalhesamba",
       "evento": "da-lhe-samba",
       "parceiro": {
