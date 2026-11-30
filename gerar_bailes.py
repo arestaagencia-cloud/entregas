@@ -19,7 +19,9 @@ logo = (RAIZ / "assets/logo-mark.b64").read_text().strip()
 
 galerias = json.loads((RAIZ / "bailes.json").read_text())["galerias"]
 
-hub = (RAIZ / "bailes_template.html").read_text().replace("{{LOGO}}", logo)
+logos = {g["evento"]: f'/bailes/{g["pasta"]}/{g["parceiro"]["logo"]}' for g in galerias if (g.get("parceiro") or {}).get("logo")}
+hub = (RAIZ / "bailes_template.html").read_text().replace("{{LOGO}}", logo).replace(
+    "{{LOGOS}}", json.dumps(logos, ensure_ascii=False).replace("</", "<\\/"))
 (DOCS / "painel").mkdir(parents=True, exist_ok=True)
 (DOCS / "painel" / "index.html").write_text(hub)
 print(DOCS / "painel" / "index.html")

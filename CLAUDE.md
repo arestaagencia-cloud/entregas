@@ -249,6 +249,11 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 - **Interna `/bailes/painel/`** (`bailes_template.html`, login Google igual ao HUB): métricas e códigos. Aparece no HUB
   como card na coluna **Freelancers**, vindo de `hub.json` → `extras` (url `/bailes/painel/`; `gerar_hub.py` leva a
   lista para os dados cifrados e `cardExtra()` em `hub_template.html` desenha o card). Capa do card: `docs/bailes/capa.jpg`.
+- **Organização do painel interno (30/11/2026):** abertura com mosaico das capas de TODOS os bailes (vídeos lidos pela
+  chave pública, intercalados por baile; baile novo entra sozinho; sem vídeos, fica sem mosaico), depois números,
+  Desempenho por baile, Coberturas e, por último, Códigos de resgate. Card do baile mostra o logo do parceiro (de
+  `bailes.json`, injetado como `LOGOS` por `gerar_bailes.py`) e a linha "Vendidos" com todos os números vendidos em ordem
+  (Nº 03 · Nº 12), sem a quantidade (`mais_vendidos` da função agora vem sem limite).
 - **Números ao vivo:** função `painel-bailes` do Supabase (projeto `arestagencia-bailes`, id `jlogxdjttufiiikiezfe`).
   A página manda o token Google no cabeçalho `x-google-token`; a função só responde se essa conta abre a
   "Chave do Hub" no Drive (mesmo controle de acesso do HUB). Devolve totais e, por baile: vídeos publicados,

@@ -55,7 +55,18 @@
   .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
 
   /* abertura */
-  .hero{padding:clamp(40px,8vh,84px) 0 8px;text-align:center}
+  .hero{position:relative;padding:clamp(40px,8vh,84px) 0 8px;text-align:center}
+  .hero.com-mos{margin:0 calc(50% - 50vw);padding:clamp(90px,22vh,220px) clamp(16px,4vw,48px) clamp(28px,5vh,48px);min-height:min(62svh,560px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  .hero > *:not(.mosaic){position:relative;z-index:2}
+  .mosaic{position:absolute;inset:-60px -20px;display:flex;gap:8px;z-index:0}
+  .mcol{flex:1;display:flex;flex-direction:column;gap:8px;animation:drift 70s ease-in-out infinite alternate}
+  .mcol:nth-child(even){animation-direction:alternate-reverse;margin-top:-110px}
+  .mtile{width:100%;aspect-ratio:9/16;border-radius:6px;background:#141210 center/cover no-repeat;flex:none;opacity:0;transition:opacity .8s}
+  .mtile.ok{opacity:1}
+  @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-160px)}}
+  @media (prefers-reduced-motion:reduce){.mcol{animation:none}}
+  .hero.com-mos::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,4,4,.8) 0%,rgba(4,4,4,.5) 30%,rgba(4,4,4,.7) 65%,var(--bg,#040404) 100%)}
+  .hero.com-mos .eyebrow{color:var(--ink-2)}
   .eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--muted)}
   .hero h1{font-weight:700;font-size:clamp(44px,9vw,112px);line-height:.9;letter-spacing:.03em;margin:14px -.03em 0 0;text-transform:uppercase}
   .hero h2{font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.8vw,34px);color:var(--ink-2);margin-top:14px}
@@ -92,7 +103,9 @@
   /* cards de baile */
   .bailes{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
   .baile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-  .baile-h{padding:20px 20px 0}
+  .baile-h{padding:20px 20px 0;display:flex;align-items:flex-start;gap:14px}
+  .baile-h .tx{flex:1;min-width:0}
+  .baile-h .logo-ev{flex:none;max-width:110px;max-height:52px;width:auto;height:auto;object-fit:contain;opacity:.92}
   .baile-h .k{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
   .st{display:inline-flex;align-items:center;gap:6px;letter-spacing:.08em}
   .st i{width:7px;height:7px;border-radius:50%;background:#6fbf8b}
@@ -222,25 +235,14 @@
 </header>
 
 <main class="wrap" id="app" hidden>
-  <section class="hero">
+  <section class="hero" id="hero">
+    <div class="mosaic" id="mosaic" aria-hidden="true"></div>
     <div class="eyebrow">Painel interno · Coberturas</div>
     <h1>Bailes</h1>
     <h2>Todos os bailes que <em>já cobrimos</em></h2>
   </section>
   <div class="kpis" id="kpis"></div>
   <div id="avisos"></div>
-
-  <section class="secao">
-    <div class="sec-h"><h3>Códigos de resgate</h3><span>valem para qualquer baile</span></div>
-    <div class="cod-resumo">
-      <div class="cod-nums" id="codResumo"></div>
-      <div class="cod-acoes">
-        <p>O baile é escolhido na hora da venda e os valores somam para ele. Cartões que sobrarem servem no próximo baile.</p>
-        <button class="btn ouro" type="button" data-codigos="1">Vender e gerenciar códigos</button>
-        <a class="btn sec" href="/bailes/" target="_blank" rel="noopener">Página pública dos bailes</a>
-      </div>
-    </div>
-  </section>
 
   <section class="secao">
     <div class="sec-h"><h3>Desempenho por baile</h3>
@@ -255,6 +257,18 @@
     <div class="sec-h"><h3>Coberturas</h3><span id="nBailes"></span></div>
     <div class="bailes" id="lista"></div>
   </section>
+  <section class="secao">
+    <div class="sec-h"><h3>Códigos de resgate</h3><span>valem para qualquer baile</span></div>
+    <div class="cod-resumo">
+      <div class="cod-nums" id="codResumo"></div>
+      <div class="cod-acoes">
+        <p>O baile é escolhido na hora da venda e os valores somam para ele. Cartões que sobrarem servem no próximo baile.</p>
+        <button class="btn ouro" type="button" data-codigos="1">Vender e gerenciar códigos</button>
+        <a class="btn sec" href="/bailes/" target="_blank" rel="noopener">Página pública dos bailes</a>
+      </div>
+    </div>
+  </section>
+
   <footer>ArestAgência - Produção de Conteúdo<br><span id="gerado"></span></footer>
 </main>
 <div class="cod" id="cod" role="dialog" aria-modal="true" aria-labelledby="codT">
@@ -338,6 +352,8 @@ const CONF = {
   google: "256356066322-476aa8jqbm3o19838bbuob4njl62cahr.apps.googleusercontent.com", // hub.json -> google_client_id
   api: "https://jlogxdjttufiiikiezfe.supabase.co/functions/v1/painel-bailes",
 };
+const LOGOS = {"da-lhe-samba": "/bailes/idalhesamba/logo-cliente.png"}; // de bailes.json (gerar_bailes.py): slug do evento -> logo do parceiro
+const SUPA = { url: "https://jlogxdjttufiiikiezfe.supabase.co", chave: "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const brl = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: c % 100 ? 2 : 0 });
@@ -394,8 +410,37 @@ async function carregar() {
 }
 $("#atualizar").onclick = () => carregar().catch(() => {});
 
+// Mosaico da abertura: capas de todos os bailes cobertos, intercaladas (baile novo entra sozinho).
+let MOS = null;
+async function mosaico() {
+  if (MOS) return;
+  MOS = [];
+  try {
+    const r = await fetch(`${SUPA.url}/rest/v1/videos?select=id,evento_id&order=ordem.asc,codigo.asc`, { headers: { apikey: SUPA.chave } });
+    if (!r.ok) return;
+    const vs = await r.json(), por = new Map();
+    vs.forEach((v) => { if (!por.has(v.evento_id)) por.set(v.evento_id, []); por.get(v.evento_id).push(v); });
+    const grupos = [...por.values()];
+    for (let i = 0; grupos.some((g) => i < g.length); i++) grupos.forEach((g) => { if (g[i]) MOS.push(g[i]); });
+  } catch { return; }
+  if (!MOS.length) return;
+  const m = $("#mosaic"); $("#hero").classList.add("com-mos");
+  const cols = innerWidth < 700 ? 4 : 9, porCol = 6;
+  for (let c = 0; c < cols; c++) {
+    const col = document.createElement("div"); col.className = "mcol";
+    for (let i = 0; i < porCol; i++) {
+      const v = MOS[(c * porCol + i * 3 + c) % MOS.length], t = document.createElement("div"); t.className = "mtile";
+      const im = new Image(); im.onload = () => { t.style.backgroundImage = `url("${im.src}")`; t.classList.add("ok"); };
+      im.src = `${SUPA.url}/functions/v1/capa?v=${encodeURIComponent(v.id)}&w=300`;
+      col.appendChild(t);
+    }
+    m.appendChild(col);
+  }
+}
+
 function desenhar() {
   $("#carregando").hidden = true; $("#topo").hidden = false; $("#app").hidden = false;
+  mosaico();
   const u = D.usuario || {}; $("#quem").textContent = u.displayName || u.emailAddress || "";
   const t = D.totais, B = D.bailes;
   const ticketMedio = t.vendas ? Math.round(t.receita_centavos / t.vendas) : 0;
@@ -432,10 +477,10 @@ function card(b) {
   const metodo = b.pix + b.cartao + (b.dinheiro || 0);
   const maxDia = Math.max(1, ...b.por_dia.map((d) => d.n));
   return `<article class="baile">
-    <div class="baile-h">
+    <div class="baile-h"><div class="tx">
       <div class="k">${dataBR(b.data)}${b.local ? ` · ${esc(b.local)}` : ""} <span class="st ${b.aberto ? "" : "fechado"}"><i></i>${b.aberto ? "Galeria aberta" : "Galeria fechada"}</span></div>
       <h4>${esc(b.nome)}</h4>
-    </div>
+    </div>${LOGOS[b.slug] ? `<img class="logo-ev" src="${esc(LOGOS[b.slug])}" alt="${esc(b.nome)}" loading="lazy">` : ""}</div>
     <div class="nums">
       <div><span>Vídeos</span><b>${num(b.videos)}</b></div>
       <div><span>Vendas</span><b>${num(b.vendas)}</b></div>
@@ -455,7 +500,7 @@ function card(b) {
       <div class="linha"><span>Checkouts online</span><b>${num(b.checkouts)} (${pct(b.vendas_online, b.checkouts)}% viraram venda)</b></div>
       <div class="linha"><span>Downloads</span><b>${num(b.downloads)}</b></div>
       ${b.estornos ? `<div class="linha"><span>Estornos</span><b>${num(b.estornos)} · ${brl(b.estornado_centavos)}</b></div>` : ""}
-      ${b.mais_vendidos.length ? `<div class="linha"><span>Mais vendidos</span><b>${b.mais_vendidos.map((m) => `Nº ${esc(m.codigo)} (${m.n})`).join(" · ")}</b></div>` : ""}
+      ${b.mais_vendidos.length ? `<div class="linha"><span>Vendidos</span><b>${b.mais_vendidos.map((m) => String(m.codigo || "")).filter(Boolean).sort((x, y) => x.localeCompare(y, "pt-BR", { numeric: true })).map((c) => `Nº ${esc(c)}`).join(" · ")}</b></div>` : ""}
     </div>
     <div class="baile-f">
       <a class="btn pri" href="${esc(b.link)}" target="_blank" rel="noopener">Abrir galeria →</a>
