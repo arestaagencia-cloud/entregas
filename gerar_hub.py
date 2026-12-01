@@ -110,7 +110,26 @@ def sigla(nome):
     return "".join("&" if p == "&" else p[0].upper() for p in ps)[:3] or nome[:2].upper()
 
 
-def metricas(cfgs, paineis):
+def videos_bailes():
+    """Vídeos entregues no Hub de Bailes (Supabase, chave pública: a mesma que as galerias usam).
+    Sem rede ou sem acesso, volta vazio e o HUB segue só com os painéis."""
+    import re
+    try:
+        t = (RAIZ / "bailes_template.html").read_text()
+        url = re.search(r'SUPA = \{ url: "([^"]+)", chave: "([^"]+)"', t)
+        base, chave = url.group(1), url.group(2)
+        def get(caminho):
+            req = urllib.request.Request(f"{base}/rest/v1/{caminho}", headers={"apikey": chave, "Authorization": f"Bearer {chave}"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        vids = get("videos?select=id,evento_id,criado_em,ativo")
+        return [v for v in vids if v.get("ativo") is not False]
+    except Exception as e:  # noqa: BLE001
+        print(f"Bailes: não consegui ler os vídeos ({e}); seguem fora das métricas.")
+        return []
+
+
+def metricas(cfgs, paineis, extras=None):
     """Números da casa para a área de Métricas e o calendário de uploads."""
     hoje = datetime.now(timezone(timedelta(hours=-3)))
     tudo = [(c, i) for c, p in zip(cfgs, paineis) for i in c.get("itens", [])]
@@ -130,8 +149,26 @@ def metricas(cfgs, paineis):
             u = ups.setdefault((i["up"], p["nome"], i["cliente"]), {"d": i["up"], "p": p["nome"], "c": i["cliente"],
                                                                    "url": p["url"], "video": 0, "foto": 0, "carrossel": 0})
             u[i["tipo"]] += 1
-    return {"total": len(tudo), "videos": conta("video"), "fotos": conta("foto"), "carrosseis": conta("carrossel"),
-            "paineis": len(paineis), "meses": por_mes, "clientes": por_cli,
+    nb = 0
+    bailes = next((e for e in (extras or []) if "/bailes/" in e.get("url", "")), None)
+    if bailes:  # vídeos entregues nos bailes entram na contagem geral e no calendário (dia em que foram publicados)
+        vb = videos_bailes()
+        nb = len(vb)
+        for v in vb:
+            if not v.get("criado_em"):
+                continue
+            d = datetime.fromisoformat(v["criado_em"].replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d")
+            u = ups.setdefault((d, bailes["nome"], bailes["nome"]), {"d": d, "p": bailes["nome"], "c": bailes["nome"],
+                                                                    "url": bailes["url"], "video": 0, "foto": 0, "carrossel": 0})
+            u["video"] += 1
+            ym = d[:7]
+            for pm in por_mes:
+                if pm["ym"] == ym:
+                    pm["n"] += 1
+        if nb:
+            print(f"Bailes: {nb} vídeos entram nas métricas do HUB.")
+    return {"total": len(tudo) + nb, "videos": conta("video") + nb, "fotos": conta("foto"), "carrosseis": conta("carrossel"),
+            "paineis": len(paineis) + (1 if nb else 0), "bailes": nb, "meses": por_mes, "clientes": por_cli,
             "uploads": sorted(ups.values(), key=lambda u: u["d"], reverse=True)}
 
 
@@ -289,7 +326,7 @@ def main():
         p["mini"] = sorted(mini, key=lambda f: -(q.get(f, {}).get("rosto") or 0))
         p["mosaico"] = boas
         p["imgLocal"] = bool(p.get("img") and ("c", p["img"]) in prontas)
-    dados = {"paineis": paineis, "metricas": metricas(cfgs, paineis),
+    dados = {"paineis": paineis, "metricas": metricas(cfgs, paineis, hub.get("extras")),
              "gh": {"repo": "arestaagencia-cloud/entregas", "workflow": "atualizar-paineis.yml",
                     "token": os.environ.get("HUB_GH_TOKEN", "").strip() or None},
              "extras": hub.get("extras", []),  # painéis especiais sem Drive (ex.: Hub de Bailes)

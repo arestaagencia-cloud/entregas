@@ -240,6 +240,11 @@ Drive: "Contrato N" (pasta-contêiner, o robô entra nela) > "NN. Tuiuti - Contr
 Equipe Prime: nome começando pela região ("Sudoeste - ...") vira "Sudoeste · Geral" (aparece dentro da região); "Geral" em qualquer trecho do nome = Gerais. Faber ganhou o tópico Periodontia.
 Freelancers (`tipo_cliente: freelancer`): capa do painel com uma imagem só (`capa`; sem ela, usa a miniatura do vídeo horizontal mais recente) e o card no painel interno mostra essa mesma imagem em vez do mosaico.
 
+## Padrão de fontes (01/12/2026)
+Igual ao painel `/bailes/painel/`: **Inter Tight em tudo** (títulos 700 em caixa alta com letter-spacing .03em, eyebrow .42em, números 600 com `font-variant-numeric: tabular-nums`) e **Instrument Serif só na frase de destaque** abaixo do título (regular, cor `--ink-2`). Nada de JetBrains Mono (saiu do HUB). Vale para HUB, painéis e páginas novas.
+
+**Bailes nas métricas do HUB (01/12/2026):** `videos_bailes()` em gerar_hub.py lê pela chave pública do Supabase (a de `bailes_template.html`) os vídeos ativos de bailes abertos e soma em conteúdos/vídeos da abertura do HUB (+1 em painéis ativos) e no calendário (dia de `criado_em`, cliente "Bailes", link `/bailes/painel/`). Sem acesso, segue sem eles. O mosaico da abertura do HUB não pausa mais com o mouse (só fora da tela).
+
 ## Hub de Bailes (desde 24/11/2026)
 Duas páginas, geradas por `python3 gerar_bailes.py`:
 - **Pública `/bailes/`** (`bailes_publico_template.html`): mosaico, bailes com galeria aberta (`eventos.aberto`) do mais
