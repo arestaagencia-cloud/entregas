@@ -17,6 +17,7 @@ colors:
   on-light: "#0b0b0b"
   white: "#ffffff"
   whatsapp: "#25D366"
+  erro: "#ff8b7b"
 typography:
   display:
     fontFamily: "Inter Tight, Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -146,6 +147,7 @@ Cada template é autocontido (CSS e JS inline, sem arquivo compartilhado), porqu
 - `line` #232323 é a borda padrão; `line-2` #3a3a3a a borda no hover; `line-3` #5a5a5a o hover mais forte. Não use cinzas soltos (#333, #555): use esses três.
 - `gold` #F6AD03 é o único destaque: foco do teclado, contador de filtros, palavra em itálico da frase, ação principal no HUB, avisos. Nunca como fundo grande.
 - `accent` #882725 e `accent-dark` #3c1e1e são o vinho da marca: fundo das miniaturas enquanto carregam e detalhes.
+- `erro` #ff8b7b é a cor de mensagens de erro (9:1 sobre o fundo), em todas as páginas como `var(--erro)`.
 - Cores das marcas da Universa e de outros clientes com várias marcas vêm de `CORES` em `gerar_painel.py` (bolinha no chip e no card).
 - Exceções conhecidas: o HUB usa `ink-2` #b9b1ad (mais apagado, revisão de nov/2026) e o relatório usa `line` #262626 (impressão). Não espalhe essas variações para outras páginas.
 
@@ -183,7 +185,8 @@ Cantos: 6px nas peças do mosaico, 10px em campos e controles segmentados, 14px 
 - **Lightbox:** `role="dialog"`, `aria-modal`, nomeado pelo título (`#lbT`). Ao abrir (inclusive carrossel), foco no Fechar; Tab preso dentro; Esc fecha e devolve o foco ao card.
 - **Contador de resultados:** `role="status"` com `aria-live="polite"`.
 - **Áreas de toque:** mínimo de 32px em controles pequenos (limpar busca), 36px nas setas dos filtros, 44 a 48px nos botões do lightbox no celular.
-- **WhatsApp flutuante:** canto inferior direito em painéis e páginas de entrega; não aparece no HUB.
+- **WhatsApp flutuante:** canto inferior direito em painéis e páginas de entrega; não aparece no HUB. No celular entra (desliza e aparece) só quando a abertura sai da maior parte da tela, para não cobrir a barra de filtros.
+- **Número dentro do chip:** opacidade .7 (.78 no chip ativo, 1 no chip sem resultado), sempre acima de 4,5:1.
 
 ## Do's and Don'ts
 
@@ -191,6 +194,7 @@ Cantos: 6px nas peças do mosaico, 10px em campos e controles segmentados, 14px 
 - Faça: respeitar `prefers-reduced-motion` (o mosaico para) e pausar animações fora da tela.
 - Faça: miniaturas do próprio site (`/m/<id>.jpg`) com fallback para o Drive, e `loading="lazy"` na grade.
 - Faça: seleção de texto e cursor de digitação em dourado.
+- Faça: carregar as fontes do Google sem bloquear a página (`rel=preload` + `onload`, com `<noscript>` de reserva).
 - Não: texto abaixo de 11px, opacidade como forma de "desativar" texto, cinzas fora dos tokens.
 - Não: serifada em títulos, números ou meses.
 - Não: pedir centenas de miniaturas direto ao Drive (ele bloqueia com 429).

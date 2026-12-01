@@ -178,11 +178,28 @@ def montar(cfg):
     return dados
 
 
+def enxugar(dados):
+    """Cópia do DATA só com o que a página usa: sem `pasta`, `r` com 3 casas e sem `titulo`
+    quando ele é o nome do arquivo sem a extensão (a página reconstrói)."""
+    out = dict(dados)
+    itens = []
+    for i in dados["itens"]:
+        x = {k: v for k, v in i.items() if k != "pasta"}
+        if isinstance(x.get("r"), float):
+            x["r"] = round(x["r"], 3)
+        if x.get("titulo") == re.sub(r"\.[^.]+$", "", x.get("arquivo", "")):
+            del x["titulo"]
+        itens.append(x)
+    out["itens"] = itens
+    return out
+
+
 def main(caminho):
     cfg = json.loads(Path(caminho).read_text())
     dados = montar(cfg)
     itens = dados["itens"]
     html = (RAIZ / "painel_template.html").read_text()
+    pagina = enxugar(dados)
     logo = (RAIZ / "assets/logo-mark.b64").read_text().strip()
     agora = datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y às %H:%M")
     html = (html.replace("{{TITLE}}", cfg["titulo"]).replace("{{LOGO}}", logo)
@@ -190,7 +207,7 @@ def main(caminho):
                 .replace("{{MARCA_CLASSE}}", "longo" if len(cfg.get("marca", cfg["clientes"][0])) > 9 else "")
                 .replace("{{EYEBROW}}", cfg.get("eyebrow", "Painel de conteúdos"))
                 .replace("{{ATUALIZADO}}", agora)
-                .replace("/*__DATA__*/null", json.dumps(dados, ensure_ascii=False, separators=(",", ":"))))
+                .replace("/*__DATA__*/null", json.dumps(pagina, ensure_ascii=False, separators=(",", ":"))))
     destino = RAIZ / "docs" / cfg["slug"] / "index.html"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(html)

@@ -11,11 +11,11 @@
 <meta name="description" content="Encontre e compre o vídeo da sua dança no baile. Produção ArestAgência.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --bg:#040404; --ink:#F8F4F2; --ink-2:#d9d2ce; --muted:#8f8784;
-    --line:#232323; --card:#0f0f0f; --card-2:#161616; --accent:#882725; --accent-dark:#3c1e1e; --gold:#F6AD03;
+    --line:#232323; --line-2:#3a3a3a; --line-3:#5a5a5a; --erro:#ff8b7b; --card:#0f0f0f; --card-2:#161616; --accent:#882725; --accent-dark:#3c1e1e; --gold:#F6AD03;
     --radius:14px;
     --sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
     --serif:"Instrument Serif",Georgia,serif;
@@ -133,8 +133,8 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:500}
   .btn.pri{background:var(--ink);color:#0b0b0b}
   .btn.ouro{background:var(--gold);color:#0b0b0b;font-weight:600}
-  .btn.sec{border:1px solid #333;color:#fff}
-  .btn.sec:hover{border-color:#555}
+  .btn.sec{border:1px solid var(--line-2);color:#fff}
+  .btn.sec:hover{border-color:var(--line-3)}
   .btn[disabled]{opacity:.6;cursor:wait}
   .btn.bloco{width:100%}
 
@@ -161,7 +161,7 @@
   .form input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);outline:none}
   .form input:focus{border-color:var(--gold)}
   .ajuda{font-size:12px;color:var(--muted);margin-top:6px}
-  .erro{color:#ff8a7a;font-size:14px;margin-top:12px;min-height:1em}
+  .erro{color:var(--erro);font-size:14px;margin-top:12px;min-height:1em}
   .form .btn{margin-top:14px}
   .seguro{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
   #fCartao{margin-top:10px}
@@ -169,7 +169,7 @@
   .entrega-player{position:relative}
   .entrega-player iframe{position:absolute;top:0;left:0;width:540px;height:960px;border:0;background:#000;transform-origin:0 0}
   .entrega-player.cheia{position:fixed;inset:0;z-index:999;width:100vw;height:100svh;max-width:none;margin:0;border:0;border-radius:0;aspect-ratio:auto}
-  .sair-cheia{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:1000;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:26px;line-height:48px;text-align:center;border:1px solid #444}
+  .sair-cheia{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:1000;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:26px;line-height:48px;text-align:center;border:1px solid var(--line-2)}
   .entrega-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
   .entrega-btns .btn{width:100%;min-height:54px;font-size:15px;font-weight:600;white-space:nowrap;padding:12px 14px}
   .entrega-btns svg{width:20px;height:20px;flex:none}

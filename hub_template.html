@@ -235,7 +235,7 @@
   /* calendário */
   .cal{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
   .cal-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-  .cal-h h3{font-size:15px;font-weight:600}
+  .cal-h h2,.cal-h h3{font-size:15px;font-weight:600}
   .dow,.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   .dow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .dia{min-height:74px;border-radius:8px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:#0d0d0d;border:1px solid #1d1d1d}
@@ -354,7 +354,7 @@
   </section>
   <section class="sec" id="upload"><div class="wrap sec-in">
     <div class="up-g">
-      <div class="up-f"><h3 class="sub">Enviar nova entrega</h3>
+      <div class="up-f"><h2 class="sub">Enviar nova entrega</h2>
         <div class="campos">
           <div class="cmp"><label for="cCli">Cliente</label><div class="combo"><input type="text" id="cCli" autocomplete="off" spellcheck="false" placeholder="Digite ou escolha o cliente…" role="combobox" aria-expanded="false" aria-controls="lCli" aria-autocomplete="list"><div class="cb-list" id="lCli" role="listbox" aria-label="Clientes"></div></div><select id="uCli" hidden></select></div>
           <div class="cmp"><label for="cMes">Mês da entrega</label><div class="combo"><input type="text" id="cMes" autocomplete="off" spellcheck="false" placeholder="Ex.: dez 26…" role="combobox" aria-expanded="false" aria-controls="lMes" aria-autocomplete="list"><div class="cb-list" id="lMes" role="listbox" aria-label="Meses"></div></div><select id="uMes" hidden></select></div>
@@ -370,7 +370,7 @@
         </div>
       </div>
       <div class="cal">
-        <div class="cal-h"><div><h3 id="calTit">Uploads</h3></div>
+        <div class="cal-h"><div><h2 id="calTit">Uploads</h2></div>
           <div class="nav-m"><button type="button" id="calAnt" aria-label="Mês anterior">←</button><button type="button" id="calProx" aria-label="Próximo mês">→</button></div></div>
         <div class="dow"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
         <div class="dias" id="dias"></div>
