@@ -254,6 +254,9 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   Desempenho por baile, Coberturas e, por último, Códigos de resgate. Card do baile mostra o logo do parceiro (de
   `bailes.json`, injetado como `LOGOS` por `gerar_bailes.py`) e a linha "Vendidos" com todos os números vendidos em ordem
   (Nº 03 · Nº 12), sem a quantidade (`mais_vendidos` da função agora vem sem limite).
+  Lista "Vendas (N)" no card (01/12/2026): todas as vendas (até 300), com nome completo e e-mail inteiro (painel só da
+  equipe), tabela que rola/arrasta para o lado (`.rolar`; mouse arrasta, celular rola com o dedo) e o "Nº NN" é link
+  para o vídeo FINAL comprado no Drive (`ultimas[].final` = `videos_finais.final_drive_id`).
 - **Números ao vivo:** função `painel-bailes` do Supabase (projeto `arestagencia-bailes`, id `jlogxdjttufiiikiezfe`).
   A página manda o token Google no cabeçalho `x-google-token`; a função só responde se essa conta abre a
   "Chave do Hub" no Drive (mesmo controle de acesso do HUB). Devolve totais e, por baile: vídeos publicados,
