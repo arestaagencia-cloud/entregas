@@ -240,6 +240,9 @@ Drive: "Contrato N" (pasta-contêiner, o robô entra nela) > "NN. Tuiuti - Contr
 Equipe Prime: nome começando pela região ("Sudoeste - ...") vira "Sudoeste · Geral" (aparece dentro da região); "Geral" em qualquer trecho do nome = Gerais. Faber ganhou o tópico Periodontia.
 Freelancers (`tipo_cliente: freelancer`): capa do painel com uma imagem só (`capa`; sem ela, usa a miniatura do vídeo horizontal mais recente) e o card no painel interno mostra essa mesma imagem em vez do mosaico.
 
+## Sistema visual e acessibilidade (DESIGN.md, 01/12/2026)
+Cores, fontes, cantos e regras de componentes estão em `DESIGN.md` (fonte da verdade; os templates são autocontidos, então copie os valores de lá). Revisão de 01/12/2026 (audit Impeccable): chips e Tudo/Vídeos/Fotos com `aria-pressed`, linhas de chips como grupo nomeado, lightbox nomeado pelo título e com foco no Fechar também no carrossel, contador com `aria-live`, card com nome completo (título, tipo, cliente, mês), chip sem resultado legível (cor `muted`, sem opacidade), busca com 16px no celular (painéis, galeria e página pública dos bailes), setas dos filtros 36px e limpar busca 32px, ícones em SVG no lugar de ‹ › ✕, cinzas soltos viraram `--line-2`/`--line-3`, mosaico com menos imagens no celular e pausado fora da tela, rótulos de 10px dos bailes subiram para 11px. Para conferir à mão: abra um painel no celular e navegue com Tab/Esc no computador.
+
 ## Padrão de fontes (01/12/2026)
 Igual ao painel `/bailes/painel/`: **Inter Tight em tudo** (títulos 700 em caixa alta com letter-spacing .03em, eyebrow .42em, números 600 com `font-variant-numeric: tabular-nums`) e **Instrument Serif só na frase de destaque** abaixo do título (regular, cor `--ink-2`). Nada de JetBrains Mono (saiu do HUB). Vale para HUB, painéis e páginas novas.
 
