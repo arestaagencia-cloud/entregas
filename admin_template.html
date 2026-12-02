@@ -301,6 +301,17 @@
   .fm-mes .mes-t{display:flex;align-items:center;gap:10px}.fm-mes .mes-t h3{font-size:clamp(20px,2.4vw,28px);min-width:190px;text-align:center}
   .fm-mes .dir{display:flex;align-items:center;gap:10px}
   .fm-mes .kpi{background:#0b0b0b}.fm-mes .fbox{background:#0b0b0b}
+  .fm-mes .mes-lanc{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:12px}
+  .fm-mes .mes-lt{font-weight:700;font-size:clamp(18px,2vw,22px);margin-bottom:14px}
+  .fm-mes .lt{background:#0b0b0b}
+  .fm-mes .bsc input{padding-left:36px;height:40px;font-size:16px}.fm-mes .barra-f .sel{width:auto}
+  details.movs>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:32px;border-radius:8px}
+  details.movs>summary::-webkit-details-marker{display:none}
+  details.movs>summary h3{margin:0}
+  details.movs .chev{color:var(--muted);flex:none;transition:transform .2s}
+  details.movs[open] .chev{transform:rotate(180deg)}
+  details.movs[open]>summary{margin-bottom:14px}
+  details.movs>summary:hover .chev{color:var(--ink)}
   .fm-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .fm-g .c2{grid-column:1/-1}
   .fm label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
@@ -591,7 +602,7 @@ function finRender(){
     </div>`};
   $('#areas').innerHTML=`
   <nav class="fin-nav" aria-label="Seções do financeiro"><div class="wrap">
-    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-lanc">Lançamentos</a><a href="#f-res">Reservas</a>
+    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-res">Reservas</a>
     <div class="mesnav"><button type="button" class="ic-b" id="fAnt" aria-label="Mês anterior">${SETA_E}</button><b id="fMes" aria-live="polite">${ymNome(ym)}</b>
       <button type="button" class="ic-b" id="fProx" aria-label="Próximo mês">${SETA_D}</button>${ym!==ymAtual()?'<button type="button" class="btn-s" id="fHoje">Mês atual</button>':''}</div>
   </div></nav>
@@ -606,24 +617,13 @@ function finRender(){
       <div class="seg" role="group" aria-label="Ano">${anos.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${F.anoH===a}">${a}</button>`).join('')}</div></div>
     <div class="hist">${renderHist(F.anoH)}</div>
   </div></section>
-  <section class="f-sec alt" id="f-lanc" aria-labelledby="t-fl"><div class="wrap">
-    <div class="sec-h"><div><div class="kicker">Lançamentos</div><h2 id="t-fl">Entradas e saídas</h2></div>
-      ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
-    <div class="barra-f" role="search">
-      <div class="seg" role="group" aria-label="Tipo">${[['','Tudo'],['entrada','Entradas'],['saida','Saídas']].map(([v,n])=>`<button type="button" data-ft="${v}" aria-pressed="${F.filtro.tipo===v}">${n}</button>`).join('')}</div>
-      <select class="sel" id="fCat" aria-label="Categoria"><option value="">Todas as categorias</option>${F.categorias.filter(c=>!F.filtro.tipo||c.tipo===F.filtro.tipo).map(c=>`<option value="${c.id}"${F.filtro.cat===c.id?' selected':''}>${esc(c.nome)}${F.filtro.tipo?'':c.tipo==='entrada'?' (entrada)':' (saída)'}</option>`).join('')}<option value="sem"${F.filtro.cat==='sem'?' selected':''}>Sem categoria</option></select>
-      <select class="sel" id="fSt" aria-label="Situação"><option value="">Qualquer situação</option>${Object.entries(ST).map(([k,n])=>`<option value="${k}"${F.filtro.status===k?' selected':''}>${n}</option>`).join('')}</select>
-      <label class="bsc">${LUPA}<span class="sr" hidden>Buscar</span><input type="search" id="fQ" placeholder="Buscar pela descrição" value="${esc(F.filtro.q)}" aria-label="Buscar pela descrição"></label>
-      <label class="chk-l"><input type="checkbox" id="fTodos"${F.filtro.todos?' checked':''}>Todos os meses</label>
-    </div>
-    <div id="lista"></div>
-  </div></section>
   <section class="f-sec" id="f-res" aria-labelledby="t-fr"><div class="wrap">
-    <div class="sec-h"><div><div class="kicker">Reservas</div><h2 id="t-fr">Dinheiro guardado</h2></div>
+    <div class="sec-h"><div><div class="kicker">Dinheiro guardado</div><h2 id="t-fr">Reservas</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="mov">+ Movimentação</button>':''}</div>
     ${renderReservas()}
   </div></section>`;
-  graficos(P);renderLista();finEventos();
+  graficos(P);finEventos();
+  const dm=$('details.movs');dm&&(dm.ontoggle=()=>{F.movsAberto=dm.open});
   if(F.janMes&&document.body.contains(F.janMes.bg))F.janMes.pinta();
 }
 
@@ -671,7 +671,15 @@ function mesHTML(ym){const mes=somaMes(ym),sc=saldoConta(ym);
         <div class="fbox"><h3>Entradas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
       </div>
       <div class="fbox" id="fixas">${renderFixas(ym)}</div>
-    </div>`}
+    </div>
+    <div class="mes-lanc"><h3 class="mes-lt" id="mesLanc">Lançamentos do mês</h3>
+    <div class="barra-f" role="search" aria-labelledby="mesLanc">
+      <div class="seg" role="group" aria-label="Tipo">${[['','Tudo'],['entrada','Entradas'],['saida','Saídas']].map(([v,n])=>`<button type="button" data-ft="${v}" aria-pressed="${F.filtro.tipo===v}">${n}</button>`).join('')}</div>
+      <select class="sel" id="fCat" aria-label="Categoria"><option value="">Todas as categorias</option>${F.categorias.filter(c=>!F.filtro.tipo||c.tipo===F.filtro.tipo).map(c=>`<option value="${c.id}"${F.filtro.cat===c.id?' selected':''}>${esc(c.nome)}${F.filtro.tipo?'':c.tipo==='entrada'?' (entrada)':' (saída)'}</option>`).join('')}<option value="sem"${F.filtro.cat==='sem'?' selected':''}>Sem categoria</option></select>
+      <select class="sel" id="fSt" aria-label="Situação"><option value="">Qualquer situação</option>${Object.entries(ST).map(([k,n])=>`<option value="${k}"${F.filtro.status===k?' selected':''}>${n}</option>`).join('')}</select>
+      <label class="bsc">${LUPA}<span class="sr" hidden>Buscar</span><input type="search" id="fQ" placeholder="Buscar pela descrição" value="${esc(F.filtro.q)}" aria-label="Buscar pela descrição"></label>
+    </div>
+    <div id="lista"></div></div>`}
 function abrirMes(ym){
   F.ym=ym;
   const {bg,fechar}=janela(`<div class="fm fm-mes" role="dialog" aria-modal="true" aria-labelledby="mesT">
@@ -679,13 +687,21 @@ function abrirMes(ym){
       <div class="dir">${F.edita?'<button type="button" class="btn-p" data-mnovo>+ Novo lançamento</button>':''}<button type="button" class="ic-b" data-fechar aria-label="Fechar">${X}</button></div></div>
     <div id="mesCorpo"></div></div>`,'[data-fechar]');
   F.janMes={bg,fechar};
-  const pinta=()=>{bg.querySelector('#mesT').textContent=ymNome(F.ym);bg.querySelector('#mesCorpo').innerHTML=mesHTML(F.ym)};pinta();F.janMes.pinta=pinta;
+  F.filtro.todos=false;
+  const pinta=()=>{bg.querySelector('#mesT').textContent=ymNome(F.ym);bg.querySelector('#mesCorpo').innerHTML=mesHTML(F.ym);renderLista();
+    bg.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{F.filtro.tipo=b.dataset.ft;F.filtro.cat='';F.lim=120;pinta();bg.querySelector(`[data-ft="${b.dataset.ft}"]`).focus()});
+    bg.querySelector('#fCat').onchange=e=>{F.filtro.cat=e.target.value;F.lim=120;renderLista()};
+    bg.querySelector('#fSt').onchange=e=>{F.filtro.status=e.target.value;F.lim=120;renderLista()};
+    bg.querySelector('#fQ').oninput=e=>{F.filtro.q=e.target.value;F.lim=120;clearTimeout(renderLista.t);renderLista.t=setTimeout(renderLista,180)}};
+  pinta();F.janMes.pinta=pinta;
   bg.addEventListener('click',e=>{
     const m=e.target.closest('[data-mes]');if(m){F.ym=ymMais(F.ym,+m.dataset.mes);finRender();pinta();return}
     if(e.target.closest('[data-mnovo]')){abrirLanc(null);return}
     const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
     if(e.target.id==='fxEdit'){editarFixas();return}
-    const vc=e.target.closest('[data-vcat]');if(vc){fechar();F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.filtro.todos=false;finRender();$('#f-lanc').scrollIntoView({behavior:'smooth'});return}
+    const ln=e.target.closest('[data-lanc]');if(ln){abrirLanc(F.lancamentos.find(l=>l.id===ln.dataset.lanc));return}
+    if(e.target.id==='fMais'){F.lim+=120;renderLista();return}
+    const vc=e.target.closest('[data-vcat]');if(vc){F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.lim=120;pinta();bg.querySelector('.mes-lanc').scrollIntoView({behavior:'smooth',block:'start'});return}
   });
 }
 
@@ -762,6 +778,7 @@ function linhaL(l){const c=F.cat[l.categoria_id],b=F.ban[l.banco_id],sinal=l.tip
   return `<button type="button" class="ln" data-lanc="${l.id}"><span class="d">${esc(l.descricao)}</span><span class="v${l.tipo==='saida'?'':''}">${l.tipo==='entrada'?'+ ':'− '}${brl(+l.valor).replace('R$ ','R$ ')}</span>
     <span class="m"><i style="background:${COR[l.tipo]}"></i>${esc(c?c.nome:'Sem categoria')}${b?` · ${esc(b.nome)}`:''}${l.competencia!==l.data.slice(0,7)?` · conta em ${MC3(l.competencia)}`:''}${l.status!=='pago'?` <span class="st">${ST[l.status]}</span>`:''}</span><span></span></button>`}
 function renderLista(){
+  if(!$('#lista'))return;
   const L=filtrados().sort((a,b)=>b.data.localeCompare(a.data)),e=L.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+ +l.valor,0),s=L.filter(l=>l.tipo==='saida').reduce((x,l)=>x+ +l.valor,0);
   let h=`<div class="lt-res" aria-live="polite"><span><b>${plural(L.length,'lançamento','lançamentos')}</b>${F.filtro.todos?'':` em ${ymNome(F.ym).toLowerCase()}`}</span><span>Entradas <b>${brl(e)}</b></span><span>Saídas <b>${brl(s)}</b></span></div>`;
   if(!L.length){$('#lista').innerHTML=h+'<div class="lt"><p class="vazio" style="padding:18px">Nenhum lançamento com esses filtros.</p></div>';return}
@@ -777,9 +794,9 @@ function renderReservas(){
   const movs=F.movs.slice(0,40);
   return `<div class="lt-res"><span>Total guardado <b>${brl(tot)}</b></span></div><div class="res-g">${cards}</div>
     ${F.movs.length?'<div class="fbox" style="margin-top:12px"><h3>Saldo guardado ao longo do tempo <small>aplicações menos resgates</small></h3><div class="graf" id="g-res"></div></div>':''}
-    <div class="fbox" style="margin-top:12px"><h3>Movimentações <small>${plural(F.movs.length,'registro','registros')}</small></h3>
+    <details class="fbox movs" style="margin-top:12px"${F.movsAberto?' open':''}><summary><h3>Movimentações <small>${plural(F.movs.length,'registro','registros')}</small></h3><svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
     ${movs.length?`<div class="lt" style="border:0">${movs.map(m=>`<button type="button" class="ln" data-mov="${m.id}"><span class="d">${esc(m.descricao||(m.tipo==='aplicacao'?'Aplicação':'Resgate'))}</span><span class="v">${m.tipo==='aplicacao'?'+ ':'− '}${brl(+m.valor)}</span>
-      <span class="m">${dataBR(m.data)} · ${esc(F.res[m.reserva_id]?.nome||'')} · ${m.tipo==='aplicacao'?'Aplicação':'Resgate'}${m.status!=='pago'?` <span class="st">${ST[m.status]}</span>`:''}</span><span></span></button>`).join('')}</div>`:'<p class="vazio">Nenhuma movimentação.</p>'}</div>`;
+      <span class="m">${dataBR(m.data)} · ${esc(F.res[m.reserva_id]?.nome||'')} · ${m.tipo==='aplicacao'?'Aplicação':'Resgate'}${m.status!=='pago'?` <span class="st">${ST[m.status]}</span>`:''}</span><span></span></button>`).join('')}</div>`:'<p class="vazio">Nenhuma movimentação.</p>'}</details>`;
 }
 
 // ---------- eventos ----------
@@ -790,16 +807,10 @@ function finEventos(){
   document.querySelectorAll('[data-novo]').forEach(b=>b.onclick=()=>b.dataset.novo==='lanc'?abrirLanc(null):abrirMov(null));
   document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{F.per=b.dataset.per;const y=scrollY;finRender();scrollTo(0,y)});
   document.querySelectorAll('[data-ano]').forEach(b=>b.onclick=()=>{F.anoH=b.dataset.ano;document.querySelectorAll('[data-ano]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.hist').innerHTML=renderHist(F.anoH)});
-  document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{F.filtro.tipo=b.dataset.ft;F.filtro.cat='';F.lim=120;
-    const y=scrollY;finRender();scrollTo(0,y)});
-  $('#fCat').onchange=e=>{F.filtro.cat=e.target.value;F.lim=120;renderLista()};
-  $('#fSt').onchange=e=>{F.filtro.status=e.target.value;F.lim=120;renderLista()};
-  $('#fQ').oninput=e=>{F.filtro.q=e.target.value;F.lim=120;clearTimeout(renderLista.t);renderLista.t=setTimeout(renderLista,180)};
-  $('#fTodos').onchange=e=>{F.filtro.todos=e.target.checked;F.lim=120;renderLista()};
   $('#areas').onclick=e=>{
     const ln=e.target.closest('[data-lanc]');if(ln){abrirLanc(F.lancamentos.find(l=>l.id===ln.dataset.lanc));return}
     const mv=e.target.closest('[data-mov]');if(mv){abrirMov(F.movs.find(m=>m.id===mv.dataset.mov));return}
-    const vc=e.target.closest('[data-vcat]');if(vc){F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.filtro.todos=false;const y=scrollY;finRender();scrollTo(0,y);$('#f-lanc').scrollIntoView({behavior:'smooth'});return}
+    const vc=e.target.closest('[data-vcat]');if(vc){F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.lim=120;abrirMes(F.ym);setTimeout(()=>{const m=document.querySelector('.fm-mes .mes-lanc');m&&m.scrollIntoView({block:'start'})},30);return}
     const hc=e.target.closest('[data-ym]');if(hc){const ym=hc.dataset.ym;F.ym=ym;F.lim=120;finRender();const c=$(`[data-ym="${ym}"]`);c&&c.focus();abrirMes(ym);return}
     const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
     if(e.target.id==='fMais'){F.lim+=120;renderLista();return}
