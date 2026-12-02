@@ -312,6 +312,29 @@
   details.movs[open] .chev{transform:rotate(180deg)}
   details.movs[open]>summary{margin-bottom:14px}
   details.movs>summary:hover .chev{color:var(--ink)}
+  .imp-b{padding:7px 14px;font-size:13px}
+  .fm.fm-imp{width:min(980px,100%);padding:24px}
+  .imp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px dashed var(--line-3);border-radius:14px;padding:38px 18px;color:var(--ink-2);cursor:pointer;transition:border-color .15s,background .15s}
+  .imp-drop:hover,.imp-drop.on,.imp-drop:focus-within{border-color:var(--gold);background:#0b0b0b}
+  .imp-drop b{font-size:16px;color:var(--ink)}.imp-drop small{font-size:13px;color:var(--muted)}
+  .imp-drop input{position:absolute;width:1px;height:1px;opacity:0}
+  .imp-res{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink-2);margin:4px 0 16px}.imp-res b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .imp-res .du{color:var(--gold)}
+  .imp-sec{margin-top:18px}.imp-sec h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .imp-l{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b0b0b}
+  .imp-r{display:grid;grid-template-columns:62px minmax(0,1fr) 120px minmax(180px,270px);gap:6px 12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}
+  .imp-r:first-child{border-top:0}
+  .imp-r .d{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .imp-r .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .imp-r .t small{display:block;font-size:12px;color:var(--muted)}
+  .imp-r .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .imp-r .v.e{color:#43B38F}
+  .fm .imp-r select,.fm .imp-r input{height:36px;font-size:14px;padding:0 10px}
+  .imp-r.duv select{border-color:var(--gold)}
+  .imp-r .rd{display:flex;gap:6px;min-width:0}.imp-r .rd select{flex:1;min-width:0}.imp-r .rd input{width:104px;flex:none}
+  .imp-ja{margin-top:18px}.imp-ja summary{cursor:pointer;font-size:13px;color:var(--muted)}
+  .imp-ja .imp-r{grid-template-columns:62px minmax(0,1fr) 120px;opacity:.75}
+  @media (max-width:760px){.imp-r{grid-template-columns:44px minmax(0,1fr) auto}.imp-r>select,.imp-r>.rd{grid-column:2/-1}.imp-r .t{white-space:normal}.fm.fm-imp{padding:18px}.fm-imp .fm-f{flex-wrap:wrap}.fm-imp .fm-f .dir{width:100%}.fm-imp .fm-f .dir .btn-p{flex:1;justify-content:center}}
   .fm-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .fm-g .c2{grid-column:1/-1}
   .fm label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
@@ -603,6 +626,7 @@ function finRender(){
   $('#areas').innerHTML=`
   <nav class="fin-nav" aria-label="Seções do financeiro"><div class="wrap">
     <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-res">Reservas</a>
+    ${F.eu&&F.eu.importa?'<button type="button" class="btn-p imp-b" id="fImp">Importar extrato</button>':''}
     <div class="mesnav"><button type="button" class="ic-b" id="fAnt" aria-label="Mês anterior">${SETA_E}</button><b id="fMes" aria-live="polite">${ymNome(ym)}</b>
       <button type="button" class="ic-b" id="fProx" aria-label="Próximo mês">${SETA_D}</button>${ym!==ymAtual()?'<button type="button" class="btn-s" id="fHoje">Mês atual</button>':''}</div>
   </div></nav>
@@ -619,7 +643,7 @@ function finRender(){
   </div></section>
   <section class="f-sec" id="f-res" aria-labelledby="t-fr"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Dinheiro guardado</div><h2 id="t-fr">Reservas</h2></div>
-      ${F.edita?'<button type="button" class="btn-p" data-novo="mov">+ Movimentação</button>':''}</div>
+</div>
     ${renderReservas()}
   </div></section>`;
   graficos(P);finEventos();
@@ -803,7 +827,7 @@ function finEventos(){
   $('#fAnt').onclick=()=>{F.ym=ymMais(F.ym,-1);F.lim=120;finRender()};
   $('#fProx').onclick=()=>{F.ym=ymMais(F.ym,1);F.lim=120;finRender()};
   $('#fHoje')&&($('#fHoje').onclick=()=>{F.ym=ymAtual();finRender()});
-  document.querySelectorAll('[data-novo]').forEach(b=>b.onclick=()=>b.dataset.novo==='lanc'?abrirLanc(null):abrirMov(null));
+  $('#fImp')&&($('#fImp').onclick=abrirImport);
   document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{F.per=b.dataset.per;const y=scrollY;finRender();scrollTo(0,y)});
   document.querySelectorAll('[data-ano]').forEach(b=>b.onclick=()=>{F.anoH=b.dataset.ano;document.querySelectorAll('[data-ano]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.hist').innerHTML=renderHist(F.anoH)});
   $('#areas').onclick=e=>{
@@ -905,6 +929,81 @@ function abrirMov(m){
     const item={id:novo?undefined:m.id,reserva_id:f.reserva_id.value,tipo:f.tipo.value,valor,data:f.data.value,descricao:f.descricao.value,status:f.status.value};
     try{const j=await finApi('salvar_mov',{item});const i=F.movs.findIndex(x=>x.id===j.item.id);if(i>=0)F.movs[i]=j.item;else F.movs.unshift(j.item);
       F.movs.sort((a,b)=>b.data.localeCompare(a.data));fechar();refazer();toast('Movimentação salva')}catch(er){$('#fmErro').textContent=er.message}});
+}
+// ---------- importar extrato (CSV do Nubank: Data, Valor, Identificador, Descrição) ----------
+// O arquivo é lido aqui no navegador; a função do Supabase classifica (regras privadas + histórico) e grava.
+function lerCSV(txt){
+  txt=txt.replace(/^\uFEFF/,'');const sep=(txt.split(/\r?\n/)[0].match(/;/g)||[]).length>(txt.split(/\r?\n/)[0].match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else c+=ch}
+  row.push(c);if(row.some(x=>x.trim()))rows.push(row);
+  if(!rows.length)throw new Error('O arquivo está vazio.');
+  const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const cab=rows[0].map(norm),ix=n=>cab.indexOf(n);
+  const iD=ix('data'),iV=ix('valor'),iI=ix('identificador'),iT=ix('descricao');
+  if([iD,iV,iI,iT].includes(-1))throw new Error('Esse arquivo não parece o extrato do Nubank em CSV (faltam as colunas Data, Valor, Identificador e Descrição).');
+  return rows.slice(1).map((r,k)=>{
+    const m=String(r[iD]||'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);let v=String(r[iV]||'').trim().replace(/\s|R\$/g,'');
+    if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');
+    if(!m||!isFinite(+v))throw new Error(`A linha ${k+2} do arquivo está num formato que não reconheci.`);
+    return {data:`${m[3]}-${m[2]}-${m[1]}`,valor:+v,id:String(r[iI]||'').trim(),descricao:String(r[iT]||'').trim()}});
+}
+function abrirImport(){
+  let linhas=null,itens=null;const esc_={};
+  const {bg,fechar}=janela(`<div class="fm fm-imp" role="dialog" aria-modal="true" aria-labelledby="fmT">
+    <div class="fm-h"><h3 id="fmT">Importar extrato</h3><button type="button" class="ic-b" data-fechar aria-label="Fechar">${X}</button></div>
+    <div id="impC"></div><p class="fm-erro" id="fmErro" role="alert"></p>
+    <div class="fm-f" id="impF" hidden><button type="button" class="btn-s" id="impOutro">Escolher outro arquivo</button><div class="dir"><button type="button" class="btn-s" data-fechar>Cancelar</button><button type="button" class="btn-p" id="impOk"></button></div></div></div>`,'#impArq');
+  const C=bg.querySelector('#impC'),erro=t=>bg.querySelector('#fmErro').textContent=t||'';
+  const passo1=()=>{linhas=itens=null;bg.querySelector('#impF').hidden=true;erro('');
+    C.innerHTML=`<label class="imp-drop" id="impZona"><input type="file" id="impArq" accept=".csv,text/csv">
+      <b>Escolher o extrato (.csv)</b><small>Arraste o arquivo para cá ou toque para escolher. Extrato do Nubank em CSV, de qualquer período:<br>o que já foi importado antes é ignorado sozinho.</small></label>`;
+    const z=C.querySelector('#impZona'),inp=C.querySelector('#impArq');
+    inp.onchange=()=>inp.files[0]&&ler(inp.files[0]);
+    z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('on')});z.addEventListener('dragleave',()=>z.classList.remove('on'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('on');e.dataTransfer.files[0]&&ler(e.dataTransfer.files[0])});
+    setTimeout(()=>inp.focus(),0)};
+  const ler=async f=>{erro('');
+    if(f.size>3e6)return erro('Arquivo grande demais para um extrato.');
+    try{linhas=lerCSV(await f.text())}catch(e){return erro(e.message)}
+    if(!linhas.length)return erro('Esse extrato não tem nenhum lançamento.');
+    C.innerHTML='<p class="vazio">Conferindo o extrato…</p>';
+    try{itens=(await finApi('importar_previa',{linhas})).itens}catch(e){passo1();return erro(e.message)}
+    passo2()};
+  const catSel=it=>`<select data-cat="${esc(it.ref)}" aria-label="Categoria de ${esc(it.descricao)}">${F.categorias.filter(c=>c.tipo===it.tipo&&(c.ativo||c.id===it.categoria_id)).map(c=>opt(c.id,c.nome,(esc_[it.ref]||{}).categoria_id||it.categoria_id)).join('')}</select>`;
+  const dd=d=>d.slice(8)+'/'+d.slice(5,7);
+  const passo2=()=>{
+    const novos=itens.filter(i=>!i.ja),ja=itens.filter(i=>i.ja),L=novos.filter(i=>i.kind==='lanc'),M=novos.filter(i=>i.kind==='mov');
+    const duv=L.filter(i=>/em d[uú]vida/i.test(F.cat[(esc_[i.ref]||{}).categoria_id||i.categoria_id]?.nome||'')).length;
+    const ds=itens.map(i=>i.data).sort(),soma=t=>L.filter(i=>i.tipo===t).reduce((s,i)=>s+i.valor,0);
+    const como={regra:'pela regra',historico:'pelo histórico',duvida:'sem pista'};
+    C.innerHTML=`<div class="imp-res" aria-live="polite"><span>${dataBR(ds[0])} a ${dataBR(ds[ds.length-1])}</span><span><b>${novos.length}</b> ${novos.length===1?'novo':'novos'}</span>${ja.length?`<span><b>${ja.length}</b> já ${ja.length===1?'importado':'importados'} (fica${ja.length===1?'':'m'} de fora)</span>`:''}${duv?`<span class="du"><b>${duv}</b> em dúvida</span>`:''}<span>Entradas <b>${brl(soma('entrada'))}</b></span><span>Saídas <b>${brl(soma('saida'))}</b></span></div>
+      ${novos.length?'':'<p class="vazio" style="padding:18px 0">Tudo neste extrato já foi importado. Nada a fazer.</p>'}
+      ${L.length?`<div class="imp-sec"><h4>Entradas e saídas · confira as categorias</h4><div class="imp-l">${L.map(i=>{const cid=(esc_[i.ref]||{}).categoria_id||i.categoria_id,d=/em d[uú]vida/i.test(F.cat[cid]?.nome||'');
+        return `<div class="imp-r${d?' duv':''}"><span class="d">${dd(i.data)}</span><span class="t" title="${esc(i.descricao)}">${esc(i.descricao)}<small>${d?'Em dúvida: escolha a categoria':como[i.como]||''}</small></span><span class="v${i.tipo==='entrada'?' e':''}">${i.tipo==='entrada'?'+ ':'− '}${brl(i.valor)}</span>${catSel(i)}</div>`}).join('')}</div></div>`:''}
+      ${M.length?`<div class="imp-sec"><h4>Caixinhas · confira a reserva</h4><div class="imp-l">${M.map(i=>{const e=esc_[i.ref]||{};
+        return `<div class="imp-r"><span class="d">${dd(i.data)}</span><span class="t">${i.tipo==='resgate'?'Resgate':'Aplicação'}<small>${i.tipo==='resgate'?'volta para a conta (conta como entrada do mês)':'sai da conta para a caixinha'}</small></span><span class="v${i.tipo==='resgate'?' e':''}">${i.tipo==='resgate'?'+ ':'− '}${brl(i.valor)}</span>
+        <span class="rd"><select data-res="${esc(i.ref)}" aria-label="Reserva">${i.reserva_id||e.reserva_id?'':'<option value="">Escolha</option>'}${F.reservas.filter(r=>r.ativo).map(r=>opt(r.id,r.nome,e.reserva_id||i.reserva_id)).join('')}</select>${i.tipo==='resgate'?`<input data-rend="${esc(i.ref)}" inputmode="decimal" placeholder="Rendimento" aria-label="Quanto desse resgate é rendimento (opcional)" value="${e.rendimento?String(e.rendimento).replace('.',','):''}">`:''}</span></div>`}).join('')}</div></div>`:''}
+      ${ja.length?`<details class="imp-ja"><summary>${ja.length===1?'Ver o que já estava no sistema':`Ver os ${ja.length} que já estavam no sistema`}</summary><div class="imp-l" style="margin-top:8px">${ja.map(i=>`<div class="imp-r"><span class="d">${dd(i.data)}</span><span class="t">${esc(i.descricao)}</span><span class="v">${brl(i.valor)}</span></div>`).join('')}</div></details>`:''}`;
+    C.querySelectorAll('[data-cat]').forEach(s=>s.onchange=()=>{(esc_[s.dataset.cat]??={}).categoria_id=s.value;const y=C.closest('.fm-bg').scrollTop;passo2();C.closest('.fm-bg').scrollTop=y;C.querySelector(`[data-cat="${CSS.escape(s.dataset.cat)}"]`)?.focus()});
+    C.querySelectorAll('[data-res]').forEach(s=>s.onchange=()=>{(esc_[s.dataset.res]??={}).reserva_id=s.value});
+    C.querySelectorAll('[data-rend]').forEach(s=>s.oninput=()=>{const v=s.value.replace(/\s|R\$/g,'');(esc_[s.dataset.rend]??={}).rendimento=v.includes(',')?+v.replace(/\./g,'').replace(',','.'):+v});
+    const ok=bg.querySelector('#impOk');bg.querySelector('#impF').hidden=false;
+    ok.hidden=!novos.length;ok.textContent=`Importar ${plural(novos.length,'lançamento','lançamentos')}`;
+  };
+  bg.querySelector('#impOutro').onclick=passo1;
+  bg.querySelector('#impOk').onclick=async()=>{const ok=bg.querySelector('#impOk');erro('');
+    const semRes=itens.find(i=>!i.ja&&i.kind==='mov'&&!((esc_[i.ref]||{}).reserva_id||i.reserva_id));
+    if(semRes)return erro('Escolha a reserva de todas as caixinhas.');
+    ok.disabled=true;ok.textContent='Importando…';
+    try{const j=await finApi('importar',{linhas,escolhas:esc_});
+      const ym=itens.map(i=>i.data).sort().pop().slice(0,7);fechar();F.ym=ym;await finCarregar();
+      toast(`${plural(j.lancamentos,'lançamento importado','lançamentos importados')}${j.movimentacoes?` e ${plural(j.movimentacoes,'movimentação','movimentações')} das caixinhas`:''}`);
+      abrirMes(ym);
+    }catch(e){ok.disabled=false;ok.textContent='Tentar de novo';erro(e.message)}};
+  passo1();
 }
 function editarFixas(){
   const linha=f=>`<div class="fx-ed" data-id="${f.id||''}"><input aria-label="Nome" value="${esc(f.nome)}" data-k="nome"><input aria-label="Valor" inputmode="decimal" value="${(+f.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}" data-k="valor">

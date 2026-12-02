@@ -562,7 +562,17 @@ e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/
 abertura ("Entradas <ano>"). Cada lugar diz quanto veio/foi das caixinhas ("inclui R$ X resgatados das caixinhas").
 Média por mês do painel não conta caixinhas nem saldo inicial. Movimentação com `ajuste = true` (acerto de conferência)
 não conta em nada disso nem no saldo em conta, só no saldo da reserva.
-**Extrato mensal do banco (desde nov/2026):** a Aresta manda no chat o CSV do extrato (Data, Valor, Identificador,
+**Importar extrato pela página (02/12/2026):** botão "Importar extrato" no menu do Financeiro, só para quem tem
+`area = 'financeiro_importar'` (nivel editar) em `acessos` (hoje só aresta.amon@gmail.com). O CSV do Nubank é lido no
+navegador (`lerCSV()`, `abrirImport()` no admin_template.html) e vai para a função `financeiro`: `importar_previa`
+classifica (regras da tabela privada `fin_regras` → histórico do mesmo pagador/recebedor → "Em Dúvida"; RDB vira
+movimentação de caixinha com a reserva da última movimentação do mesmo tipo) e marca o que já existe por `ref_banco`;
+a prévia deixa trocar categoria, reserva e informar o rendimento de um resgate; `importar` recalcula tudo no servidor e
+grava (ignora o que já existe). Depois abre a janela do mês para conferir o saldo com o app do banco. Regra nova de
+categoria = linha em `fin_regras` (padrão em regex na descrição do banco, tipo, categoria, ordem), pelo SQL, nunca em
+arquivo. Lançamento manual e "+ Movimentação" saíram (a função também recusa lançamento novo fora do extrato).
+Categoria "Vendas de Bailes" (entrada) criada em 02/12/2026.
+**Extrato mensal do banco (desde nov/2026, antes do botão):** a Aresta mandava no chat o CSV do extrato (Data, Valor, Identificador,
 Descrição). Cada linha vira lançamento com `ref_banco = '<banco>:<Identificador>'` (índice único: reimportar não duplica),
 competência = mês do extrato, status pago. Aplicação/resgate de RDB = movimentação de reserva (não é entrada/saída);
 rendimento do RDB = entrada em "Rendimentos". Categoria: consultar no Supabase como o mesmo pagador/recebedor foi
