@@ -439,11 +439,13 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
-os cards das áreas (2x2 no computador, 1 coluna no celular; fundo escuro texturizado com o nome da área na fonte
+os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
 **August Bold**, de Ellen Luff, em `assets/august-bold.woff2` → `<raiz>/fonts/`; a August só nesses cards). Só aparecem
 os cards das áreas liberadas para a pessoa. Cada área é uma subpágina: `/operacao/` (no ar: atalhos para o HUB de
 entregas, o Hub de bailes e os painéis de clientes, mais "Captações e prazos · Em breve"), `/financeiro/`,
 `/administrativo/`, `/projetos/` (as três "Em breve").
+**Pendente (02/12/2026):** a Aresta quer FOTOGRAFIAS no lugar dos mosaicos nas páginas do Hub (mosaico é só para as
+entregas dos clientes). As fotos chegam depois; até lá o mosaico continua. Próximo passo combinado: organizar área por área.
 Gerado por `gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` + `docs/m/_qualidade.json`:
 - site final: `python3 gerar_admin.py --raiz ../hub --base /` e commit/push no repo `hub`;
 - prévia: `python3 gerar_admin.py` → `docs/admin/` (entregas.arestagencia.com.br/admin/).
