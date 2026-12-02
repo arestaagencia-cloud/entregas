@@ -1,0 +1,20 @@
+name: Financeiro · importar do Notion
+
+# Importa o financeiro do Notion (Nova Organização Financeira) para o Supabase arestagencia-gestao.
+# Pode rodar mais de uma vez: o que já foi importado não é alterado (as edições feitas no Hub ficam).
+# O resultado no log traz só contagens e totais, nenhum lançamento (este repositório é público).
+on: workflow_dispatch
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Importar
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "Sem NOTION_TOKEN"; exit 1; fi
+          R=$(curl -sS -X POST -H "x-notion-token: $NOTION_TOKEN" -w '\n%{http_code}' --max-time 140 \
+            https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/financeiro-importar-notion)
+          echo "RESULTADO: $(echo "$R" | head -n1)"
+          [ "$(echo "$R" | tail -n1)" = "200" ]
