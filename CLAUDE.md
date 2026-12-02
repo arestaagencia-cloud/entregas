@@ -541,6 +541,13 @@ saldo inicial + entradas − saídas pagas até o mês; as reservas NÃO são de
 saldo histórico está errado por falta de organização no começo. **Pendente:** quando a Aresta mandar os dados de
 novembro/2026, o saldo recomeça dali, acertado com o valor real da conta naquele dia (lançamento de ajuste/saldo de
 abertura); `saldoAte()` continua no código para isso.
+**Extrato mensal do banco (desde nov/2026):** a Aresta manda no chat o CSV do extrato (Data, Valor, Identificador,
+Descrição). Cada linha vira lançamento com `ref_banco = '<banco>:<Identificador>'` (índice único: reimportar não duplica),
+competência = mês do extrato, status pago. Aplicação/resgate de RDB = movimentação de reserva (não é entrada/saída);
+rendimento do RDB = entrada em "Rendimentos". Categoria: consultar no Supabase como o mesmo pagador/recebedor foi
+classificado antes de ago/2026 (depois disso quase tudo ficou em "Reembolso Positivo"/"Em Dúvida"); sem pista = "Em Dúvida".
+Gravar pelo SQL direto no Supabase. **Nunca** colocar valores, nomes de pagadores ou o mapa pagador→categoria em arquivo
+deste repositório (é público).
 **Conferência com o Notion (02/12/2026):** workflow "Financeiro · conferir com o Notion" (`financeiro-conferir.yml`) →
 função `financeiro-conferir-notion` grava os resultados das fórmulas do Notion na tabela privada `fin_notion_conferencia`
 (base meses/categorias/reservas). Resultado: 357 entradas e 1.722 saídas, todos os meses iguais centavo por centavo;
