@@ -531,7 +531,7 @@ function renderArea(){
 
 // ================= FINANCEIRO (dados vêm da função "financeiro" do Supabase, só depois do login) =================
 const F={ok:false,ym:null,per:'tudo',anoH:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
-const COR={entrada:'#43B38F',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#9580F0'};   // entradas/saídas/resultado validadas juntas no fundo escuro (dataviz); saldo e reservas são série única
+const COR={entrada:'#43B38F',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#7FD6E6'};   // validadas no fundo escuro (dataviz): caixinhas/reservas em ciano claro, separado do violeta do resultado, do verde, do coral e do dourado
 const MESES_N=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const brl=n=>(n<0?'− ':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const brlK=n=>{const a=Math.abs(n);return a>=1000?(n<0?'−':'')+(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:a>=10000?0:1})+' mil':brl(n)};

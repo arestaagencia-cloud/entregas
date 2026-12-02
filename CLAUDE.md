@@ -561,7 +561,7 @@ ano atual nos filtros), para usar o checklist de contas fixas desde o dia 1.
 extrato/CSV do banco. Lançamentos existentes continuam editáveis (ex.: trocar categoria).
 **Caixinhas em tudo (02/12/2026, pedido da Aresta):** resgate das caixinhas = ENTRADA e aplicação = SAÍDA em todas
 as visões do mês (`caixaMeses()` + `somaMes()` devolve e/s já com elas, mais `cr`/`ca`): cards do painel (agora "Entradas"
-e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/barra "Caixinhas" em violeta #9580F0, chave
+e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/barra "Caixinhas" em ciano claro #7FD6E6 desde 02/12/2026, antes violeta igual ao resultado; chave
 `__cx`), gráficos por mês, fluxo mensal, histórico (linha "Caixinhas" com + resgate · − aplicação), cards do mês e
 abertura ("Entradas <ano>"). Cada lugar diz quanto veio/foi das caixinhas ("inclui R$ X resgatados das caixinhas").
 Média por mês do painel não conta caixinhas nem saldo inicial. Movimentação com `ajuste = true` (acerto de conferência)
