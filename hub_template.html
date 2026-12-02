@@ -307,6 +307,117 @@
     .dia .ev .et{display:none}
       .busca input{width:140px}
   }
+
+  /* agenda (captações e compromissos) */
+  .ag-acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .ag-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .ag-seg button{height:40px;padding:0 14px;font-size:13px;color:var(--muted);border-right:1px solid var(--line)}
+  .ag-seg button:last-child{border-right:0}
+  .ag-seg button:hover{color:var(--ink)}
+  .ag-seg button[aria-pressed=true]{background:var(--card-2);color:var(--ink)}
+  .ag-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+  .ag-cal .cal-h{gap:10px}
+  .ag-cal .cal-h h3{font-size:18px;font-weight:700;margin-right:auto}
+  .ag-form textarea{font:inherit}
+  .ag-nav{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2)}
+  .ag-nav:hover{border-color:#4a4440;color:var(--ink)}
+  .ag-nav svg{width:16px;height:16px}
+  .ag-hoje{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+  .ag-hoje:hover{border-color:#4a4440;color:var(--ink)}
+  .ag-cal .dia{min-height:108px;justify-content:flex-start;gap:4px;cursor:pointer;padding:6px}
+  .ag-cal .dia:hover{border-color:#3a3a3a}
+  .ag-cal .dia.fora{opacity:.35}
+  .ag-cal .dia.sel{border-color:var(--ink)}
+  .ag-cal .dia .n{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;margin-bottom:2px}
+  .ag-ev{--c:#F8F4F2;display:flex;align-items:center;gap:5px;width:100%;text-align:left;font-size:11.5px;line-height:1.25;padding:3px 6px;border-radius:5px;background:#171717;border:1px solid transparent;border-left:2px solid var(--c);color:var(--ink);min-width:0}
+  .ag-ev:hover{background:#202020}
+  .ag-ev .h{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  .ag-ev .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .ag-ev.st-pre_reserva{background:transparent;border:1px dashed #3a3a3a;border-left:2px solid var(--c)}
+  .ag-ev.st-realizada{opacity:.6}
+  .ag-ev.cancel{opacity:.4}.ag-ev.cancel .t{text-decoration:line-through}
+  .ag-ev.prazo{border-left-style:dotted;background:transparent;color:var(--muted)}
+  .ag-mais{font-size:11px;color:var(--muted);padding:1px 6px;text-align:left}
+  .ag-prox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+  .ag-prox-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ag-prox-h h3{font-size:15px;font-weight:600}
+  .ag-prox-h button{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .ag-d{margin-top:18px}
+  .ag-d h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .ag-d h4.hj{color:var(--gold)}
+  .ag-it{--c:#F8F4F2;display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:10px 8px;border-radius:10px;border:1px solid transparent}
+  .ag-it:hover{background:#141414;border-color:var(--line)}
+  .ag-it .h{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink-2);padding-top:1px}
+  .ag-it b{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;line-height:1.3}
+  .ag-it b i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+  .ag-it small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+  .ag-it.cancel b span{text-decoration:line-through;opacity:.6}
+  .ag-st{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid #333;border-radius:999px;padding:2px 8px;color:var(--muted);margin-top:7px}
+  .ag-st.confirmada{color:var(--ink);border-color:#5a5a5a}
+  .ag-st.pre_reserva{border-style:dashed}
+  .ag-vz{font-size:13px;color:var(--muted);padding:14px 0}
+  .ag-novo-dia{margin-top:14px}
+  .ag-leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12px;color:var(--ink-2)}
+  .ag-leg span{display:inline-flex;align-items:center;gap:6px}
+  .ag-leg i{width:12px;height:8px;border-radius:2px;background:#171717;border-left:2px solid var(--c)}
+  .ag-leg i.tr{background:transparent;border:1px dashed #555;border-left:2px solid #F8F4F2}
+  /* janela de agendamento */
+  .ag-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:48px 16px}
+  .ag-form{width:min(700px,100%);background:#0f0f0f;border:1px solid #2a2a2a;border-radius:18px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .ag-form-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .ag-form-h h3{font-size:20px;font-weight:700}
+  .ag-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);flex:none}
+  .ag-x:hover{border-color:#4a4440;color:var(--ink)}
+  .ag-x svg{width:16px;height:16px}
+  .ag-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;margin-top:18px}
+  .ag-grid label,.ag-grid .lb{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted);min-width:0}
+  .ag-grid .c2{grid-column:span 2}.ag-grid .c4{grid-column:1/-1}
+  .ag-grid input:not([type=checkbox]),.ag-grid select,.ag-grid textarea{height:44px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;color:var(--ink);width:100%;min-width:0}
+  .ag-grid input[type=date],.ag-grid input[type=time]{color-scheme:dark}
+  .ag-grid textarea{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-height:1.45}
+  .ag-grid input:focus,.ag-grid select:focus,.ag-grid textarea:focus{outline:none;border-color:var(--gold)}
+  .ag-grid .tit-in{font-size:17px;font-weight:600}
+  .ag-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .ag-chip{height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink-2);background:#0a0a0a}
+  .ag-chip:hover{border-color:#4a4440;color:var(--ink)}
+  .ag-chip[aria-pressed=true]{background:var(--ink);color:#0b0b0b;border-color:var(--ink);font-weight:600}
+  .ag-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#0a0a0a}
+  .ag-tags:focus-within{border-color:var(--gold)}
+  .ag-tags span{display:inline-flex;gap:4px;align-items:center;background:#1c1c1c;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px;color:var(--ink)}
+  .ag-tags span button{width:22px;height:22px;border-radius:50%;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+  .ag-tags span button:hover{color:var(--ink);background:#2a2a2a}
+  .ag-tags input{flex:1;min-width:140px;height:32px!important;border:0!important;padding:0 4px!important;background:none!important}
+  .ag-chk{flex-direction:row!important;align-items:center;gap:10px!important;font-size:14px!important;color:var(--ink-2)!important;min-height:44px}
+  .ag-chk input{width:18px;height:18px;accent-color:var(--gold)}
+  .ag-grid details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+  .ag-grid summary{cursor:pointer;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
+  .ag-grid summary::-webkit-details-marker{display:none}
+  .ag-grid summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+  .ag-grid details[open] summary::before{transform:rotate(45deg)}
+  .ag-grid summary:hover{color:var(--ink)}
+  .ag-grid details .ag-grid{margin-top:14px}
+  .ag-maps{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+  .ag-pe{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .ag-pe .dir{display:flex;gap:10px;margin-left:auto}
+  .ag-del{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .ag-del:hover,.ag-del.conf{color:#ff8b7b}
+  .ag-meta{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.5}
+  .ag-meta a{text-decoration:underline;text-underline-offset:3px}
+  .ag-erro{color:#ff8b7b;font-size:13px;margin-top:12px;min-height:18px}
+  @media (max-width:1100px){.ag-g{grid-template-columns:1fr}.ag-prox{position:static;max-height:none}}
+  @media (max-width:760px){
+    .ag-cal{padding:14px}
+    .ag-cal .dia{min-height:58px;padding:4px;gap:3px}
+    .ag-ev{height:5px;padding:0;border:0!important;border-radius:3px;background:var(--c)!important}
+    .ag-ev .h,.ag-ev .t,.ag-mais{display:none}
+    .ag-ev.st-pre_reserva{opacity:.5}
+    .ag-grid{grid-template-columns:1fr 1fr}
+    .ag-grid .c2{grid-column:1/-1}
+    .ag-form{padding:20px 18px}
+    .ag-modal{padding:12px 8px}
+    .ag-seg button{padding:0 11px}
+    .ag-grid input:not([type=checkbox]),.ag-grid select,.ag-grid textarea{font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -334,7 +445,7 @@
     </div>
     <a class="brand" href="/" title="Voltar ao Hub"><img src="data:image/png;base64,{{LOGO}}" alt="ArestAgência" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
     <div class="t-dir">
-      <nav class="secoes" aria-label="Seções"><a href="#inicio" class="on">Início</a><a href="#upload">Upload</a><a href="#paineis">Painéis</a></nav>
+      <nav class="secoes" aria-label="Seções"><a href="#inicio" class="on">Início</a><a href="#agenda">Agenda</a><a href="#upload">Upload</a><a href="#paineis">Painéis</a></nav>
       <div class="pf"><button type="button" class="perfil" id="perfil" hidden aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"></button>
         <div class="menu-pf" id="menuPerfil" role="menu" hidden><div class="mp-h"><b id="mpNome"></b><span id="mpMail"></span></div>
           <button type="button" id="mpTroca" role="menuitem">Trocar de conta</button><button type="button" id="mpSair" role="menuitem">Sair</button></div></div>
@@ -352,6 +463,38 @@
       <div class="hmix"><div class="mix" id="mix"></div><div class="leg" id="mixLeg"></div></div>
     </div>
   </section>
+  <section class="sec alt" id="agenda" aria-labelledby="agTit"><div class="wrap sec-in">
+    <div class="sec-h">
+      <div><div class="kick">Agenda</div><h2 class="tit" id="agTit">Captações e compromissos</h2></div>
+      <div class="ag-acoes">
+        <div class="ag-seg" role="group" aria-label="Mostrar">
+          <button type="button" data-f="todos" aria-pressed="true">Tudo</button>
+          <button type="button" data-f="captacao" aria-pressed="false">Captações</button>
+          <button type="button" data-f="evento_interno" aria-pressed="false">Internos</button>
+          <button type="button" data-f="reuniao_online" aria-pressed="false">Reuniões</button>
+          <button type="button" data-f="locacao_estudio" aria-pressed="false">Estúdio</button>
+        </div>
+        <button type="button" class="btn-pri" id="agNovo">+ Agendar</button>
+      </div>
+    </div>
+    <div class="ag-g">
+      <div class="cal ag-cal">
+        <div class="cal-h">
+          <h3 id="agMes" aria-live="polite"></h3>
+          <button type="button" class="ag-hoje" id="agHoje">Hoje</button>
+          <button type="button" class="ag-nav" id="agAnt" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="ag-nav" id="agProxM" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="dow"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+        <div class="dias" id="agDias"></div>
+        <div class="ag-leg" id="agLeg"></div>
+      </div>
+      <aside class="ag-prox" aria-labelledby="agLadoT">
+        <div class="ag-prox-h"><h3 id="agLadoT">Próximos dias</h3><button type="button" id="agVoltar" hidden>Ver próximos</button></div>
+        <div id="agLado" aria-live="polite"><p class="ag-vz">Carregando a agenda…</p></div>
+      </aside>
+    </div>
+  </div></section>
   <section class="sec" id="upload"><div class="wrap sec-in">
     <div class="up-g">
       <div class="up-f"><h2 class="sub">Enviar nova entrega</h2>
@@ -993,6 +1136,188 @@ async function abrir(senha){
   const txt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(CIFRA.iv)},chave,b64(CIFRA.ct));
   return JSON.parse(new TextDecoder().decode(txt));
 }
+
+// ---------- agenda: captações e compromissos (Supabase arestagencia-gestao, função "agenda"; substitui o Calendário Geral do Notion) ----------
+const AG_URL='https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/agenda';
+const AG_TIPOS={captacao:{n:'Captação',c:'#F8F4F2'},evento_interno:{n:'Interno',c:'#8f8784'},reuniao_online:{n:'Reunião',c:'#7fa3c8'},locacao_estudio:{n:'Estúdio',c:'#c0544f'},outro:{n:'Outro',c:'#5a5a5a'}};
+const AG_ST={pre_reserva:'Pré-reserva',confirmada:'Confirmada',realizada:'Realizada',cancelada_com_cobranca:'Cancelada (com cobrança)',cancelada_sem_cobranca:'Cancelada (sem cobrança)'};
+const AG_PER={manha:'Manhã',tarde:'Tarde',noite:'Noite'};
+const AG={itens:[],pessoas:[],ok:false,ym:null,filtro:'todos',dia:null,abertoDe:null};
+const agHoje=()=>iso(new Date());
+const agCancel=s=>String(s).startsWith('cancelada');
+const agDt=s=>{const [a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const agFmt=(s,o)=>agDt(s).toLocaleDateString('pt-BR',o);
+const agNoDia=(it,d)=>it.data_inicio<=d&&d<=(it.data_fim||it.data_inicio);
+const agVisivel=it=>AG.filtro==='todos'||it.tipo===AG.filtro;
+const agHora=it=>it.hora_inicio?it.hora_inicio.slice(0,5)+(it.hora_fim?'–'+it.hora_fim.slice(0,5):''):(it.periodo&&it.periodo.length===3)?'Dia todo':(it.periodo||[]).map(p=>AG_PER[p]).join(' e ')||'';
+const agOrd=(a,b)=>(a.hora_inicio||'99').localeCompare(b.hora_inicio||'99')||a.titulo.localeCompare(b.titulo);
+async function agApi(acao,extra={}){
+  if(!logado())throw Object.assign(new Error('Entre com Google para usar a agenda'),{auth:true});
+  let r;try{r=await fetch(AG_URL,{method:'POST',headers:{'x-google-token':G.tok,'content-type':'application/json'},body:JSON.stringify({acao,...extra})})}
+  catch(e){throw new Error('Sem conexão com a agenda. Tente de novo.')}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401)throw Object.assign(new Error('Sua conta não tem acesso à agenda'),{auth:true});
+  if(!r.ok)throw new Error(j.erro||'Erro '+r.status);
+  return j;
+}
+async function agendaCarregar(){
+  if(!AG.ym)AG.ym=YM;
+  if(!logado()){$('#agLado').innerHTML='<p class="ag-vz">A agenda abre com o login Google (a senha de emergência não dá acesso a ela).</p>';agRender();return}
+  try{const j=await agApi('listar');AG.itens=j.itens||[];AG.pessoas=j.pessoas||[];AG.ok=true;agRender()}
+  catch(e){$('#agLado').innerHTML=`<p class="ag-vz">${esc(e.message)}</p>`}
+}
+function agRender(){agCal();agLado();agLeg()}
+function agLeg(){
+  $('#agLeg').innerHTML=Object.entries(AG_TIPOS).filter(([k])=>k!=='outro').map(([k,t])=>`<span><i style="--c:${t.c}"></i>${t.n}</span>`).join('')+'<span><i class="tr"></i>Pré-reserva (tracejado)</span>';
+}
+function agCal(){
+  const [a,m]=AG.ym.split('-').map(Number);
+  const nm=new Date(a,m-1,1).toLocaleDateString('pt-BR',{month:'long'});$('#agMes').textContent=`${nm[0].toUpperCase()+nm.slice(1)} ${a}`;
+  const ini=new Date(a,m-1,1-new Date(a,m-1,1).getDay()),hj=agHoje(),cel=[];
+  const semanas=Math.ceil((new Date(a,m,0).getDate()+new Date(a,m-1,1).getDay())/7);
+  const vis=AG.itens.filter(agVisivel);
+  for(let i=0;i<semanas*7;i++){
+    const dt=new Date(ini);dt.setDate(ini.getDate()+i);const d=iso(dt);
+    const evs=vis.filter(it=>agNoDia(it,d)).sort(agOrd);
+    const prazos=vis.filter(it=>it.prazo_entrega===d&&!agCancel(it.status));
+    const max=3,mostra=evs.slice(0,max);
+    cel.push(`<div class="dia${dt.getMonth()!==m-1?' fora':''}${d===hj?' hoje':''}${d===AG.dia?' sel':''}" data-d="${d}" role="button" tabindex="0" aria-label="${agFmt(d,{weekday:'long',day:'numeric',month:'long'})}: ${evs.length?evs.length+(evs.length===1?' compromisso':' compromissos'):'nenhum compromisso'}">
+      <span class="n">${dt.getDate()}</span>
+      ${mostra.map(it=>`<button type="button" class="ag-ev st-${it.status}${agCancel(it.status)?' cancel':''}" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}" title="${esc(it.titulo)}">${it.hora_inicio?`<span class="h">${it.hora_inicio.slice(0,5)}</span>`:''}<span class="t">${esc(it.titulo)}</span></button>`).join('')}
+      ${evs.length>max?`<span class="ag-mais">+${evs.length-max}</span>`:''}
+      ${prazos.slice(0,1).map(it=>`<button type="button" class="ag-ev prazo" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}"><span class="t">Prazo · ${esc(it.titulo)}</span></button>`).join('')}
+    </div>`);
+  }
+  $('#agDias').innerHTML=cel.join('');
+}
+function agItem(it){
+  const sub=[(it.clientes||[]).join(', '),(it.equipe||[]).join(', '),it.local].filter(Boolean).join(' · ');
+  return `<button type="button" class="ag-it${agCancel(it.status)?' cancel':''}" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}">
+    <span class="h">${esc(agHora(it))||'—'}</span>
+    <span><b><i></i><span>${esc(it.titulo)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}<span class="ag-st ${it.status}">${AG_ST[it.status]||it.status}</span></span></button>`;
+}
+function agLado(){
+  if(!AG.ok)return;
+  const vis=AG.itens.filter(agVisivel);
+  if(AG.dia){
+    $('#agLadoT').textContent=agFmt(AG.dia,{weekday:'long',day:'numeric',month:'long'});$('#agVoltar').hidden=false;
+    const evs=vis.filter(it=>agNoDia(it,AG.dia)).sort(agOrd);
+    $('#agLado').innerHTML=(evs.length?`<div class="ag-d">${evs.map(agItem).join('')}</div>`:'<p class="ag-vz">Nada agendado neste dia.</p>')
+      +`<button type="button" class="btn-sec ag-novo-dia" data-novo="${AG.dia}">+ Agendar neste dia</button>`;
+    return;
+  }
+  $('#agLadoT').textContent='Próximos dias';$('#agVoltar').hidden=true;
+  const hj=agHoje(),fim=new Date();fim.setDate(fim.getDate()+14);const lim=iso(fim);
+  const amanha=new Date();amanha.setDate(amanha.getDate()+1);const am=iso(amanha);
+  const dias=[];for(const d=new Date();iso(d)<=lim;d.setDate(d.getDate()+1))dias.push(iso(d));
+  const h=dias.map(d=>{const evs=vis.filter(it=>agNoDia(it,d)&&!agCancel(it.status)).sort(agOrd);if(!evs.length)return '';
+    const rot=d===hj?'Hoje':d===am?'Amanhã':agFmt(d,{weekday:'short',day:'2-digit',month:'2-digit'});
+    return `<div class="ag-d"><h4${d===hj?' class="hj"':''}>${rot}</h4>${evs.map(agItem).join('')}</div>`}).join('');
+  $('#agLado').innerHTML=h||'<p class="ag-vz">Nada agendado nos próximos 14 dias.</p>';
+}
+// navegação
+$('#agAnt').onclick=()=>{const [a,m]=AG.ym.split('-').map(Number);const d=new Date(a,m-2,1);AG.ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;agCal()};
+$('#agProxM').onclick=()=>{const [a,m]=AG.ym.split('-').map(Number);const d=new Date(a,m,1);AG.ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;agCal()};
+$('#agHoje').onclick=()=>{AG.ym=YM;AG.dia=null;agRender()};
+$('#agVoltar').onclick=()=>{AG.dia=null;agRender()};
+document.querySelectorAll('.ag-seg button').forEach(b=>b.onclick=()=>{AG.filtro=b.dataset.f;document.querySelectorAll('.ag-seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));agRender()});
+$('#agNovo').onclick=e=>agAbrir(null,AG.dia||agHoje(),e.currentTarget);
+$('#agDias').addEventListener('click',e=>{const ev=e.target.closest('[data-id]');if(ev){agAbrir(AG.itens.find(x=>x.id===ev.dataset.id),null,ev);return}
+  const d=e.target.closest('.dia');if(d){AG.dia=AG.dia===d.dataset.d?null:d.dataset.d;agRender();if(matchMedia('(max-width:1100px)').matches&&AG.dia)$('.ag-prox').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#agDias').addEventListener('keydown',e=>{const d=e.target.closest('.dia');if(d&&(e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();d.click()}});
+$('#agLado').addEventListener('click',e=>{const n=e.target.closest('[data-novo]');if(n){agAbrir(null,n.dataset.novo,n);return}const it=e.target.closest('[data-id]');if(it)agAbrir(AG.itens.find(x=>x.id===it.dataset.id),null,it)});
+
+// ---------- janela de agendamento ----------
+const X_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+function agClientesSug(){
+  const s=new Set();(P||[]).forEach(p=>{s.add(p.nome);((p.pastas&&p.pastas.clientes)||[]).forEach(c=>s.add(c.nome))});
+  AG.itens.forEach(it=>(it.clientes||[]).forEach(c=>s.add(c)));
+  return [...s].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
+function agAbrir(it,data,origem){
+  if(!AG.ok){toast(logado()?'A agenda ainda está carregando':'Entre com Google para usar a agenda');return}
+  AG.abertoDe=origem||null;
+  const novo=!it;it=it||{titulo:'',tipo:'captacao',status:'pre_reserva',clientes:[],equipe:[],periodo:[],data_inicio:data||agHoje()};
+  const pessoas=[...AG.pessoas.filter(p=>p.ativo).map(p=>p.nome)];(it.equipe||[]).forEach(n=>{if(!pessoas.includes(n))pessoas.push(n)});
+  const v=k=>esc(it[k]??''),h=k=>it[k]?String(it[k]).slice(0,5):'';
+  const depois=it.status==='realizada'||it.relatorio||it.entrada_real||it.saida_real;
+  const mais=it.local||it.objetivo||it.uniforme||it.prazo_entrega||it.deslocamento||it.distancia||(it.periodo||[]).length;
+  const m=document.createElement('div');m.className='ag-modal';m.id='agModal';
+  m.innerHTML=`<form class="ag-form" role="dialog" aria-modal="true" aria-labelledby="agMt" novalidate>
+    <div class="ag-form-h"><h3 id="agMt">${novo?'Novo agendamento':'Editar agendamento'}</h3><button type="button" class="ag-x" data-fechar aria-label="Fechar">${X_SVG}</button></div>
+    <div class="ag-grid">
+      <label class="c4">Nome<input name="titulo" class="tit-in" maxlength="200" required value="${v('titulo')}" placeholder="Ex.: Captação Vitrinni Shopping"></label>
+      <div class="lb c4">Tipo<div class="ag-chips" data-grupo="tipo">${Object.entries(AG_TIPOS).filter(([k])=>k!=='outro'||it.tipo==='outro').map(([k,t])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${it.tipo===k}">${t.n==='Interno'?'Evento interno':t.n==='Estúdio'?'Locação do estúdio':t.n==='Reunião'?'Reunião online':t.n}</button>`).join('')}</div></div>
+      <label>Data<input type="date" name="data_inicio" required value="${v('data_inicio')}"></label>
+      <label>Até (vários dias)<input type="date" name="data_fim" value="${v('data_fim')}"></label>
+      <label>Início<input type="time" name="hora_inicio" value="${h('hora_inicio')}"></label>
+      <label>Fim<input type="time" name="hora_fim" value="${h('hora_fim')}"></label>
+      <div class="lb c4">Cliente<div class="ag-tags" data-tags="clientes">${(it.clientes||[]).map(c=>`<span data-t="${esc(c)}">${esc(c)}<button type="button" aria-label="Tirar ${esc(c)}">${X_SVG}</button></span>`).join('')}<input list="agClientesL" placeholder="Digite e escolha (Enter)" aria-label="Adicionar cliente"></div>
+        <datalist id="agClientesL">${agClientesSug().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+      <div class="lb c4">Equipe<div class="ag-chips" data-grupo="equipe" data-multi>${pessoas.map(n=>`<button type="button" class="ag-chip" data-v="${esc(n)}" aria-pressed="${(it.equipe||[]).includes(n)}">${esc(n)}</button>`).join('')}</div></div>
+      <label class="c2">Status<select name="status">${Object.entries(AG_ST).map(([k,n])=>`<option value="${k}"${it.status===k?' selected':''}>${n}</option>`).join('')}</select></label>
+      <details class="c4"${mais?' open':''}><summary>Mais detalhes</summary><div class="ag-grid">
+        <label class="c4">Local<input name="local" maxlength="300" value="${v('local')}" placeholder="Endereço ou nome do lugar"></label>
+        ${it.local?`<a class="ag-maps c4" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.local)}" target="_blank" rel="noopener">Abrir no Google Maps</a>`:''}
+        <div class="lb c2">Período<div class="ag-chips" data-grupo="periodo" data-multi>${Object.entries(AG_PER).map(([k,n])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${(it.periodo||[]).includes(k)}">${n}</button>`).join('')}</div></div>
+        <label class="c2 ag-chk"><input type="checkbox" name="uniforme"${it.uniforme?' checked':''}>Ir de uniforme</label>
+        <label class="c4">Objetivo<textarea name="objetivo" maxlength="2000" placeholder="O que vamos captar, roteiro, observações">${v('objetivo')}</textarea></label>
+        <label>Deslocamento<input name="deslocamento" maxlength="100" value="${v('deslocamento')}" placeholder="Ex.: 30 min"></label>
+        <label>Distância<input name="distancia" maxlength="100" value="${v('distancia')}" placeholder="Ex.: 18 km"></label>
+        <label class="c2">Prazo de entrega<input type="date" name="prazo_entrega" value="${v('prazo_entrega')}"></label>
+      </div></details>
+      <details class="c4"${depois?' open':''}><summary>Depois da captação</summary><div class="ag-grid">
+        <label class="c2">Chegada (real)<input type="time" name="entrada_real" value="${h('entrada_real')}"></label>
+        <label class="c2">Saída (real)<input type="time" name="saida_real" value="${h('saida_real')}"></label>
+        <label class="c4">Relatório<textarea name="relatorio" maxlength="8000" placeholder="Como foi, o que foi captado, pendências">${v('relatorio')}</textarea></label>
+      </div></details>
+    </div>
+    <p class="ag-erro" id="agErro" role="alert"></p>
+    <div class="ag-pe">${novo?'':'<button type="button" class="ag-del" id="agDel">Excluir</button>'}
+      <div class="dir"><button type="button" class="btn-sec" data-fechar>Cancelar</button><button type="submit" class="btn-pri" id="agSalvar">${novo?'Agendar':'Salvar'}</button></div></div>
+    ${novo?'':`<p class="ag-meta">${it.criado_por?`Criado por ${esc(it.criado_por)}`:''}${it.atualizado_por&&it.atualizado_em?` · última alteração por ${esc(it.atualizado_por)} em ${new Date(it.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}${it.notion_id?` · <a href="https://www.notion.so/${esc(it.notion_id)}" target="_blank" rel="noopener">ver a página antiga no Notion</a>`:''}</p>`}
+  </form>`;
+  document.body.appendChild(m);document.body.style.overflow='hidden';
+  const f=m.querySelector('form');
+  const fechar=()=>{m.remove();document.body.style.overflow='';document.removeEventListener('keydown',tecla,true);AG.abertoDe&&AG.abertoDe.isConnected&&AG.abertoDe.focus()};
+  const tecla=e=>{if(e.key==='Escape'){e.stopPropagation();fechar()}
+    if(e.key==='Tab'){const fs=[...f.querySelectorAll('button,input,select,textarea,summary,a[href]')].filter(x=>x.offsetParent);const a=fs[0],z=fs[fs.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
+  document.addEventListener('keydown',tecla,true);
+  m.addEventListener('mousedown',e=>{if(e.target===m)fechar()});
+  m.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=fechar);
+  m.querySelectorAll('.ag-chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.ag-chip');if(!b)return;
+    if(g.hasAttribute('data-multi'))b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+    else g.querySelectorAll('.ag-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+  const tags=m.querySelector('[data-tags]'),tin=tags.querySelector('input');
+  const addTag=t=>{t=t.trim();if(!t)return;if([...tags.querySelectorAll('span')].some(s=>nrm(s.dataset.t)===nrm(t)))return;
+    const s=document.createElement('span');s.dataset.t=t;s.innerHTML=`${esc(t)}<button type="button" aria-label="Tirar ${esc(t)}">${X_SVG}</button>`;tags.insertBefore(s,tin)};
+  tin.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag(tin.value);tin.value=''}
+    else if(e.key==='Backspace'&&!tin.value){const ul=tin.previousElementSibling;ul&&ul.remove()}});
+  tin.addEventListener('change',()=>{if(agClientesSug().includes(tin.value)){addTag(tin.value);tin.value=''}});
+  tags.addEventListener('click',e=>{const b=e.target.closest('span button');if(b){b.parentElement.remove();tin.focus()}else if(e.target===tags)tin.focus()});
+  // status "realizada" abre "Depois da captação"
+  f.status.addEventListener('change',()=>{if(f.status.value==='realizada')f.querySelectorAll('details')[1].open=true});
+  let confDel=false;const del=m.querySelector('#agDel');
+  if(del)del.onclick=async()=>{if(!confDel){confDel=true;del.textContent='Confirmar exclusão';del.classList.add('conf');return}
+    del.disabled=true;try{await agApi('apagar',{id:it.id});AG.itens=AG.itens.filter(x=>x.id!==it.id);fechar();agRender();toast('Agendamento excluído')}
+    catch(e){$('#agErro').textContent=e.message;del.disabled=false}};
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    if(tin.value.trim()){addTag(tin.value);tin.value=''}
+    const fd=Object.fromEntries(new FormData(f).entries());
+    const grupo=n=>[...m.querySelectorAll(`[data-grupo="${n}"] .ag-chip[aria-pressed=true]`)].map(b=>b.dataset.v);
+    const item={...fd,id:it.id,uniforme:!!f.uniforme.checked,tipo:grupo('tipo')[0]||'captacao',equipe:grupo('equipe'),periodo:grupo('periodo'),
+      clientes:[...tags.querySelectorAll('span')].map(s=>s.dataset.t)};
+    if(!item.titulo.trim()){$('#agErro').textContent='Dê um nome ao agendamento.';f.titulo.focus();return}
+    if(!item.data_inicio){$('#agErro').textContent='Escolha a data.';f.data_inicio.focus();return}
+    if(item.data_fim&&item.data_fim<item.data_inicio){$('#agErro').textContent='A data final é antes da inicial.';f.data_fim.focus();return}
+    const bt=$('#agSalvar');bt.disabled=true;bt.textContent='Salvando…';
+    try{const j=await agApi('salvar',{item});const i=AG.itens.findIndex(x=>x.id===j.item.id);if(i>=0)AG.itens[i]=j.item;else AG.itens.push(j.item);
+      AG.ym=j.item.data_inicio.slice(0,7);fechar();agRender();toast(novo?'Agendado':'Alterações salvas')}
+    catch(err){$('#agErro').textContent=err.message;bt.disabled=false;bt.textContent=novo?'Agendar':'Salvar'}});
+  setTimeout(()=>(novo?f.titulo:m.querySelector('.ag-x')).focus(),30);
+}
+
 // ---------- sessão: sempre com login Google; sem Google conectado, o HUB fecha ----------
 // sessionStorage = só esta aba, some ao fechar. Guarda a chave e o token para sobreviver ao recarregar (ex.: Atualizar sistema).
 const SESS={get(){try{return JSON.parse(sessionStorage.getItem('aresta-hub-s')||'null')}catch(e){return null}},
@@ -1008,6 +1333,7 @@ async function entrar(senha,via){
   if(!INI){INI=true;iniciar()}
   if(via==='google'){EU=null;await quemSouEu()}
   perfilUI();if(via==='google'){carregarAutores(calYM)}
+  agendaCarregar();
 }
 function bloquear(msg){
   if(!INI)return;

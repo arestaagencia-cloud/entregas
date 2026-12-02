@@ -448,6 +448,30 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
 
+## Agenda da Operação Logística (desde 02/12/2026; substitui o "Calendário Geral" do Notion)
+Seção **Agenda** em hub.arestagencia.com.br/operacao/ (menu Início · Agenda · Upload · Painéis; a página se chama
+"Operação Logística", antes "HUB de entregas"). Código no `hub_template.html` (prefixo `ag-`/`agenda`).
+Dados no Supabase `arestagencia-gestao`: tabela `agenda` (titulo, tipo captacao|evento_interno|reuniao_online|
+locacao_estudio|outro, status pre_reserva|confirmada|realizada|cancelada_com_cobranca|cancelada_sem_cobranca, clientes[],
+data_inicio/data_fim, hora_inicio/hora_fim, periodo[], local, equipe[], uniforme, objetivo, relatorio, entrada_real/saida_real
+(horários reais: base futura das "diárias" do PDF mensal), deslocamento, distancia, prazo_entrega, notion_id, autor/datas,
+apagado_em) e `pessoas` (lista do campo Equipe: nome, email, ativo). Função `agenda` (listar | salvar | apagar | restaurar),
+mesmo login do Hub (token Google do app + Chave do Hub). **Toda a equipe cria e edita.** Excluir só esconde
+(`apagado_em`); restaurar: `update agenda set apagado_em = null where id = ...`.
+Tela: calendário do mês (cor por tipo; tracejado = pré-reserva; riscado = cancelada; "Prazo ·" no dia do prazo de entrega),
+filtro Tudo/Captações/Internos/Reuniões/Estúdio, lateral "Próximos dias" (14 dias) ou o dia clicado, janela de agendamento
+(obrigatório só nome e data; "Mais detalhes" e "Depois da captação" recolhidos). Cliente sugere os clientes dos painéis +
+os já usados na agenda. Senha de emergência não abre a agenda (precisa do token Google).
+**Importação do Notion:** workflow "Agenda · importar do Notion" (`agenda-importar.yml`) manda o NOTION_TOKEN para a função
+`agenda-importar-notion`, que lê a database (id 73b868ef-ff50-4531-93ca-9a72faf760ee; o Robô ArestAgência precisa estar
+conectado a ela) e grava tudo; rodar de novo não altera o que já foi importado. Conversões: Reserva→confirmada,
+Concluído→realizada, Cancelada +→com cobrança, Cancelada −→sem cobrança; sem tipo → evento_interno se o nome tem
+férias/folga/aniversário/recesso, senão captação; horário do Notion convertido para Brasília; sem horário, tenta ler do nome
+("Valen 9h"). Pessoas que saíram do Notion foram identificadas pelos registros de férias (Amon 70c16dfb, Kayky de7df25b,
+Júlia a61fdafb, Jefferson 2fbd872b, Maria Cecília e0cdbec7); as demais ficam "A identificar XXXX" (2564, 7081, 1b19, 4073):
+quando a Aresta disser quem são, `update agenda set equipe = array_replace(equipe, 'A identificar 2564', 'Nome')`.
+O conteúdo interno das páginas do Notion não foi copiado; cada registro importado tem o link "ver a página antiga no Notion".
+
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
