@@ -473,6 +473,12 @@ Júlia a61fdafb, Jefferson 2fbd872b, Maria Cecília e0cdbec7) e pela Aresta (Vit
 Trocar um nome em todos os registros: `update agenda set equipe = array_replace(equipe, 'Antigo', 'Novo')`.
 Vitória, Camilly e Maria Cecília estão em `pessoas` como inativas (não aparecem para escalar; `ativo = true` para voltar).
 O conteúdo interno das páginas do Notion não foi copiado; cada registro importado tem o link "ver a página antiga no Notion".
+**Abertura da Operação Logística:** o número "captações realizadas" (entre conteúdos entregues e painéis ativos) vem da
+agenda: tipo captação, data até hoje, sem canceladas (`agCapFeitas()`); aparece depois do login Google (633 em 02/12/2026).
+**Tipos deduzidos (02/12/2026):** coluna `tipo_inferido` = o Notion não tinha tipo (382 registros). Entre eles, nomes com
+reunião/follow up viraram `reuniao_online` (rótulo na tela: "Reunião", serve para presencial também) e nomes de rotina
+interna (pagamento, terapia, feriado, entrega, mensagem, curso, edição...) viraram `evento_interno`, sem nunca mexer em nome
+com "captação". Os 366 marcados como Captação pela equipe no Notion não foram tocados.
 
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra

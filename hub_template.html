@@ -995,7 +995,7 @@ $('#enviar').onclick=async()=>{
 // ---------- 03 · métricas ----------
 function renderMetricas(pulso){
   const M=D.metricas,f=n=>n.toLocaleString('pt-BR');
-  $('#hstats').innerHTML=`<div class="hs"><b class="${pulso?'pulso':''}">${f(M.total)}</b><span>conteúdos entregues</span></div><div class="hs"><b>${f(M.paineis)}</b><span>${M.paineis===1?'painel ativo':'painéis ativos'}</span></div>`;
+  $('#hstats').innerHTML=`<div class="hs"><b class="${pulso?'pulso':''}">${f(M.total)}</b><span>conteúdos entregues</span></div>${agCapFeitas()!=null?`<div class="hs"><b>${f(agCapFeitas())}</b><span>${agCapFeitas()===1?'captação realizada':'captações realizadas'}</span></div>`:''}<div class="hs"><b>${f(M.paineis)}</b><span>${M.paineis===1?'painel ativo':'painéis ativos'}</span></div>`;
   const mix=[['fotos',M.fotos,'#F8F4F2'],['vídeos',M.videos,'#F6AD03'],['carrosséis',M.carrosseis,'#8f8784']].filter(x=>x[1]);
   $('#mix').innerHTML=mix.map(([,n,c])=>`<div style="flex:${n} 1 0;min-width:4px;background:${c}"></div>`).join('');
   $('#mixLeg').innerHTML=mix.map(([l,n,c])=>`<span><i style="background:${c}"></i><b class="${pulso&&l!=='carrosséis'?'pulso':''}">${f(n)}</b> ${l}</span>`).join('');
@@ -1166,7 +1166,9 @@ async function agendaCarregar(){
   try{const j=await agApi('listar');AG.itens=j.itens||[];AG.pessoas=j.pessoas||[];AG.ok=true;agRender()}
   catch(e){$('#agLado').innerHTML=`<p class="ag-vz">${esc(e.message)}</p>`}
 }
-function agRender(){agCal();agLado();agLeg()}
+// captações realizadas até hoje (abertura): tipo captação, data até hoje, sem canceladas
+function agCapFeitas(){if(typeof AG==='undefined'||!AG.ok)return null;const hj=agHoje();return AG.itens.filter(it=>it.tipo==='captacao'&&it.data_inicio<=hj&&!agCancel(it.status)).length}
+function agRender(){agCal();agLado();agLeg();try{renderMetricas()}catch(e){}}
 function agLeg(){
   $('#agLeg').innerHTML=Object.entries(AG_TIPOS).filter(([k])=>k!=='outro').map(([k,t])=>`<span><i style="--c:${t.c}"></i>${t.n}</span>`).join('')+'<span><i class="tr"></i>Pré-reserva (tracejado)</span>';
 }
@@ -1247,7 +1249,7 @@ function agAbrir(it,data,origem){
     <div class="ag-form-h"><h3 id="agMt">${novo?'Novo agendamento':'Editar agendamento'}</h3><button type="button" class="ag-x" data-fechar aria-label="Fechar">${X_SVG}</button></div>
     <div class="ag-grid">
       <label class="c4">Nome<input name="titulo" class="tit-in" maxlength="200" required value="${v('titulo')}" placeholder="Ex.: Captação Vitrinni Shopping"></label>
-      <div class="lb c4">Tipo<div class="ag-chips" data-grupo="tipo">${Object.entries(AG_TIPOS).filter(([k])=>k!=='outro'||it.tipo==='outro').map(([k,t])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${it.tipo===k}">${t.n==='Interno'?'Evento interno':t.n==='Estúdio'?'Locação do estúdio':t.n==='Reunião'?'Reunião online':t.n}</button>`).join('')}</div></div>
+      <div class="lb c4">Tipo<div class="ag-chips" data-grupo="tipo">${Object.entries(AG_TIPOS).filter(([k])=>k!=='outro'||it.tipo==='outro').map(([k,t])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${it.tipo===k}">${t.n==='Interno'?'Evento interno':t.n==='Estúdio'?'Locação do estúdio':t.n}</button>`).join('')}</div></div>
       <label>Data<input type="date" name="data_inicio" required value="${v('data_inicio')}"></label>
       <label>Até (vários dias)<input type="date" name="data_fim" value="${v('data_fim')}"></label>
       <label>Início<input type="time" name="hora_inicio" value="${h('hora_inicio')}"></label>
