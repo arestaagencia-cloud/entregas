@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:"August";src:url("{{BASE}}fonts/august-bold.woff2") format("woff2");font-weight:700;font-display:swap}
   :root{
     --bg:#040404; --ink:#F8F4F2; --ink-2:#b9b1ad; --muted:#8f8784;
     --line:#232323; --line-2:#3a3a3a; --line-3:#5a5a5a; --card:#0f0f0f; --card-2:#161616;
@@ -160,6 +161,26 @@
   .negado p{color:var(--ink-2);margin:12px auto 0;max-width:440px}
   .negado a{display:inline-flex;margin-top:24px;background:var(--ink);color:#0b0b0b;font-weight:500;font-size:14px;padding:11px 18px;border-radius:999px}
   .hero.sem-stats .hero-inner{padding-bottom:clamp(36px,7vh,72px)}
+  /* cards das áreas (página inicial) */
+  .inicio{padding:56px 0 24px}
+  .ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+  .ac{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--line);isolation:isolate;transition:transform .2s,border-color .2s,box-shadow .2s;
+    background-color:#141414;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .14 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 90% 80% at 50% 35%,#2a2a2a 0%,#191919 45%,#0c0c0c 100%);
+    background-size:260px 260px,cover,cover}
+  .ac::after{content:"";position:absolute;inset:0;z-index:-1;box-shadow:inset 0 0 120px rgba(0,0,0,.55);pointer-events:none}
+  .ac span{font-family:"August","Inter Tight",sans-serif;font-weight:700;text-transform:uppercase;color:#fff;
+    font-size:clamp(46px,7.4vw,112px);line-height:1;letter-spacing:.02em;text-shadow:0 2px 24px rgba(0,0,0,.35);transition:transform .3s}
+  a.ac:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  a.ac:hover span{transform:scale(1.03)}
+  a.ac:active{transform:scale(.99)}
+  .ac .tag{font-style:normal;position:absolute;top:14px;right:14px;background:rgba(4,4,4,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  @media (max-width:760px){.ac-grid{grid-template-columns:1fr}.ac span{font-size:clamp(48px,16vw,84px)}.inicio{padding-top:40px}}
+
   footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card-2);border:1px solid var(--line-2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:120}
@@ -232,7 +253,7 @@
 <script>
 // ================= DADOS (gerados por gerar_admin.py) =================
 const DATA = {{DATA}};
-const AREA = "{{AREA}}";   // área desta página: operacao | financeiro | administrativo | projetos
+const AREA = "{{AREA}}";   // página: inicio (raiz, escolha das áreas) | operacao | financeiro | administrativo | projetos
 // =====================================================================
 
 const $=s=>document.querySelector(s);
@@ -244,12 +265,13 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 
 // ---------- áreas (cada uma é uma subpágina) ----------
 const ABAS=[
-  {id:'operacao',nome:'Operação',url:DATA.base,pronta:true},
+  {id:'operacao',nome:'Operação',url:DATA.base+'operacao/',pronta:true},
   {id:'financeiro',nome:'Financeiro',url:DATA.base+'financeiro/'},
   {id:'administrativo',nome:'Administrativo',url:DATA.base+'administrativo/'},
   {id:'projetos',nome:'Projetos',url:DATA.base+'projetos/'},
 ];
 const BREVE={
+  operacao:{frase:'O dia a dia da <em>produção</em>'},
   financeiro:{frase:'O dinheiro da casa <em>organizado</em>',texto:'Entradas, saídas e a saúde financeira da agência, sem depender de planilha solta.',
     mods:[['Entradas e saídas','Lançamentos do mês'],['Conciliação bancária','Extrato x lançamentos'],['Faturamento por cliente','Quanto cada cliente rende'],['Relatório do mês','Resumo para decisão']]},
   administrativo:{frase:'A empresa <em>em ordem</em>',texto:'Clientes, contratos, equipe e documentos da ArestAgência num lugar só.',
@@ -257,9 +279,9 @@ const BREVE={
   projetos:{frase:'Do <em>briefing</em> à entrega',texto:'Projetos especiais da agência, com etapas, prazos e responsáveis.',
     mods:[['Projetos em andamento','Etapa atual de cada um'],['Propostas e orçamentos','O que foi enviado e o status'],['Cronogramas','Marcos e prazos'],['Arquivo','Projetos concluídos']]},
 };
-const ESTA=ABAS.find(a=>a.id===AREA)||ABAS[0];
+const ESTA=ABAS.find(a=>a.id===AREA)||{id:'inicio',nome:'Início',url:DATA.base};
 let PERM={operacao:'ver'};   // preenchido pela função "acesso" depois do login
-const pode=id=>!!PERM[id];
+const pode=id=>id==='inicio'||!!PERM[id];
 
 function renderAbas(){
   $('#abas').innerHTML=ABAS.filter(a=>pode(a.id)).map(a=>`<a href="${a.url}"${a.id===AREA?' class="on" aria-current="page"':''}>${a.nome}${a.pronta?'':'<small>Em breve</small>'}</a>`).join('');
@@ -268,9 +290,15 @@ function renderAbas(){
 function tileBg(id){return `background-image:url('${DATA.img}/m/${id}.jpg')`}
 
 function renderHero(){
-  if(AREA==='operacao'){renderStats();return}
+  if(AREA==='inicio'){renderStats();return}
   $('#hTit').textContent=ESTA.nome;$('#hSub').innerHTML=BREVE[AREA].frase;$('#stats').innerHTML='';$('#hero').classList.add('sem-stats');
   document.title=`${ESTA.nome} · Painel administrativo · ArestAgência`;
+}
+function renderInicio(){
+  const lib=ABAS.filter(a=>pode(a.id));
+  return `<section class="inicio" aria-label="Áreas do Hub"><div class="wrap"><div class="ac-grid">
+    ${lib.map(a=>`<a class="ac" href="${a.url}" aria-label="${a.nome}${a.pronta?'':', em breve'}"><span aria-hidden="true">${a.nome}</span>${a.pronta?'':'<i class="tag breve">Em breve</i>'}</a>`).join('')}
+  </div></div></section>`;
 }
 function renderOperacao(){
   const P=DATA.paineis, rec=P.filter(p=>p.tipo!=='freelancer'), fre=P.filter(p=>p.tipo==='freelancer');
@@ -317,10 +345,10 @@ function renderBreve(a){const b=BREVE[a.id];
 function renderNegado(){
   return `<section class="area"><div class="wrap"><div class="negado">
     <h3>Sem acesso</h3><p>A área ${esc(ESTA.nome)} é restrita. Se você precisa dela, peça a liberação para quem administra o Hub.</p>
-    <a href="${DATA.base}">Voltar para a Operação</a></div></div></section>`;}
+    <a href="${DATA.base}">Voltar para o início</a></div></div></section>`;}
 function renderArea(){
   // a área só aparece depois que a função "acesso" confirmou a permissão (dados sensíveis nunca vêm no HTML)
-  $('#areas').innerHTML=!pode(AREA)?renderNegado():AREA==='operacao'?renderOperacao():renderBreve(ESTA);
+  $('#areas').innerHTML=!pode(AREA)?renderNegado():AREA==='inicio'?renderInicio():AREA==='operacao'?renderOperacao():renderBreve(ESTA);
 }
 
 // ---------- mosaico ----------

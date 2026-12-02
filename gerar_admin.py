@@ -4,19 +4,20 @@
 Lê paineis/*.json (nomes, tipos e contagens) e docs/m/_qualidade.json (miniaturas boas para o mosaico)
 e escreve o HTML a partir de admin_template.html.
 
-Cada área é uma subpágina: <raiz>/index.html (Operação), <raiz>/financeiro/, <raiz>/administrativo/, <raiz>/projetos/.
+A raiz (<raiz>/index.html) mostra os cards das áreas; cada área é uma subpágina: /operacao/, /financeiro/,
+/administrativo/, /projetos/. Fonte dos cards: August Bold (assets/august-bold.woff2 → <raiz>/fonts/).
 Quem vê o quê é decidido pela função "acesso" do Supabase arestagencia-gestao (tabela acessos); nada sensível vai no HTML.
 
 Uso:
     python3 gerar_admin.py                              # prévia em docs/admin/ (entregas.arestagencia.com.br/admin/)
     python3 gerar_admin.py --raiz ../hub --base /       # site final (repositório hub → hub.arestagencia.com.br)
 """
-import argparse, glob, json, os, random
+import argparse, glob, json, os, random, shutil
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
 ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
-AREAS = ["operacao", "financeiro", "administrativo", "projetos"]
+AREAS = ["inicio", "operacao", "financeiro", "administrativo", "projetos"]  # inicio = raiz (escolha das áreas)
 
 
 def ler(p):
@@ -85,11 +86,13 @@ def main():
     html = (html.replace("{{LOGO}}", logo).replace("{{BASE}}", a.base)
             .replace("{{DATA}}", json.dumps(data, ensure_ascii=False)))
     for area in AREAS:
-        destino = os.path.join(a.raiz, "" if area == "operacao" else area, "index.html")
+        destino = os.path.join(a.raiz, "" if area == "inicio" else area, "index.html")
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         with open(destino, "w", encoding="utf-8") as f:
             f.write(html.replace("{{AREA}}", area))
-    print(f"{a.raiz}: 4 áreas, {len(paineis)} painéis, {total} conteúdos, {len(mosaico)} capas no mosaico")
+    os.makedirs(os.path.join(a.raiz, "fonts"), exist_ok=True)
+    shutil.copyfile(os.path.join(RAIZ, "assets", "august-bold.woff2"), os.path.join(a.raiz, "fonts", "august-bold.woff2"))
+    print(f"{a.raiz}: início + 4 áreas, {len(paineis)} painéis, {total} conteúdos, {len(mosaico)} capas no mosaico")
 
 
 if __name__ == "__main__":
