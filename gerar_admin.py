@@ -17,6 +17,7 @@ import argparse, glob, json, os, random, shutil
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
 ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
+FIN = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/financeiro"
 AREAS = ["inicio", "financeiro", "administrativo", "projetos"]  # inicio = raiz; /operacao/ é o HUB de entregas (gerar_hub.py)
 
 
@@ -73,6 +74,7 @@ def main():
         "entregas": SITE,
         "base": a.base,
         "acesso": ACESSO,
+        "fin": FIN,
         "img": SITE,
         "paineis": paineis,
         "total": total,

@@ -507,6 +507,27 @@ primeiro nome quando há uma só pessoa ativa sem e-mail com esse nome). Sem fot
 **Calendário de uploads:** ao clicar num dia aparecem, por cliente, os nomes dos conteúdos enviados (com link para o
 arquivo no Drive). Vem de `metricas.uploads[].t` = [[nome, id, v|f|c]] (`nome_conteudo()` em gerar_hub.py).
 
+## Financeiro (hub.arestagencia.com.br/financeiro/, desde 02/12/2026; substitui o "DashBoard Financeiro" do Notion)
+Só quem tem `area = 'financeiro'` na tabela `acessos` (hoje só aresta.amon@gmail.com, editar). Dados no Supabase
+`arestagencia-gestao`, tabelas `fin_lancamentos` (tipo entrada|saida, descricao, valor, data, competencia AAAA-MM = mês
+do financeiro, status pago|aguardando|futuro, categoria_id, banco_id, obs, apagado_em), `fin_categorias` (nome+tipo),
+`fin_bancos`, `fin_reservas` + `fin_reserva_mov` (aplicacao|resgate), `fin_fixas` + `fin_fixas_mes` (contas fixas do mês:
+a lista de checagem das páginas de mês do Notion). RLS ligada sem políticas; só a função `financeiro` lê/grava
+(listar | salvar_lanc | apagar_lanc | restaurar_lanc | salvar_mov | apagar_mov | salvar_categoria | salvar_fixa |
+marcar_fixa), depois de conferir token Google do Hub + Chave do Hub + acessos (nivel ver só lê). **Nada do financeiro
+vai no HTML nem nos repositórios** (públicos); o log da importação só traz contagens.
+Página: área `financeiro` do `admin_template.html` (prefixo `fin`/`F`, gerada por `gerar_admin.py`, `DATA.fin` = URL
+da função). Seções: Visão geral (mês escolhido; entradas, saídas, resultado, saldo em conta no fim do mês; gráfico de
+barras dos últimos 12 meses (6 no celular) com cores validadas no dataviz, entradas #38A3C9 e saídas #E07A5F; saídas
+por categoria, entradas por cliente; contas fixas com marcar pago e "Editar lista"), Lançamentos (filtros tipo,
+categoria, situação, busca, todos os meses; janela de novo/editar; "+ Nova categoria" dentro da janela), A pagar e a
+receber (status aguardando/futuro), Reservas (saldo por reserva e movimentações). Abre no mês atual ou, se ele não tem
+lançamentos, no último que tem. Saldo em conta = entradas pagas − saídas pagas − aplicações + resgates, por competência.
+**Importação do Notion:** workflow "Financeiro · importar do Notion" (`financeiro-importar.yml`) → função
+`financeiro-importar-notion` (o Robô ArestAgência está conectado a "Nova Organização Financeira"). 02/12/2026: 357
+entradas + 1.722 saídas (jul/2023 a out/2026; totais conferidos com o Notion), 35 categorias, 2 bancos, 3 reservas,
+11 movimentações. Rodar de novo não altera o que já foi importado. Contas fixas iniciais = lista de out/2026 (R$ 14.850).
+
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
