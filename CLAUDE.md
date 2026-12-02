@@ -553,6 +553,8 @@ filtra a lista de lançamentos da própria janela. A barra de meses do topo cont
 página; a lista, com filtros de tipo, categoria, situação e busca, fica no fim da janela do mês ("Lançamentos do mês").
 Clicar numa categoria do Painel abre a janela do mês escolhido já filtrada. Reservas: kicker "Dinheiro guardado", título
 "Reservas"; "Movimentações" é um `<details>` fechado por padrão (seta para abrir).
+**Sem lançamento manual (02/12/2026, pedido da Aresta):** o botão "+ Novo lançamento" saiu; lançamentos entram só pelo
+extrato/CSV do banco. Lançamentos existentes continuam editáveis (ex.: trocar categoria).
 **Caixinhas em tudo (02/12/2026, pedido da Aresta):** resgate das caixinhas = ENTRADA e aplicação = SAÍDA em todas
 as visões do mês (`caixaMeses()` + `somaMes()` devolve e/s já com elas, mais `cr`/`ca`): cards do painel (agora "Entradas"
 e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/barra "Caixinhas" em violeta #9580F0, chave

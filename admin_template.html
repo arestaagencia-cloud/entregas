@@ -684,7 +684,7 @@ function abrirMes(ym){
   F.ym=ym;
   const {bg,fechar}=janela(`<div class="fm fm-mes" role="dialog" aria-modal="true" aria-labelledby="mesT">
     <div class="fm-h"><div class="mes-t"><button type="button" class="ic-b" data-mes="-1" aria-label="Mês anterior">${SETA_E}</button><h3 id="mesT"></h3><button type="button" class="ic-b" data-mes="1" aria-label="Próximo mês">${SETA_D}</button></div>
-      <div class="dir">${F.edita?'<button type="button" class="btn-p" data-mnovo>+ Novo lançamento</button>':''}<button type="button" class="ic-b" data-fechar aria-label="Fechar">${X}</button></div></div>
+      <div class="dir"><button type="button" class="ic-b" data-fechar aria-label="Fechar">${X}</button></div></div>
     <div id="mesCorpo"></div></div>`,'[data-fechar]');
   F.janMes={bg,fechar};
   F.filtro.todos=false;
@@ -696,7 +696,6 @@ function abrirMes(ym){
   pinta();F.janMes.pinta=pinta;
   bg.addEventListener('click',e=>{
     const m=e.target.closest('[data-mes]');if(m){F.ym=ymMais(F.ym,+m.dataset.mes);finRender();pinta();return}
-    if(e.target.closest('[data-mnovo]')){abrirLanc(null);return}
     const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
     if(e.target.id==='fxEdit'){editarFixas();return}
     const ln=e.target.closest('[data-lanc]');if(ln){abrirLanc(F.lancamentos.find(l=>l.id===ln.dataset.lanc));return}
