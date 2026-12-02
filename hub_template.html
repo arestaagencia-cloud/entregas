@@ -333,6 +333,7 @@
   .ag-cal .dia:hover{border-color:#3a3a3a}
   .ag-cal .dia.fora{opacity:.35}
   .ag-cal .dia.sel{border-color:var(--ink)}
+  .ag-prazos{margin-top:auto;padding-top:5px;border-top:1px dashed #2a2a2a;display:flex;flex-direction:column;gap:3px;width:100%}
   .ag-cal .dia .n{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;margin-bottom:2px}
   .ag-ev{--c:#F2C94C;display:flex;align-items:center;gap:5px;width:100%;text-align:left;font-size:11.5px;line-height:1.25;padding:3px 6px;border-radius:5px;background:#171717;border:1px solid transparent;border-left:2px solid var(--c);color:var(--ink);min-width:0}
   .ag-ev:hover{background:#202020}
@@ -357,6 +358,9 @@
   .ag-it b{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;line-height:1.3}
   .ag-it b i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
   .ag-it small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+  .ag-eq{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:7px}
+  .ag-pes{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
+  .ag-av{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;background:#2a2418;color:var(--ink);font-style:normal;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2a2a2a}
   .ag-it.cancel b span{text-decoration:line-through;opacity:.6}
   .ag-st{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid #333;border-radius:999px;padding:2px 8px;color:var(--muted);margin-top:7px}
   .ag-st.confirmada{color:var(--ink);border-color:#5a5a5a}
@@ -1204,16 +1208,23 @@ function agCal(){
       <span class="n">${dt.getDate()}</span>
       ${mostra.map(it=>`<button type="button" class="ag-ev st-${it.status}${agCancel(it.status)?' cancel':''}" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}" title="${esc(it.titulo)}">${it.hora_inicio?`<span class="h">${it.hora_inicio.slice(0,5)}</span>`:''}<span class="t">${esc(it.titulo)}</span></button>`).join('')}
       ${evs.length>max?`<span class="ag-mais">+${evs.length-max}</span>`:''}
-      ${prazos.slice(0,1).map(it=>`<button type="button" class="ag-ev prazo" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}"><span class="t">Prazo · ${esc(it.titulo)}</span></button>`).join('')}
+      ${prazos.length?`<div class="ag-prazos">${prazos.slice(0,2).map(it=>`<button type="button" class="ag-ev prazo" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}" title="Prazo de entrega: ${esc(it.titulo)}"><span class="t">Prazo · ${esc(it.titulo)}</span></button>`).join('')}${prazos.length>2?`<span class="ag-mais">+${prazos.length-2} ${prazos.length-2===1?'prazo':'prazos'}</span>`:''}</div>`:''}
     </div>`);
   }
   $('#agDias').innerHTML=cel.join('');
 }
+// foto de quem vai: a da tabela pessoas (gravada quando a pessoa entra no Hub) ou a do dono de arquivos no Drive
+function agFotoDe(nome){const p=(AG.pessoas||[]).find(x=>x.nome===nome);if(!p)return '';if(p.foto)return p.foto;
+  if(p.email){const e=p.email.toLowerCase();for(const k in AV){for(const id in AV[k]){if(id.toLowerCase()===e&&AV[k][id].f)return AV[k][id].f}}
+    if(EU&&(EU.emailAddress||'').toLowerCase()===e&&EU.photoLink)return EU.photoLink}return ''}
+function agAvatar(nome){const f=agFotoDe(nome),ini=esc((nome||'?').trim()[0].toUpperCase());
+  return f?`<img class="ag-av" src="${esc(f)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=&quot;ag-av&quot;>${ini}</i>'">`:`<i class="ag-av">${ini}</i>`}
 function agItem(it){
-  const sub=[(it.clientes||[]).join(', '),(it.equipe||[]).join(', '),it.local].filter(Boolean).join(' · ');
+  const sub=[(it.clientes||[]).join(', '),it.local].filter(Boolean).join(' · ');
+  const eq=(it.equipe||[]).map(n=>`<span class="ag-pes">${agAvatar(n)}${esc(n)}</span>`).join('');
   return `<button type="button" class="ag-it${agCancel(it.status)?' cancel':''}" style="--c:${(AG_TIPOS[it.tipo]||AG_TIPOS.outro).c}" data-id="${it.id}">
     <span class="h">${esc(agHora(it))||'—'}</span>
-    <span><b><i></i><span>${esc(it.titulo)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}<span class="ag-st ${it.status}">${AG_ST[it.status]||it.status}</span></span></button>`;
+    <span><b><i></i><span>${esc(it.titulo)}</span></b>${sub?`<small>${esc(sub)}</small>`:''}${eq?`<span class="ag-eq">${eq}</span>`:''}<span class="ag-st ${it.status}">${AG_ST[it.status]||it.status}</span></span></button>`;
 }
 function agLado(){
   if(!AG.ok)return;
