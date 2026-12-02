@@ -8,7 +8,7 @@ Os dados vão criptografados (AES-GCM, chave derivada da senha com PBKDF2-SHA256
 código da página mostra quem são os clientes. Senha na variável de ambiente HUB_SENHA (segredo no GitHub).
 Sem senha, o painel não é gerado (para nunca publicar a lista aberta por engano).
 """
-import base64, io, json, os, secrets, time, urllib.error, urllib.request
+import base64, io, json, os, re, secrets, time, urllib.error, urllib.request
 from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -129,6 +129,13 @@ def videos_bailes():
         return []
 
 
+def nome_conteudo(i):
+    """Nome legível do conteúdo: título, ou o nome do arquivo sem extensão e sem o "F. " da frente."""
+    n = (i.get("titulo") or i.get("nome") or "").strip()
+    n = re.sub(r"\.(mov|mp4|m4v|avi|mkv|jpe?g|png|heic|webp|tiff?|gif)$", "", n, flags=re.I)
+    return re.sub(r"^F\.\s*", "", n)
+
+
 def metricas(cfgs, paineis, extras=None):
     """Números da casa para a área de Métricas e o calendário de uploads."""
     hoje = datetime.now(timezone(timedelta(hours=-3)))
@@ -147,8 +154,9 @@ def metricas(cfgs, paineis, extras=None):
             if not i.get("up"):
                 continue
             u = ups.setdefault((i["up"], p["nome"], i["cliente"]), {"d": i["up"], "p": p["nome"], "c": i["cliente"],
-                                                                   "url": p["url"], "video": 0, "foto": 0, "carrossel": 0})
+                                                                   "url": p["url"], "video": 0, "foto": 0, "carrossel": 0, "t": []})
             u[i["tipo"]] += 1
+            u["t"].append([nome_conteudo(i), i["id"], i["tipo"][0]])  # nome que aparece ao clicar no dia
     nb = 0
     bailes = next((e for e in (extras or []) if "/bailes/" in e.get("url", "")), None)
     if bailes:  # vídeos entregues nos bailes entram na contagem geral e no calendário (dia em que foram publicados)

@@ -485,6 +485,14 @@ Dos 180 registros que estavam nele: 9 com cara de captação viraram `captacao`,
 164 restantes (terapia, pagamentos, feriados, férias, folgas, recesso, edição, entregas, relatórios...) foram excluídos
 (`apagado_em`, recuperáveis). Na dúvida entre interno e captação, a regra da Aresta é: considerar captação.
 
+**Prazo de entrega automático (02/12/2026):** captação ganha prazo = 5 dias úteis depois do último dia (`data_fim` ou
+`data_inicio`), pulando sábado, domingo e feriados nacionais (fixos + Carnaval, Sexta-feira Santa e Corpus Christi).
+Na janela o campo "Prazo de entrega" fica ao lado do Status, preenchido sozinho e recalculado ao mudar a data; se alguém
+mudar à mão, vale o que foi escrito. A função `agenda` faz a mesma conta quando o prazo chega vazio (`prazoPadrao()`;
+página: `agPrazo()`, `AG_PRAZO_DIAS`). Recesso de fim de ano NÃO é descontado. Captações em amarelo (#F2C94C).
+**Calendário de uploads:** ao clicar num dia aparecem, por cliente, os nomes dos conteúdos enviados (com link para o
+arquivo no Drive). Vem de `metricas.uploads[].t` = [[nome, id, v|f|c]] (`nome_conteudo()` em gerar_hub.py).
+
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
