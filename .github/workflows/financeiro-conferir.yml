@@ -1,0 +1,19 @@
+name: Financeiro · conferir com o Notion
+
+# Lê os resultados das fórmulas do financeiro antigo no Notion e guarda numa tabela privada do Supabase
+# (fin_notion_conferencia), para comparar com as contas do Hub. O log traz só contagens (repositório público).
+on: workflow_dispatch
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "Sem NOTION_TOKEN"; exit 1; fi
+          R=$(curl -sS -X POST -H "x-notion-token: $NOTION_TOKEN" -w '\n%{http_code}' --max-time 140 \
+            https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/financeiro-conferir-notion)
+          echo "RESULTADO: $(echo "$R" | head -n1)"
+          [ "$(echo "$R" | tail -n1)" = "200" ]
