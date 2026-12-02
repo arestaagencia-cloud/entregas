@@ -468,8 +468,10 @@ conectado a ela) e grava tudo; rodar de novo não altera o que já foi importado
 Concluído→realizada, Cancelada +→com cobrança, Cancelada −→sem cobrança; sem tipo → evento_interno se o nome tem
 férias/folga/aniversário/recesso, senão captação; horário do Notion convertido para Brasília; sem horário, tenta ler do nome
 ("Valen 9h"). Pessoas que saíram do Notion foram identificadas pelos registros de férias (Amon 70c16dfb, Kayky de7df25b,
-Júlia a61fdafb, Jefferson 2fbd872b, Maria Cecília e0cdbec7); as demais ficam "A identificar XXXX" (2564, 7081, 1b19, 4073):
-quando a Aresta disser quem são, `update agenda set equipe = array_replace(equipe, 'A identificar 2564', 'Nome')`.
+Júlia a61fdafb, Jefferson 2fbd872b, Maria Cecília e0cdbec7) e pela Aresta (Vitória 2564, Camilly 4073, Maria Cecília 7081;
+1b19 ficou "Não identificado"). Importado em 02/12/2026: 873 lidos, 871 gravados (2 sem data no Notion).
+Trocar um nome em todos os registros: `update agenda set equipe = array_replace(equipe, 'Antigo', 'Novo')`.
+Vitória, Camilly e Maria Cecília estão em `pessoas` como inativas (não aparecem para escalar; `ativo = true` para voltar).
 O conteúdo interno das páginas do Notion não foi copiado; cada registro importado tem o link "ver a página antiga no Notion".
 
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
