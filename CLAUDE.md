@@ -599,8 +599,12 @@ os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; f
 os cards das áreas liberadas para a pessoa. Cada área é uma subpágina: `/operacao/` (o HUB de entregas: upload, painéis dos
 clientes, calendário; o painel de bailes em `/operacao/bailes/`), `/financeiro/`,
 `/administrativo/`, `/projetos/` (as três "Em breve").
-**Pendente (02/12/2026):** a Aresta quer FOTOGRAFIAS no lugar dos mosaicos nas páginas do Hub (mosaico é só para as
-entregas dos clientes). As fotos chegam depois; até lá o mosaico continua. Próximo passo combinado: organizar área por área.
+**Fotos da equipe (02/12/2026):** a Aresta quer FOTOGRAFIAS no lugar dos mosaicos nas páginas do Hub (mosaico é só para as
+entregas dos clientes). 20 fotos da equipe (ensaio "Creator") em `assets/equipe/<nome>.jpg` (2400px) e `<nome>-1200.jpg`;
+`gerar_admin.py` copia todas para `<raiz>/fotos/equipe/`. Capa do Hub principal = `CAPA` em gerar_admin.py (`a7408585_1`,
+grupo sorrindo com fundo escuro): abertura do início com 80% da altura (`.hero.com-foto`; no celular a foto fica em cima,
+150% da largura, e o texto embaixo) e tela de login (foto a 60%). As outras áreas ainda usam o mosaico; trocar por foto
+área por área quando a Aresta pedir (há fotos sem uso: versões com fundo do estúdio, desfocadas e trio).
 Gerado por `gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` + `docs/m/_qualidade.json`:
 - `python3 gerar_admin.py` escreve a raiz e /financeiro/, /administrativo/, /projetos/ no repo `hub` (../hub);
   `/operacao/` é o HUB de entregas (`gerar_hub.py --pagina ../hub`), e `/operacao/bailes/` o painel de bailes (`gerar_bailes.py`).

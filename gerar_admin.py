@@ -17,6 +17,7 @@ import argparse, glob, json, os, random, shutil
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
 ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
+CAPA = "a7408585_1"  # foto da equipe usada como capa do Hub (assets/equipe/, copiada para <raiz>/fotos/equipe/)
 FIN = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/financeiro"
 AREAS = ["inicio", "financeiro", "administrativo", "projetos"]  # inicio = raiz; /operacao/ é o HUB de entregas (gerar_hub.py)
 
@@ -85,13 +86,18 @@ def main():
         logo = f.read().strip()
     with open(os.path.join(RAIZ, "admin_template.html"), encoding="utf-8") as f:
         html = f.read()
-    html = (html.replace("{{LOGO}}", logo).replace("{{BASE}}", a.base)
+    html = (html.replace("{{LOGO}}", logo).replace("{{BASE}}", a.base).replace("{{CAPA}}", CAPA)
             .replace("{{DATA}}", json.dumps(data, ensure_ascii=False)))
     for area in AREAS:
         destino = os.path.join(a.raiz, "" if area == "inicio" else area, "index.html")
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         with open(destino, "w", encoding="utf-8") as f:
             f.write(html.replace("{{AREA}}", area))
+    # fotos da equipe (originais reduzidos em assets/equipe/): copiadas para o site
+    eq = os.path.join(a.raiz, "fotos", "equipe"); os.makedirs(eq, exist_ok=True)
+    for f in os.listdir(os.path.join(RAIZ, "assets", "equipe")):
+        if f.endswith(".jpg"):
+            shutil.copyfile(os.path.join(RAIZ, "assets", "equipe", f), os.path.join(eq, f))
     os.makedirs(os.path.join(a.raiz, "fonts"), exist_ok=True)
     shutil.copyfile(os.path.join(RAIZ, "assets", "august-bold.woff2"), os.path.join(a.raiz, "fonts", "august-bold.woff2"))
     print(f"{a.raiz}: início + 4 áreas, {len(paineis)} painéis, {total} conteúdos, {len(mosaico)} capas no mosaico")

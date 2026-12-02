@@ -36,6 +36,11 @@
   /* ---------- login ---------- */
   .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
   .gate .mosaic{opacity:.5}
+  .hfoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%}
+  .gate .hfoto{opacity:.6}
+  .hero.com-foto{height:80vh;height:80svh;min-height:460px}
+  @media (max-width:760px){.hero.com-foto .hfoto{inset:0 auto auto -25%;width:150%;max-width:none;height:auto;aspect-ratio:3/2}.hero.com-foto{height:auto;min-height:0;padding-top:min(84vw,420px)}}
+  .hero.com-foto::after{background:linear-gradient(180deg,rgba(4,4,4,.55) 0%,rgba(4,4,4,.1) 28%,rgba(4,4,4,.35) 58%,rgba(4,4,4,.92) 84%,#040404 100%)}
   .gate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(4,4,4,.7) 0%,rgba(4,4,4,.92) 55%,#040404 100%)}
   .g-box{position:relative;z-index:2;width:min(420px,100%);text-align:center;display:flex;flex-direction:column;align-items:center}
   .g-box .brand{margin-bottom:40px}
@@ -381,7 +386,7 @@
 
 <!-- login -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTit">
-  <div class="mosaic pausa" id="gMos" aria-hidden="true"></div>
+  <img class="hfoto" src="{{BASE}}fotos/equipe/{{CAPA}}.jpg" srcset="{{BASE}}fotos/equipe/{{CAPA}}-1200.jpg 1200w, {{BASE}}fotos/equipe/{{CAPA}}.jpg 2400w" sizes="100vw" alt="" fetchpriority="high">
   <div class="g-box">
     <div class="brand"><img src="data:image/png;base64,{{LOGO}}" alt="" width="40" height="40"><span>ARESTAGÊNCIA</span></div>
     <div class="eyebrow">Painel administrativo</div>
@@ -412,6 +417,7 @@
 <main id="main">
   <section class="hero" id="hero">
     <div class="mosaic" id="mos" aria-hidden="true"></div>
+    <img class="hfoto" id="hFoto" src="{{BASE}}fotos/equipe/{{CAPA}}.jpg" srcset="{{BASE}}fotos/equipe/{{CAPA}}-1200.jpg 1200w, {{BASE}}fotos/equipe/{{CAPA}}.jpg 2400w" sizes="100vw" alt="" hidden>
     <div class="hero-inner">
       <div class="eyebrow" id="hEye">Painel administrativo</div>
       <h1 id="hTit">Hub</h1>
@@ -1078,7 +1084,7 @@ function liberar(){
   $('#gate').hidden=true;$('#gMsg').textContent='';$('#gErro').textContent='';
   document.body.style.overflow='';
   perfilUI();renderAbas();renderHero();renderArea();
-  if(!INI){INI=true;mosaico($('#mos'),DATA.mosaico);vigiarMosaico()}
+  if(!INI){INI=true;if(AREA!=='inicio'){mosaico($('#mos'),DATA.mosaico);vigiarMosaico()}}
 }
 function bloquear(msg){
   menuPf(false);$('#gate').hidden=false;$('#gMsg').textContent=msg||'';document.body.style.overflow='hidden';
@@ -1118,7 +1124,8 @@ setInterval(()=>{if(INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com o Google terminou\nEntre de novo para continuar')});
 
 // ---------- início ----------
-mosaico($('#gMos'),DATA.mosaico);
+// capa: foto da equipe no login e na abertura do Hub principal (as outras áreas seguem com o mosaico por enquanto)
+if(AREA==='inicio'){$('#hFoto').hidden=false;$('#mos').hidden=true;$('#hero').classList.add('com-foto')}
 document.body.style.overflow='hidden';
 carregarGIS().catch(()=>{});
 // login único: se a pessoa entrou pela Operação (HUB de entregas) nesta aba, aproveita o mesmo login
