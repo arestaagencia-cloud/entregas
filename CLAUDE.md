@@ -480,6 +480,11 @@ reunião/follow up viraram `reuniao_online` (rótulo na tela: "Reunião", serve 
 interna (pagamento, terapia, feriado, entrega, mensagem, curso, edição...) viraram `evento_interno`, sem nunca mexer em nome
 com "captação". Os 366 marcados como Captação pela equipe no Notion não foram tocados.
 
+**Sem "Interno" (02/12/2026, pedido da Aresta):** o tipo `evento_interno` saiu da agenda (filtro, legenda, janela e função).
+Dos 180 registros que estavam nele: 9 com cara de captação viraram `captacao`, 7 reuniões viraram `reuniao_online` e os
+164 restantes (terapia, pagamentos, feriados, férias, folgas, recesso, edição, entregas, relatórios...) foram excluídos
+(`apagado_em`, recuperáveis). Na dúvida entre interno e captação, a regra da Aresta é: considerar captação.
+
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte

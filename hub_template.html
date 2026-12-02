@@ -470,7 +470,6 @@
         <div class="ag-seg" role="group" aria-label="Mostrar">
           <button type="button" data-f="todos" aria-pressed="true">Tudo</button>
           <button type="button" data-f="captacao" aria-pressed="false">Captações</button>
-          <button type="button" data-f="evento_interno" aria-pressed="false">Internos</button>
           <button type="button" data-f="reuniao_online" aria-pressed="false">Reuniões</button>
           <button type="button" data-f="locacao_estudio" aria-pressed="false">Estúdio</button>
         </div>
@@ -1139,7 +1138,7 @@ async function abrir(senha){
 
 // ---------- agenda: captações e compromissos (Supabase arestagencia-gestao, função "agenda"; substitui o Calendário Geral do Notion) ----------
 const AG_URL='https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/agenda';
-const AG_TIPOS={captacao:{n:'Captação',c:'#F8F4F2'},evento_interno:{n:'Interno',c:'#8f8784'},reuniao_online:{n:'Reunião',c:'#7fa3c8'},locacao_estudio:{n:'Estúdio',c:'#c0544f'},outro:{n:'Outro',c:'#5a5a5a'}};
+const AG_TIPOS={captacao:{n:'Captação',c:'#F8F4F2'},reuniao_online:{n:'Reunião',c:'#7fa3c8'},locacao_estudio:{n:'Estúdio',c:'#c0544f'},outro:{n:'Outro',c:'#5a5a5a'}};
 const AG_ST={pre_reserva:'Pré-reserva',confirmada:'Confirmada',realizada:'Realizada',cancelada_com_cobranca:'Cancelada (com cobrança)',cancelada_sem_cobranca:'Cancelada (sem cobrança)'};
 const AG_PER={manha:'Manhã',tarde:'Tarde',noite:'Noite'};
 const AG={itens:[],pessoas:[],ok:false,ym:null,filtro:'todos',dia:null,abertoDe:null};
@@ -1249,7 +1248,7 @@ function agAbrir(it,data,origem){
     <div class="ag-form-h"><h3 id="agMt">${novo?'Novo agendamento':'Editar agendamento'}</h3><button type="button" class="ag-x" data-fechar aria-label="Fechar">${X_SVG}</button></div>
     <div class="ag-grid">
       <label class="c4">Nome<input name="titulo" class="tit-in" maxlength="200" required value="${v('titulo')}" placeholder="Ex.: Captação Vitrinni Shopping"></label>
-      <div class="lb c4">Tipo<div class="ag-chips" data-grupo="tipo">${Object.entries(AG_TIPOS).filter(([k])=>k!=='outro'||it.tipo==='outro').map(([k,t])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${it.tipo===k}">${t.n==='Interno'?'Evento interno':t.n==='Estúdio'?'Locação do estúdio':t.n}</button>`).join('')}</div></div>
+      <div class="lb c4">Tipo<div class="ag-chips" data-grupo="tipo">${Object.entries(AG_TIPOS).filter(([k])=>k!=='outro'||it.tipo==='outro').map(([k,t])=>`<button type="button" class="ag-chip" data-v="${k}" aria-pressed="${it.tipo===k}">${t.n==='Estúdio'?'Locação do estúdio':t.n}</button>`).join('')}</div></div>
       <label>Data<input type="date" name="data_inicio" required value="${v('data_inicio')}"></label>
       <label>Até (vários dias)<input type="date" name="data_fim" value="${v('data_fim')}"></label>
       <label>Início<input type="time" name="hora_inicio" value="${h('hora_inicio')}"></label>
