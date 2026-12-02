@@ -538,6 +538,15 @@ function reservaLiq(ateYm){let t=0;for(const m of F.movs){if(m.status!=='pago'||
 // saldo em conta no fim do mês (igual ao "Saldo Acumulado Real" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês.
 // As reservas NÃO são descontadas (o Notion também não desconta); elas aparecem à parte.
 function saldoAte(ym){let t=0;for(const l of F.lancamentos){if(!pagos(l)||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}return t}
+// saldo em conta de verdade: parte do saldo real informado no fim de um mês (config.saldo_abertura) e soma o que
+// entrou, saiu, foi aplicado e resgatado DEPOIS. Antes desse mês não há saldo (o histórico antigo tem erros).
+function saldoConta(ym){
+  const a=F.config&&F.config.saldo_abertura;if(!a||ym<a.competencia)return null;
+  let t=+a.valor;
+  for(const l of F.lancamentos){if(!pagos(l)||l.competencia<=a.competencia||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}
+  for(const m of F.movs){if(m.status!=='pago'||m.competencia<=a.competencia||m.competencia>ym)continue;t+=m.tipo==='resgate'?+m.valor:-m.valor}
+  return Math.round(t*100)/100;
+}
 function saldoReserva(id){let t=0;for(const m of F.movs){if(m.reserva_id!==id||m.status!=='pago')continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
 function primeiroYm(){let p=ymAtual();for(const l of F.lancamentos)if(!l.saldo_inicial&&l.competencia<p)p=l.competencia;return p}
 function ultimoYm(){let u=F.ym;for(const l of F.lancamentos)if(pagos(l)&&l.competencia>u&&l.competencia<=ymAtual())u=l.competencia;return u}
@@ -560,9 +569,10 @@ function porCategoria(meses,tipo){
 
 // ---------- tela ----------
 function finRender(){
-  const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo();
+  const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo(),sc=saldoConta(ym);
   const fatAno=serieMeses(ymAtual().slice(0,4)+'-01',ymAtual()).reduce((t,m)=>t+somaMes(m).e,0);
-  $('#stats').innerHTML=[[brl(fatAno),'Faturamento '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês'],[brl(res),'Nas reservas',1]]
+  const scHoje=saldoConta(ymAtual());
+  $('#stats').innerHTML=[...(scHoje!==null?[[brl(scHoje),'Saldo em conta']]:[]),[brl(fatAno),'Faturamento '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês',1],[brl(res),'Nas reservas']]
     .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
   $('#hero').classList.remove('sem-stats');
   const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
@@ -593,10 +603,11 @@ function finRender(){
   <section class="f-sec" id="f-geral" aria-labelledby="t-fg"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Mês</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
-    <div class="kpis k3">
+    <div class="kpis${sc===null?' k3':''}">
       <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
+      ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
     </div>
     <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">
@@ -659,12 +670,13 @@ function renderHist(ano){
   const ult=ano===ymAtual().slice(0,4)?ymAtual():ano+'-12';
   const ms=serieMeses(ano+'-01',ult).filter(m=>F.lancamentos.some(l=>l.competencia===m&&!l.saldo_inicial)).reverse();
   if(!ms.length)return '<p class="vazio">Nenhum lançamento neste ano.</p>';
-  return ms.map(m=>{const s=somaMes(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
+  return ms.map(m=>{const s=somaMes(m),sc=saldoConta(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
     return `<button type="button" class="hc${m===F.ym?' on':''}" data-ym="${m}" aria-pressed="${m===F.ym}" aria-label="${ymNome(m)}: entradas ${brl(s.e)}, saídas ${brl(s.s)}, saldo do mês ${brl(s.r)}">
       <span class="hm">${MESES_N[+m.slice(5)-1]}${pend?' <em>pendências</em>':''}</span>
       <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
       <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
-      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span></button>`}).join('');
+      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>${sc===null?'':`
+      <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span>`}</button>`}).join('');
 }
 
 // gráfico de linhas com régua e caixinha (passar o mouse ou o dedo; clicar escolhe o mês)

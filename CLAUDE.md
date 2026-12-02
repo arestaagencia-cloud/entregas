@@ -538,9 +538,12 @@ saldo inicial + entradas − saídas pagas até o mês; as reservas NÃO são de
 **Ajustes de 02/12/2026 (pedido da Aresta):** filtros do painel = Tudo · <ano> · Este mês (saiu "12 meses"); a seção
 "A pagar e a receber" saiu (os status Aguardando/Futuro continuam nos lançamentos); **o Saldo em conta saiu de tudo**
 (abertura, mês, histórico e gráfico; a abertura mostra Faturamento do ano, Resultado do mês e Nas reservas). Motivo: o
-saldo histórico está errado por falta de organização no começo. **Pendente:** quando a Aresta mandar os dados de
-novembro/2026, o saldo recomeça dali, acertado com o valor real da conta naquele dia (lançamento de ajuste/saldo de
-abertura); `saldoAte()` continua no código para isso.
+saldo histórico está errado por falta de organização no começo. **Saldo em conta (de volta desde 02/12/2026):** parte do saldo REAL da
+conta no fim de um mês, guardado na tabela privada `fin_config` (chave `saldo_abertura` = {competencia, valor}; hoje fim de
+nov/2026). `saldoConta(ym)` = esse valor + entradas − saídas pagas + resgates − aplicações dos meses SEGUINTES. Antes da
+competência de abertura não há saldo (abertura, card do mês e histórico só mostram dali em diante). Para reconferir com o
+banco: atualizar `fin_config` com o novo saldo real e mês. Reservas foram acertadas com o valor real no mesmo dia
+(movimentações "Ajuste de conferência", dentro do mês de abertura, então não mexem no saldo).
 **Extrato mensal do banco (desde nov/2026):** a Aresta manda no chat o CSV do extrato (Data, Valor, Identificador,
 Descrição). Cada linha vira lançamento com `ref_banco = '<banco>:<Identificador>'` (índice único: reimportar não duplica),
 competência = mês do extrato, status pago. Aplicação/resgate de RDB = movimentação de reserva (não é entrada/saída);
