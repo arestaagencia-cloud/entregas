@@ -1,0 +1,19 @@
+name: Agenda · importar do Notion
+
+# Importa o "Calendário Geral" do Notion para a agenda da Operação Logística (Supabase arestagencia-gestao).
+# Pode rodar mais de uma vez: registros já importados não são alterados (as edições feitas no Hub ficam).
+on: workflow_dispatch
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Importar
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then echo "Sem NOTION_TOKEN"; exit 1; fi
+          R=$(curl -sS -X POST -H "x-notion-token: $NOTION_TOKEN" -w '\n%{http_code}' \
+            https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/agenda-importar-notion)
+          echo "RESULTADO: $(echo "$R" | head -n1)"
+          [ "$(echo "$R" | tail -n1)" = "200" ]
