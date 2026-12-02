@@ -544,11 +544,13 @@ nov/2026). `saldoConta(ym)` = esse valor + entradas − saídas pagas + resgates
 competência de abertura não há saldo (abertura, card do mês e histórico só mostram dali em diante). Para reconferir com o
 banco: atualizar `fin_config` com o novo saldo real e mês. Reservas foram acertadas com o valor real no mesmo dia
 (movimentações "Ajuste de conferência", dentro do mês de abertura, então não mexem no saldo).
-**Caixinhas no resultado do mês (02/12/2026, pedido da Aresta):** `somaMes()` devolve `c` = resgates − aplicações do mês
-(`caixaMes()`) e o Resultado/Saldo do mês = entradas − saídas + c (o 13º de nov/2026 saiu das caixinhas). Faturamento e
-Gastos NÃO incluem as caixinhas (é dinheiro da própria empresa mudando de lugar). Histórico mostra a linha "Caixinhas"
-quando há. Movimentação com `ajuste = true` (acerto de conferência) não conta no resultado nem no saldo em conta, só no
-saldo da reserva.
+**Caixinhas em tudo (02/12/2026, pedido da Aresta):** resgate das caixinhas = ENTRADA e aplicação = SAÍDA em todas
+as visões do mês (`caixaMeses()` + `somaMes()` devolve e/s já com elas, mais `cr`/`ca`): cards do painel (agora "Entradas"
+e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/barra "Caixinhas" em violeta #9580F0, chave
+`__cx`), gráficos por mês, fluxo mensal, histórico (linha "Caixinhas" com + resgate · − aplicação), cards do mês e
+abertura ("Entradas <ano>"). Cada lugar diz quanto veio/foi das caixinhas ("inclui R$ X resgatados das caixinhas").
+Média por mês do painel não conta caixinhas nem saldo inicial. Movimentação com `ajuste = true` (acerto de conferência)
+não conta em nada disso nem no saldo em conta, só no saldo da reserva.
 **Extrato mensal do banco (desde nov/2026):** a Aresta manda no chat o CSV do extrato (Data, Valor, Identificador,
 Descrição). Cada linha vira lançamento com `ref_banco = '<banco>:<Identificador>'` (índice único: reimportar não duplica),
 competência = mês do extrato, status pago. Aplicação/resgate de RDB = movimentação de reserva (não é entrada/saída);

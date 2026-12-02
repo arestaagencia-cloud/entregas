@@ -250,6 +250,7 @@
   .hc .hl i{width:8px;height:8px;border-radius:50%}
   .hc .hl b{color:var(--ink);font-weight:500;font-size:13.5px;font-variant-numeric:tabular-nums}
   .hc .hl b.neg{color:#ff9b85}
+  .hc .hl.hx,.hc .hl.hx b{font-size:12px;color:var(--muted)}
   .fixa{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:8px;width:100%;text-align:left;font-size:14px;transition:background .15s}
   .fixa:hover{background:var(--card-2)}
   .fixa .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-3);flex:none;display:flex;align-items:center;justify-content:center}
@@ -534,9 +535,10 @@ const pagos=l=>l.status==='pago';
 const conta=l=>pagos(l)&&!l.saldo_inicial;   // o "Saldo de Margem Inicial" entra no saldo, mas não é faturamento
 function doMes(ym){return F.lancamentos.filter(l=>l.competencia===ym)}
 // caixinhas do mês: resgates − aplicações (dinheiro que voltou das reservas para a conta). Ajustes de conferência não contam.
-function caixaMes(ym){let c=0;for(const m of F.movs){if(m.competencia!==ym||m.status!=='pago'||m.ajuste)continue;c+=m.tipo==='resgate'?+m.valor:-m.valor}return Math.round(c*100)/100}
+// caixinhas: resgate = entrada na conta, aplicação = saída da conta (aparecem como a categoria "Caixinhas"). Ajustes de conferência não contam.
+function caixaMeses(meses){const set=new Set(meses);let r=0,a=0;for(const m of F.movs){if(!set.has(m.competencia)||m.status!=='pago'||m.ajuste)continue;m.tipo==='resgate'?r+=+m.valor:a+=+m.valor}return{r,a}}
 // resultado do mês = entradas − saídas + o que veio das caixinhas (o resgate não é faturamento, mas pagou contas do mês)
-function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}const c=caixaMes(ym);return{e,s,c,r:e-s+c}}
+function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}const cx=caixaMeses([ym]);return{e:e+cx.r,s:s+cx.a,cr:cx.r,ca:cx.a,r:e+cx.r-s-cx.a}}
 function reservaLiq(ateYm){let t=0;for(const m of F.movs){if(m.status!=='pago'||(ateYm&&m.competencia>ateYm))continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
 // saldo em conta no fim do mês (igual ao "Saldo Acumulado Real" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês.
 // As reservas NÃO são descontadas (o Notion também não desconta); elas aparecem à parte.
@@ -567,7 +569,8 @@ function si(meses){const set=new Set(meses);return F.lancamentos.filter(l=>l.sal
 function porCategoria(meses,tipo){
   const set=new Set(meses),g={};let n=0;
   for(const l of F.lancamentos){if(l.tipo!==tipo||!pagos(l)||!set.has(l.competencia))continue;const k=l.saldo_inicial?'__si':l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor;n++}
-  return{itens:Object.entries(g).sort((a,b)=>b[1]-a[1]),n,total:Object.values(g).reduce((s,v)=>s+v,0)};
+  const cx=caixaMeses(meses),vc=tipo==='entrada'?cx.r:cx.a;if(vc)g.__cx=vc;
+  return{itens:Object.entries(g).sort((a,b)=>b[1]-a[1]),n,cx:vc,total:Object.values(g).reduce((s,v)=>s+v,0)};
 }
 
 // ---------- tela ----------
@@ -575,15 +578,15 @@ function finRender(){
   const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo(),sc=saldoConta(ym);
   const fatAno=serieMeses(ymAtual().slice(0,4)+'-01',ymAtual()).reduce((t,m)=>t+somaMes(m).e,0);
   const scHoje=saldoConta(ymAtual());
-  $('#stats').innerHTML=[...(scHoje!==null?[[brl(scHoje),'Saldo em conta']]:[]),[brl(fatAno),'Faturamento '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês',1],[brl(res),'Nas reservas']]
+  $('#stats').innerHTML=[...(scHoje!==null?[[brl(scHoje),'Saldo em conta']]:[]),[brl(fatAno),'Entradas '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês',1],[brl(res),'Nas reservas']]
     .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
   $('#hero').classList.remove('sem-stats');
   const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
   if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
-  const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Faturamento':'Gastos';
+  const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Entradas':'Saídas';
     return `<div class="lado">
-      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl((c.total-(tipo==='entrada'?si(P.meses):0))/P.meses.length)} por mês`:''}</small>${tipo==='entrada'&&si(P.meses)?`<small class="si">inclui ${brl(si(P.meses))} de saldo inicial</small>`:''}</div>
-      <div class="fbox"><h3>${tipo==='entrada'?'Entradas':'Saídas'} por categoria <small>${esc(P.nome)}</small></h3>${rosca(c,tipo)}</div>
+      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl((c.total-(tipo==='entrada'?si(P.meses):0)-(c.cx||0))/P.meses.length)} por mês`:''}</small>${c.cx?`<small class="si">inclui ${brl(c.cx)} ${tipo==='entrada'?'resgatados das':'guardados nas'} caixinhas</small>`:''}${tipo==='entrada'&&si(P.meses)?`<small class="si">inclui ${brl(si(P.meses))} de saldo inicial</small>`:''}</div>
+      <div class="fbox"><h3>${nome} por categoria <small>${esc(P.nome)}</small></h3>${rosca(c,tipo)}</div>
       <div class="fbox"><h3>${nome} por mês <small>${esc(P.meses.length>1?P.nome:'últimos 12 meses')}</small></h3><div class="graf" id="g-${tipo}"></div></div>
     </div>`};
   $('#areas').innerHTML=`
@@ -607,15 +610,15 @@ function finRender(){
     <div class="sec-h"><div><div class="kicker">Mês</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
     <div class="kpis${sc===null?' k3':''}">
-      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>${mes.c?`entradas − saídas ${mes.c>0?'+':'−'} ${brl(Math.abs(mes.c))} ${mes.c>0?'das':'para as'} caixinhas`:'entradas menos saídas'}</small></div>
+      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${mes.cr?`inclui ${brl(mes.cr)} resgatados das caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${mes.ca?`inclui ${brl(mes.ca)} guardados nas caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
       ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
     </div>
     <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">
         <div class="fbox"><h3>Saídas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'saida')}</div>
-        <div class="fbox"><h3>Entradas por cliente <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
+        <div class="fbox"><h3>Entradas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
       </div>
       <div class="fbox" id="fixas">${renderFixas(ym)}</div>
     </div>
@@ -646,7 +649,8 @@ const TONS=[1,.8,.64,.5,.4];
 function rosca(c,tipo){
   if(!c.total)return '<p class="vazio">Nada neste período.</p>';
   let it=c.itens.map(([k,v])=>[k,v]);if(it.length>6){const r=it.slice(5).reduce((s,x)=>s+x[1],0);it=it.slice(0,5).concat([['__outras',r]])}
-  const cor=(i,k)=>k==='__outras'?'#4a4a4a':tom(COR[tipo],TONS[i]||.4);
+  let j=0;const tons={};it.forEach(([k])=>{if(!k.startsWith('__')||k==='__si')tons[k]=TONS[j++]||.4});
+  const cor=(i,k)=>k==='__outras'?'#4a4a4a':k==='__cx'?COR.reserva:tom(COR[tipo],tons[k]||.4);
   const R=70,r=46,cx=80,cy=80;let a0=-Math.PI/2,arcs='';
   it.forEach(([k,v],i)=>{const fr=v/c.total,a1=a0+fr*2*Math.PI;
     if(fr>=.9999){arcs+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${cor(i,k)}" stroke-width="${R-r}"/>`}
@@ -660,13 +664,14 @@ function rosca(c,tipo){
 
 function barrasCat(ym,tipo){
   const g={};for(const l of doMes(ym)){if(l.tipo!==tipo||!conta(l))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor}
+  const cx=caixaMeses([ym]),vc=tipo==='entrada'?cx.r:cx.a;if(vc)g.__cx=vc;
   let it=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(!it.length)return '<p class="vazio">Nada neste mês.</p>';
   if(it.length>8){const resto=it.slice(7).reduce((s,x)=>s+x[1],0);it=it.slice(0,7).concat([['__outras',resto]])}
   const max=it[0][1];
-  return it.map(([k,v])=>`<button type="button" class="cbar" style="width:100%;text-align:left;--c:${COR[tipo]};--w:${Math.max(2,v/max*100)}%" ${k&&k!=='__outras'?`data-vcat="${k}"`:''} aria-label="${esc(nomeCat(k))}: ${brl(v)}">
+  return it.map(([k,v])=>`<button type="button" class="cbar" style="width:100%;text-align:left;--c:${k==='__cx'?COR.reserva:COR[tipo]};--w:${Math.max(2,v/max*100)}%" ${k&&!k.startsWith('__')?`data-vcat="${k}"`:''} aria-label="${esc(nomeCat(k))}: ${brl(v)}">
     <span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><i></i></button>`).join('');
 }
-const nomeCat=k=>k==='__si'?'Saldo inicial':k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
+const nomeCat=k=>k==='__cx'?'Caixinhas':k==='__si'?'Saldo inicial':k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
 
 // histórico mensal (a galeria de meses do Notion): um card por mês do ano escolhido
 function renderHist(ano){
@@ -678,7 +683,7 @@ function renderHist(ano){
       <span class="hm">${MESES_N[+m.slice(5)-1]}${pend?' <em>pendências</em>':''}</span>
       <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
       <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
-      ${s.c?`<span class="hl"><i style="background:${COR.reserva};opacity:.5"></i>Caixinhas<b>${s.c>0?'+ ':'− '}${brl(Math.abs(s.c))}</b></span>`:''}
+      ${s.cr||s.ca?`<span class="hl hx"><i style="background:${COR.reserva}"></i>Caixinhas<b>${[s.cr?'+ '+brl(s.cr):'',s.ca?'− '+brl(s.ca):''].filter(Boolean).join(' · ')}</b></span>`:''}
       <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>${sc===null?'':`
       <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span>`}</button>`}).join('');
 }
@@ -713,8 +718,8 @@ function linhas(el,meses,series,opc={}){
 }
 function graficos(P){
   const ms=P.meses.length>1?P.meses:serieMeses(ymMais(F.ym,-11),F.ym),d=ms.map(somaMes);
-  linhas($('#g-entrada'),ms,[{nome:'Faturamento',cor:COR.entrada,vals:d.map(x=>x.e),area:1}],{rotulo:'Faturamento por mês'});
-  linhas($('#g-saida'),ms,[{nome:'Gastos',cor:COR.saida,vals:d.map(x=>x.s),area:1}],{rotulo:'Gastos por mês'});
+  linhas($('#g-entrada'),ms,[{nome:'Entradas',cor:COR.entrada,vals:d.map(x=>x.e),area:1}],{rotulo:'Entradas por mês'});
+  linhas($('#g-saida'),ms,[{nome:'Saídas',cor:COR.saida,vals:d.map(x=>x.s),area:1}],{rotulo:'Saídas por mês'});
   linhas($('#g-fluxo'),ms,[{nome:'Entradas',cor:COR.entrada,vals:d.map(x=>x.e)},{nome:'Saídas',cor:COR.saida,vals:d.map(x=>x.s)},{nome:'Resultado',cor:COR.resultado,vals:d.map(x=>x.r),tracejado:1}],{alto:1,rotulo:'Fluxo mensal: entradas, saídas e resultado'});
   const rm=F.movs.length?serieMeses(F.movs.reduce((m,x)=>x.competencia<m?x.competencia:m,ymAtual()),ymAtual()):[];
   linhas($('#g-res'),rm,[{nome:'Guardado',cor:COR.reserva,vals:rm.map(m=>reservaLiq(m)),area:1}],{rotulo:'Saldo das reservas ao longo do tempo'});
