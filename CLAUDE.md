@@ -553,6 +553,8 @@ filtra a lista de lançamentos da própria janela. A barra de meses do topo cont
 página; a lista, com filtros de tipo, categoria, situação e busca, fica no fim da janela do mês ("Lançamentos do mês").
 Clicar numa categoria do Painel abre a janela do mês escolhido já filtrada. Reservas: kicker "Dinheiro guardado", título
 "Reservas"; "Movimentações" é um `<details>` fechado por padrão (seta para abrir).
+**Saldos coloridos (02/12/2026):** no Mês a mês e na janela do mês, saldo negativo em vermelho (`.neg`, #ff9b85) e
+positivo em verde (`.pos`, #6fd0ad, versão clara do verde das entradas para leitura no fundo escuro); zero fica branco.
 **Mês atual sempre no histórico (02/12/2026):** o card do mês atual aparece no Mês a mês mesmo sem lançamentos (e o
 ano atual nos filtros), para usar o checklist de contas fixas desde o dia 1.
 **Sem lançamento manual (02/12/2026, pedido da Aresta):** o botão "+ Novo lançamento" saiu; lançamentos entram só pelo

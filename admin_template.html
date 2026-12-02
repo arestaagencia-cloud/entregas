@@ -204,7 +204,7 @@
   .kpi span i{width:8px;height:8px;border-radius:50%;flex:none}
   .kpi b{display:block;margin-top:10px;font-weight:600;font-size:clamp(22px,2.3vw,30px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
   .kpi small{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .neg{color:#ff9b85}
+  .neg{color:#ff9b85}.pos{color:#6fd0ad}
   .fbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
   .fbox h3{font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
   .fbox h3 small{font-weight:400;font-size:12px;color:var(--muted)}
@@ -249,7 +249,7 @@
   .hc .hl{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
   .hc .hl i{width:8px;height:8px;border-radius:50%}
   .hc .hl b{color:var(--ink);font-weight:500;font-size:13.5px;font-variant-numeric:tabular-nums}
-  .hc .hl b.neg{color:#ff9b85}
+  .hc .hl b.neg{color:#ff9b85}.hc .hl b.pos{color:#6fd0ad}
   .hc .hl.hx,.hc .hl.hx b{font-size:12px;color:var(--muted)}
   .fixa{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:8px;width:100%;text-align:left;font-size:14px;transition:background .15s}
   .fixa:hover{background:var(--card-2)}
@@ -686,8 +686,8 @@ function mesHTML(ym){const mes=somaMes(ym),sc=saldoConta(ym);
   return `<div class="kpis${sc===null?' k3':''}">
       <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${mes.cr?`inclui ${brl(mes.cr)} resgatados das caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${mes.ca?`inclui ${brl(mes.ca)} guardados nas caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
-      ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
+      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':mes.r>0?'pos':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
+      ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':sc>0?'pos':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
     </div>
     <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">
@@ -739,8 +739,8 @@ function renderHist(ano){
       <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
       <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
       ${s.cr||s.ca?`<span class="hl hx"><i style="background:${COR.reserva}"></i>Caixinhas<b>${[s.cr?'+ '+brl(s.cr):'',s.ca?'− '+brl(s.ca):''].filter(Boolean).join(' · ')}</b></span>`:''}
-      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>${sc===null?'':`
-      <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span>`}</button>`}).join('');
+      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':s.r>0?'pos':''}">${brl(s.r)}</b></span>${sc===null?'':`
+      <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':sc>0?'pos':''}">${brl(sc)}</b></span>`}</button>`}).join('');
 }
 
 // gráfico de linhas com régua e caixinha (passar o mouse ou o dedo; clicar escolhe o mês)
