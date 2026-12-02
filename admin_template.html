@@ -224,6 +224,30 @@
   .cbar i{grid-column:1/-1;height:6px;border-radius:3px;background:#1d1d1d;position:relative;overflow:hidden}
   .cbar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:3px}
   .vazio{color:var(--muted);font-size:14px;padding:12px 0}
+  .lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .kpi.big b{font-size:clamp(28px,3.2vw,40px)}
+  .kpi span em{font-style:normal;letter-spacing:.04em;text-transform:none;color:var(--ink-2);margin-left:auto}
+  .leg i.tr{width:16px;height:0;border-radius:0;border-top:2px dashed var(--c)}
+  .rosca{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+  .rosca svg{width:150px;height:150px}
+  .rl{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .rli{display:grid;grid-template-columns:10px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:6px 6px;border-radius:8px;text-align:left;font-size:13.5px;transition:background .15s}
+  .rli:not(:disabled):hover{background:var(--card-2)}.rli:disabled{cursor:default}
+  .rli i{width:10px;height:10px;border-radius:3px}
+  .rli span{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rli b{font-weight:500;font-variant-numeric:tabular-nums}
+  .rli small{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+  .hist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .hc{display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:left;transition:border-color .15s,transform .15s}
+  .hc:hover{border-color:#3a3a3a;transform:translateY(-2px)}
+  .hc.on{border-color:var(--gold)}
+  .hc .hm{font-weight:700;font-size:17px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .hc .hm em{font-style:normal;font-weight:500;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line-2);border-radius:999px;padding:1px 7px}
+  .hc .hl{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .hc .hl i{width:8px;height:8px;border-radius:50%}
+  .hc .hl b{color:var(--ink);font-weight:500;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .hc .hl b.neg{color:#ff9b85}
   .fixa{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:8px;width:100%;text-align:left;font-size:14px;transition:background .15s}
   .fixa:hover{background:var(--card-2)}
   .fixa .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-3);flex:none;display:flex;align-items:center;justify-content:center}
@@ -280,13 +304,15 @@
   .fm-erro{color:var(--erro);font-size:13px;min-height:18px;margin-top:10px}
   .lnk-x{font-size:13px;color:var(--erro);text-decoration:underline;text-underline-offset:3px}
   .fx-ed{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:center;margin-bottom:8px}
-  @media (max-width:1000px){.kpis{grid-template-columns:1fr 1fr}.res-g{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
+  @media (max-width:1000px){.lados{grid-template-columns:1fr}.hist{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis{grid-template-columns:1fr 1fr}.res-g{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
   @media (max-width:760px){
     .fin-nav{position:static}
     .mosaic{inset:-60px 0}.fin-nav .wrap{gap:4px 16px;padding-top:6px;padding-bottom:6px}.mesnav{margin-left:0;width:100%;justify-content:space-between}
     .f-sec{scroll-margin-top:200px;padding:40px 0 48px}
     .g2,.res-g{grid-template-columns:1fr}.fm-g{grid-template-columns:1fr}.kpi b{font-size:19px;white-space:normal}.kpi{padding:14px;min-width:0}
     .sel{max-width:none;flex:1 1 140px}.ic-b{width:44px;height:44px}
+    .hist{grid-template-columns:1fr 1fr;gap:8px}.hc{padding:12px}.hc .hl{grid-template-columns:8px minmax(0,1fr);}.hc .hl b{grid-column:1/-1;font-size:13px}
+    .rosca{grid-template-columns:1fr;justify-items:center}.rl{width:100%}.sec-h .seg{width:100%}.sec-h .seg button{flex:1}
   }
 
   footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px}
@@ -462,8 +488,8 @@ function renderArea(){
 }
 
 // ================= FINANCEIRO (dados vêm da função "financeiro" do Supabase, só depois do login) =================
-const F={ok:false,ym:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
-const COR={entrada:'#38A3C9',saida:'#E07A5F'};   // validadas para o fundo escuro (dataviz)
+const F={ok:false,ym:null,per:'ano',anoH:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
+const COR={entrada:'#38A3C9',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#9580F0'};   // entradas/saídas/resultado validadas juntas no fundo escuro (dataviz); saldo e reservas são série única
 const MESES_N=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const brl=n=>(n<0?'− ':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const brlK=n=>{const a=Math.abs(n);return a>=1000?(n<0?'−':'')+(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:a>=10000?0:1})+' mil':brl(n)};
@@ -503,37 +529,73 @@ function ymAtual(){const d=new Date();return `${d.getFullYear()}-${String(d.getM
 
 // ---------- contas ----------
 const pagos=l=>l.status==='pago';
+const conta=l=>pagos(l)&&!l.saldo_inicial;   // o "Saldo de Margem Inicial" entra no saldo, mas não é faturamento
 function doMes(ym){return F.lancamentos.filter(l=>l.competencia===ym)}
-function somaMes(ym,soPago=true){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||(soPago&&!pagos(l)))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}return{e,s,r:e-s}}
+function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}return{e,s,r:e-s}}
 function reservaLiq(ateYm){let t=0;for(const m of F.movs){if(m.status!=='pago'||(ateYm&&m.competencia>ateYm))continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
-// saldo em conta no fim do mês: tudo o que entrou menos tudo o que saiu (pagos) até aquele mês, menos o que foi para as reservas
+// saldo em conta no fim do mês (igual ao "Saldo em Conta" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês − o que foi para as reservas
 function saldoAte(ym){let t=0;for(const l of F.lancamentos){if(!pagos(l)||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}return t-reservaLiq(ym)}
 function saldoReserva(id){let t=0;for(const m of F.movs){if(m.reserva_id!==id||m.status!=='pago')continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
+function primeiroYm(){let p=ymAtual();for(const l of F.lancamentos)if(!l.saldo_inicial&&l.competencia<p)p=l.competencia;return p}
+function ultimoYm(){let u=F.ym;for(const l of F.lancamentos)if(pagos(l)&&l.competencia>u&&l.competencia<=ymAtual())u=l.competencia;return u}
+function serieMeses(de,ate){const o=[];for(let y=de;y<=ate;y=ymMais(y,1))o.push(y);return o}
+// período do painel: mês escolhido, ano do mês escolhido, 12 meses até o mês escolhido ou tudo
+const PER={mes:'Mês',ano:'Ano',m12:'12 meses',tudo:'Tudo'};
+function periodo(){
+  const a=F.ym.slice(0,4);
+  if(F.per==='mes')return{nome:ymNome(F.ym),meses:[F.ym]};
+  if(F.per==='ano'){const fim=a===ymAtual().slice(0,4)?ymAtual():a+'-12';return{nome:a,meses:serieMeses(a+'-01',fim)}}
+  if(F.per==='m12')return{nome:`${MC3(ymMais(F.ym,-11))} a ${MC3(F.ym)}`,meses:serieMeses(ymMais(F.ym,-11),F.ym)};
+  return{nome:'Desde '+MC3(primeiroYm()).replace(/ \d+$/,'')+' '+primeiroYm().slice(0,4),meses:serieMeses(primeiroYm(),ultimoYm())};
+}
+function porCategoria(meses,tipo){
+  const set=new Set(meses),g={};let n=0;
+  for(const l of F.lancamentos){if(l.tipo!==tipo||!conta(l)||!set.has(l.competencia))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor;n++}
+  return{itens:Object.entries(g).sort((a,b)=>b[1]-a[1]),n,total:Object.values(g).reduce((s,v)=>s+v,0)};
+}
 
 // ---------- tela ----------
 function finRender(){
-  const ym=F.ym,mes=somaMes(ym),saldo=saldoAte(ym),res=reservaLiq();
+  const ym=F.ym,mes=somaMes(ym),saldo=saldoAte(ym),res=reservaLiq(),P=periodo();
   $('#stats').innerHTML=[[brl(saldoAte(ymAtual())),'Saldo em conta'],[brl(res),'Nas reservas'],[brl(somaMes(ymAtual()).r),'Resultado do mês',1]]
     .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
   $('#hero').classList.remove('sem-stats');
+  const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
+  if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
+  const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Faturamento':'Gastos';
+    return `<div class="lado">
+      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl(c.total/P.meses.length)} por mês`:''}</small></div>
+      <div class="fbox"><h3>${tipo==='entrada'?'Entradas':'Saídas'} por categoria <small>${esc(P.nome)}</small></h3>${rosca(c,tipo)}</div>
+      <div class="fbox"><h3>${nome} por mês <small>${esc(P.meses.length>1?P.nome:'últimos 12 meses')}</small></h3><div class="graf" id="g-${tipo}"></div></div>
+    </div>`};
   $('#areas').innerHTML=`
   <nav class="fin-nav" aria-label="Seções do financeiro"><div class="wrap">
-    <a href="#f-geral">Visão geral</a><a href="#f-lanc">Lançamentos</a><a href="#f-pend">A pagar e a receber</a><a href="#f-res">Reservas</a>
+    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-geral">Mês</a><a href="#f-lanc">Lançamentos</a><a href="#f-pend">A pagar e a receber</a><a href="#f-res">Reservas</a>
     <div class="mesnav"><button type="button" class="ic-b" id="fAnt" aria-label="Mês anterior">${SETA_E}</button><b id="fMes" aria-live="polite">${ymNome(ym)}</b>
       <button type="button" class="ic-b" id="fProx" aria-label="Próximo mês">${SETA_D}</button>${ym!==ymAtual()?'<button type="button" class="btn-s" id="fHoje">Mês atual</button>':''}</div>
   </div></nav>
+  <section class="f-sec" id="f-painel" aria-labelledby="t-fpa"><div class="wrap">
+    <div class="sec-h"><div><div class="kicker">Painel</div><h2 id="t-fpa">Entradas e saídas</h2></div>
+      <div class="seg" role="group" aria-label="Período">${Object.entries(PER).map(([k,n])=>`<button type="button" data-per="${k}" aria-pressed="${F.per===k}">${k==='ano'?ym.slice(0,4):k==='mes'?MC3(ym).replace(/ \d+$/,''):n}</button>`).join('')}</div></div>
+    <div class="lados">${lado('entrada')}${lado('saida')}</div>
+    <div class="fbox" style="margin-top:12px"><h3>Fluxo mensal <span class="leg"><span><i style="background:${COR.entrada}"></i>Entradas</span><span><i style="background:${COR.saida}"></i>Saídas</span><span><i class="tr" style="--c:${COR.resultado}"></i>Resultado</span></span></h3><div class="graf" id="g-fluxo"></div></div>
+    <div class="fbox" style="margin-top:12px"><h3>Saldo em conta ao longo do tempo <small>no fim de cada mês, fora as reservas</small></h3><div class="graf" id="g-saldo"></div></div>
+  </div></section>
+  <section class="f-sec alt" id="f-hist" aria-labelledby="t-fh"><div class="wrap">
+    <div class="sec-h"><div><div class="kicker">Histórico mensal</div><h2 id="t-fh">Mês a mês</h2></div>
+      <div class="seg" role="group" aria-label="Ano">${anos.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${F.anoH===a}">${a}</button>`).join('')}</div></div>
+    <div class="hist">${renderHist(F.anoH)}</div>
+  </div></section>
   <section class="f-sec" id="f-geral" aria-labelledby="t-fg"><div class="wrap">
-    <div class="sec-h"><div><div class="kicker">Visão geral</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
+    <div class="sec-h"><div><div class="kicker">Mês</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
     <div class="kpis">
-      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&pagos(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&pagos(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span>Resultado do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
-      <div class="kpi"><span>Saldo em conta</span><b class="${saldo<0?'neg':''}">${brl(saldo)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}, fora as reservas</small></div>
+      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
+      <div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${saldo<0?'neg':''}">${brl(saldo)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}, fora as reservas</small></div>
     </div>
-    <div class="fbox"><h3>Últimos ${matchMedia('(max-width:760px)').matches?6:12} meses <span class="leg"><span><i style="background:${COR.entrada}"></i>Entradas</span><span><i style="background:${COR.saida}"></i>Saídas</span></span></h3>
-      <div class="graf" id="graf"></div></div>
-    <div class="g3">
+    <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">
         <div class="fbox"><h3>Saídas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'saida')}</div>
         <div class="fbox"><h3>Entradas por cliente <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
@@ -563,10 +625,29 @@ function finRender(){
       ${F.edita?'<button type="button" class="btn-p" data-novo="mov">+ Movimentação</button>':''}</div>
     ${renderReservas()}
   </div></section>`;
-  grafico();renderLista();finEventos();
+  graficos(P);renderLista();finEventos();
 }
+
+// rosca por categoria: as 5 maiores em tons da cor do lado + "Outras"; a lista ao lado é a legenda (clicar filtra os lançamentos)
+function tom(hex,w){const c=parseInt(hex.slice(1),16),f=[15,15,15];return '#'+[16,8,0].map((s,i)=>Math.round(((c>>s)&255)*w+f[i]*(1-w)).toString(16).padStart(2,'0')).join('')}
+const TONS=[1,.8,.64,.5,.4];
+function rosca(c,tipo){
+  if(!c.total)return '<p class="vazio">Nada neste período.</p>';
+  let it=c.itens.map(([k,v])=>[k,v]);if(it.length>6){const r=it.slice(5).reduce((s,x)=>s+x[1],0);it=it.slice(0,5).concat([['__outras',r]])}
+  const cor=(i,k)=>k==='__outras'?'#4a4a4a':tom(COR[tipo],TONS[i]||.4);
+  const R=70,r=46,cx=80,cy=80;let a0=-Math.PI/2,arcs='';
+  it.forEach(([k,v],i)=>{const fr=v/c.total,a1=a0+fr*2*Math.PI;
+    if(fr>=.9999){arcs+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${cor(i,k)}" stroke-width="${R-r}"/>`}
+    else{const g=(x,y)=>`${(cx+x).toFixed(2)},${(cy+y).toFixed(2)}`,L=a1-a0>Math.PI?1:0;
+      arcs+=`<path d="M${g(R*Math.cos(a0),R*Math.sin(a0))}A${R},${R} 0 ${L} 1 ${g(R*Math.cos(a1),R*Math.sin(a1))}L${g(r*Math.cos(a1),r*Math.sin(a1))}A${r},${r} 0 ${L} 0 ${g(r*Math.cos(a0),r*Math.sin(a0))}Z" fill="${cor(i,k)}" stroke="#0f0f0f" stroke-width="2" stroke-linejoin="round"><title>${esc(nomeCat(k))}: ${brl(v)}</title></path>`}
+    a0=a1});
+  return `<div class="rosca"><svg viewBox="0 0 160 160" role="img" aria-label="${tipo==='entrada'?'Entradas':'Saídas'} por categoria">${arcs}
+      <text x="80" y="76" text-anchor="middle" fill="#8f8784" font-size="10" letter-spacing="1.5">TOTAL</text><text x="80" y="94" text-anchor="middle" fill="#F8F4F2" font-size="15" font-weight="600">${brlK(c.total)}</text></svg>
+    <div class="rl">${it.map(([k,v],i)=>`<button type="button" class="rli" ${k&&k!=='__outras'?`data-vcat="${k}"`:'disabled'} aria-label="${esc(nomeCat(k))}: ${brl(v)}"><i style="background:${cor(i,k)}"></i><span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><small>${(v/c.total*100).toLocaleString('pt-BR',{maximumFractionDigits:v/c.total<.1?1:0})}%</small></button>`).join('')}</div></div>`;
+}
+
 function barrasCat(ym,tipo){
-  const g={};for(const l of doMes(ym)){if(l.tipo!==tipo||!pagos(l))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor}
+  const g={};for(const l of doMes(ym)){if(l.tipo!==tipo||!conta(l))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor}
   let it=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(!it.length)return '<p class="vazio">Nada neste mês.</p>';
   if(it.length>8){const resto=it.slice(7).reduce((s,x)=>s+x[1],0);it=it.slice(0,7).concat([['__outras',resto]])}
   const max=it[0][1];
@@ -575,32 +656,56 @@ function barrasCat(ym,tipo){
 }
 const nomeCat=k=>k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
 
-// gráfico de barras: entradas x saídas nos 12 meses até o mês escolhido (passar o mouse mostra os valores; clicar escolhe o mês)
-function grafico(){
-  const cel=matchMedia('(max-width:760px)').matches,N=cel?6:12;
-  const ms=[];for(let i=N-1;i>=0;i--)ms.push(ymMais(F.ym,-i));
-  const d=ms.map(ym=>({ym,...somaMes(ym)}));
-  const max=Math.max(1,...d.map(x=>Math.max(x.e,x.s)));
-  const passo=Math.pow(10,Math.floor(Math.log10(max))),topo=Math.ceil(max/passo)*passo,linhas=4;
-  const W=cel?400:1000,H=cel?260:300,pl=cel?50:58,pr=8,pt=12,pb=34,gw=(W-pl-pr)/N,bw=Math.min(26,(gw-14)/2),y=v=>pt+(H-pt-pb)*(1-v/topo);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entradas e saídas dos últimos 12 meses">`;
-  for(let i=0;i<=linhas;i++){const v=topo/linhas*i,yy=y(v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#1f1f1f" stroke-width="1"/><text x="${pl-10}" y="${yy+4}" text-anchor="end" fill="#8f8784" font-size="12">${brlK(v).replace('R$ ','')}</text>`}
-  const r=(x,y0,w,h,c)=>h<=0?'':`<path d="M${x},${y0+h} v${-(h-Math.min(4,h))} q0,${-Math.min(4,h)} ${Math.min(4,w/2)},${-Math.min(4,h)} h${w-2*Math.min(4,w/2)} q${Math.min(4,w/2)},0 ${Math.min(4,w/2)},${Math.min(4,h)} v${h-Math.min(4,h)} z" fill="${c}"/>`;
-  d.forEach((m,i)=>{
-    const cx=pl+gw*i+gw/2,base=y(0);
-    s+=`<g class="gm" data-i="${i}">${m.ym===F.ym?`<rect x="${pl+gw*i+2}" y="${pt}" width="${gw-4}" height="${H-pt-pb}" fill="#141414" rx="6"/>`:''}`;
-    s+=r(cx-bw-1,y(m.e),bw,base-y(m.e),COR.entrada)+r(cx+1,y(m.s),bw,base-y(m.s),COR.saida);
-    s+=`<text x="${cx}" y="${H-12}" text-anchor="middle" fill="${m.ym===F.ym?'#F8F4F2':'#8f8784'}" font-size="12" font-weight="${m.ym===F.ym?600:400}">${MC3(m.ym)}</text>`;
-    s+=`<rect class="hit" x="${pl+gw*i}" y="${pt}" width="${gw}" height="${H-pt}" fill="transparent" style="cursor:pointer" tabindex="0" role="button" aria-label="${ymNome(m.ym)}: entradas ${brl(m.e)}, saídas ${brl(m.s)}"/></g>`;
-  });
-  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#3a3a3a" stroke-width="1"/></svg><div class="tt" hidden></div>`;
-  const el=$('#graf');el.innerHTML=s;const tt=el.querySelector('.tt');
-  const mostra=g=>{const m=d[+g.dataset.i],b=g.querySelector('.hit').getBoundingClientRect(),o=el.getBoundingClientRect();
-    tt.innerHTML=`<b>${ymNome(m.ym)}</b><div><span><i style="background:${COR.entrada}"></i>Entradas</span><span>${brl(m.e)}</span></div><div><span><i style="background:${COR.saida}"></i>Saídas</span><span>${brl(m.s)}</span></div><div><span>Resultado</span><span class="${m.r<0?'neg':''}">${brl(m.r)}</span></div>`;
-    tt.hidden=false;let x=b.left-o.left+b.width/2;x=Math.max(95,Math.min(o.width-95,x));tt.style.left=x+'px';tt.style.top=(Math.max(12,y(Math.max(m.e,m.s))/H*o.height)-6)+'px'};
-  el.querySelectorAll('.gm').forEach(g=>{g.addEventListener('mouseenter',()=>mostra(g));g.addEventListener('focusin',()=>mostra(g));
-    g.addEventListener('click',()=>{F.ym=d[+g.dataset.i].ym;finRender()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();F.ym=d[+g.dataset.i].ym;finRender()}})});
-  el.addEventListener('mouseleave',()=>tt.hidden=true);el.addEventListener('focusout',()=>tt.hidden=true);
+// histórico mensal (a galeria de meses do Notion): um card por mês do ano escolhido
+function renderHist(ano){
+  const ult=ano===ymAtual().slice(0,4)?ymAtual():ano+'-12';
+  const ms=serieMeses(ano+'-01',ult).filter(m=>F.lancamentos.some(l=>l.competencia===m&&!l.saldo_inicial)).reverse();
+  if(!ms.length)return '<p class="vazio">Nenhum lançamento neste ano.</p>';
+  return ms.map(m=>{const s=somaMes(m),sc=saldoAte(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
+    return `<button type="button" class="hc${m===F.ym?' on':''}" data-ym="${m}" aria-pressed="${m===F.ym}" aria-label="${ymNome(m)}: entradas ${brl(s.e)}, saídas ${brl(s.s)}, saldo do mês ${brl(s.r)}, saldo em conta ${brl(sc)}">
+      <span class="hm">${MESES_N[+m.slice(5)-1]}${pend?' <em>pendências</em>':''}</span>
+      <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
+      <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
+      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>
+      <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span></button>`}).join('');
+}
+
+// gráfico de linhas com régua e caixinha (passar o mouse ou o dedo; clicar escolhe o mês)
+function linhas(el,meses,series,opc={}){
+  if(!el)return;const cel=matchMedia('(max-width:760px)').matches,N=meses.length;
+  if(!N){el.innerHTML='<p class="vazio">Sem dados.</p>';return}
+  const W=Math.max(300,Math.round(el.clientWidth||1000)),H=opc.alto?(cel?240:300):(cel?200:220),pl=cel?46:58,pr=12,pt=12,pb=30;
+  const todos=series.flatMap(s=>s.vals);let mx=Math.max(0,...todos),mn=Math.min(0,...todos);if(mx===mn)mx=mn+1;
+  const passo=Math.pow(10,Math.floor(Math.log10(Math.max(Math.abs(mx),Math.abs(mn))))),topo=Math.ceil(mx/passo)*passo,fundo=Math.floor(mn/passo)*passo;
+  const x=i=>N===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(N-1),y=v=>pt+(H-pt-pb)*(1-(v-fundo)/(topo-fundo));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opc.rotulo||'')}">`;
+  for(let i=0;i<=4;i++){const v=fundo+(topo-fundo)/4*i,yy=y(v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#1f1f1f"/><text x="${pl-8}" y="${yy+4}" text-anchor="end" fill="#8f8784" font-size="11">${brlK(v).replace('R$ ','')}</text>`}
+  if(fundo<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#3a3a3a"/>`;
+  const cada=Math.max(1,Math.ceil(N/Math.max(3,Math.floor(W/70))));
+  meses.forEach((m,i)=>{if(i%cada&&i!==N-1)return;s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="${m===F.ym?'#F8F4F2':'#8f8784'}" font-size="11"${m===F.ym?' font-weight="600"':''}>${N>24?MC3(m).replace(/^(\w+)$/,'$1'):MC3(m)}</text>`});
+  const iSel=meses.indexOf(F.ym);if(iSel>=0)s+=`<line x1="${x(iSel)}" x2="${x(iSel)}" y1="${pt}" y2="${H-pb}" stroke="#2a2a2a" stroke-dasharray="3 3"/>`;
+  for(const se of series){const pts=se.vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    if(se.area)s+=`<path d="M${x(0)},${y(Math.max(fundo,0))}L${pts.join('L')}L${x(N-1)},${y(Math.max(fundo,0))}Z" fill="${se.cor}" opacity=".12"/>`;
+    s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${se.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${se.tracejado?' stroke-dasharray="6 5"':''}/>`;
+    if(N<=14)se.vals.forEach((v,i)=>s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${se.cor}" stroke="#0f0f0f" stroke-width="2"/>`)}
+  s+=`<line class="cruz" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#555" visibility="hidden"/><rect class="hitl" x="${pl-10}" y="0" width="${W-pl-pr+20}" height="${H}" fill="transparent" style="cursor:pointer"/></svg><div class="tt" hidden></div>`;
+  el.innerHTML=s;const sv=el.querySelector('svg'),tt=el.querySelector('.tt'),cz=sv.querySelector('.cruz');
+  const idx=ev=>{const b=sv.getBoundingClientRect(),px=(ev.clientX-b.left)/b.width*W;return Math.max(0,Math.min(N-1,Math.round(N===1?0:(px-pl)/(W-pl-pr)*(N-1))))};
+  const mostra=i=>{const b=sv.getBoundingClientRect(),o=el.getBoundingClientRect(),xx=x(i)/W*b.width;
+    cz.setAttribute('x1',x(i));cz.setAttribute('x2',x(i));cz.setAttribute('visibility','visible');
+    tt.innerHTML=`<b>${ymNome(meses[i])}</b>`+series.map(se=>`<div><span><i style="background:${se.cor}"></i>${se.nome}</span><span class="${se.vals[i]<0?'neg':''}">${brl(se.vals[i])}</span></div>`).join('');
+    tt.hidden=false;tt.style.left=Math.max(95,Math.min(o.width-95,xx))+'px';tt.style.top=(Math.max(14,y(Math.max(...series.map(se=>se.vals[i])))/H*b.height)-8)+'px'};
+  sv.addEventListener('pointermove',e=>mostra(idx(e)));sv.addEventListener('pointerleave',()=>{tt.hidden=true;cz.setAttribute('visibility','hidden')});
+  sv.addEventListener('click',e=>{F.ym=meses[idx(e)];const yy=scrollY;finRender();scrollTo(0,yy)});
+}
+function graficos(P){
+  const ms=P.meses.length>1?P.meses:serieMeses(ymMais(F.ym,-11),F.ym),d=ms.map(somaMes);
+  linhas($('#g-entrada'),ms,[{nome:'Faturamento',cor:COR.entrada,vals:d.map(x=>x.e),area:1}],{rotulo:'Faturamento por mês'});
+  linhas($('#g-saida'),ms,[{nome:'Gastos',cor:COR.saida,vals:d.map(x=>x.s),area:1}],{rotulo:'Gastos por mês'});
+  linhas($('#g-fluxo'),ms,[{nome:'Entradas',cor:COR.entrada,vals:d.map(x=>x.e)},{nome:'Saídas',cor:COR.saida,vals:d.map(x=>x.s)},{nome:'Resultado',cor:COR.resultado,vals:d.map(x=>x.r),tracejado:1}],{alto:1,rotulo:'Fluxo mensal: entradas, saídas e resultado'});
+  linhas($('#g-saldo'),ms,[{nome:'Saldo em conta',cor:COR.saldo,vals:ms.map(saldoAte),area:1}],{rotulo:'Saldo em conta no fim de cada mês'});
+  const rm=F.movs.length?serieMeses(F.movs.reduce((m,x)=>x.competencia<m?x.competencia:m,ymAtual()),ymAtual()):[];
+  linhas($('#g-res'),rm,[{nome:'Guardado',cor:COR.reserva,vals:rm.map(m=>reservaLiq(m)),area:1}],{rotulo:'Saldo das reservas ao longo do tempo'});
 }
 const MC3=ym=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+ym.slice(5)-1]+(ym.slice(5)==='01'?' '+ym.slice(2,4):'');
 
@@ -644,6 +749,7 @@ function renderReservas(){
     return `<div class="rc"><span>${esc(r.nome)}</span><b>${brl(saldoReserva(r.id))}</b><small>${ult?`Última: ${ult.tipo==='aplicacao'?'aplicação':'resgate'} de ${brl(+ult.valor)} em ${dataBR(ult.data)}`:'Sem movimentações'}</small></div>`}).join('');
   const movs=F.movs.slice(0,40);
   return `<div class="lt-res"><span>Total guardado <b>${brl(tot)}</b></span></div><div class="res-g">${cards}</div>
+    ${F.movs.length?'<div class="fbox" style="margin-top:12px"><h3>Saldo guardado ao longo do tempo <small>aplicações menos resgates</small></h3><div class="graf" id="g-res"></div></div>':''}
     <div class="fbox" style="margin-top:12px"><h3>Movimentações <small>${plural(F.movs.length,'registro','registros')}</small></h3>
     ${movs.length?`<div class="lt" style="border:0">${movs.map(m=>`<button type="button" class="ln" data-mov="${m.id}"><span class="d">${esc(m.descricao||(m.tipo==='aplicacao'?'Aplicação':'Resgate'))}</span><span class="v">${m.tipo==='aplicacao'?'+ ':'− '}${brl(+m.valor)}</span>
       <span class="m">${dataBR(m.data)} · ${esc(F.res[m.reserva_id]?.nome||'')} · ${m.tipo==='aplicacao'?'Aplicação':'Resgate'}${m.status!=='pago'?` <span class="st">${ST[m.status]}</span>`:''}</span><span></span></button>`).join('')}</div>`:'<p class="vazio">Nenhuma movimentação.</p>'}</div>`;
@@ -655,6 +761,8 @@ function finEventos(){
   $('#fProx').onclick=()=>{F.ym=ymMais(F.ym,1);F.lim=120;finRender()};
   $('#fHoje')&&($('#fHoje').onclick=()=>{F.ym=ymAtual();finRender()});
   document.querySelectorAll('[data-novo]').forEach(b=>b.onclick=()=>b.dataset.novo==='lanc'?abrirLanc(null):abrirMov(null));
+  document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{F.per=b.dataset.per;const y=scrollY;finRender();scrollTo(0,y)});
+  document.querySelectorAll('[data-ano]').forEach(b=>b.onclick=()=>{F.anoH=b.dataset.ano;document.querySelectorAll('[data-ano]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.hist').innerHTML=renderHist(F.anoH)});
   document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{F.filtro.tipo=b.dataset.ft;F.filtro.cat='';F.lim=120;
     const y=scrollY;finRender();scrollTo(0,y)});
   $('#fCat').onchange=e=>{F.filtro.cat=e.target.value;F.lim=120;renderLista()};
@@ -665,6 +773,7 @@ function finEventos(){
     const ln=e.target.closest('[data-lanc]');if(ln){abrirLanc(F.lancamentos.find(l=>l.id===ln.dataset.lanc));return}
     const mv=e.target.closest('[data-mov]');if(mv){abrirMov(F.movs.find(m=>m.id===mv.dataset.mov));return}
     const vc=e.target.closest('[data-vcat]');if(vc){F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.filtro.todos=false;const y=scrollY;finRender();scrollTo(0,y);$('#f-lanc').scrollIntoView({behavior:'smooth'});return}
+    const hc=e.target.closest('[data-ym]');if(hc){F.ym=hc.dataset.ym;F.lim=120;finRender();$('#f-geral').scrollIntoView({behavior:'smooth'});return}
     const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
     if(e.target.id==='fMais'){F.lim+=120;renderLista();return}
     if(e.target.id==='fxEdit'){editarFixas();return}
