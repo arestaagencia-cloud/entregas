@@ -615,7 +615,7 @@ function porCategoria(meses,tipo){
 // ---------- tela ----------
 function finRender(){
   const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo(),sc=saldoConta(ym);
-  const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
+  const anos=[...new Set([ymAtual().slice(0,4),...F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4))])].sort().reverse();
   if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
   const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Entradas':'Saídas';
     return `<div class="lado">
@@ -731,7 +731,7 @@ function abrirMes(ym){
 // histórico mensal (a galeria de meses do Notion): um card por mês do ano escolhido
 function renderHist(ano){
   const ult=ano===ymAtual().slice(0,4)?ymAtual():ano+'-12';
-  const ms=serieMeses(ano+'-01',ult).filter(m=>F.lancamentos.some(l=>l.competencia===m&&!l.saldo_inicial)).reverse();
+  const ms=serieMeses(ano+'-01',ult).filter(m=>m===ymAtual()||F.lancamentos.some(l=>l.competencia===m&&!l.saldo_inicial)||F.movs.some(x=>x.competencia===m)).reverse();  // o mês atual aparece sempre (mesmo vazio), por causa das contas fixas
   if(!ms.length)return '<p class="vazio">Nenhum lançamento neste ano.</p>';
   return ms.map(m=>{const s=somaMes(m),sc=saldoConta(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
     return `<button type="button" class="hc${m===F.ym?' on':''}" data-ym="${m}" aria-pressed="${m===F.ym}" aria-label="${ymNome(m)}: entradas ${brl(s.e)}, saídas ${brl(s.s)}, saldo do mês ${brl(s.r)}">
