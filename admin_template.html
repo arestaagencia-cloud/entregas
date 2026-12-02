@@ -296,6 +296,11 @@
   .fm{width:min(560px,100%);background:var(--card);border:1px solid var(--line-2);border-radius:16px;padding:22px}
   .fm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
   .fm-h h3{font-weight:700;font-size:20px}
+  .fm.fm-mes{width:min(1180px,100%);padding:24px}
+  .fm-mes .fm-h{gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .fm-mes .mes-t{display:flex;align-items:center;gap:10px}.fm-mes .mes-t h3{font-size:clamp(20px,2.4vw,28px);min-width:190px;text-align:center}
+  .fm-mes .dir{display:flex;align-items:center;gap:10px}
+  .fm-mes .kpi{background:#0b0b0b}.fm-mes .fbox{background:#0b0b0b}
   .fm-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .fm-g .c2{grid-column:1/-1}
   .fm label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
@@ -428,8 +433,8 @@ function tileBg(id){return `background-image:url('${DATA.img}/m/${id}.jpg')`}
 
 function renderHero(){
   if(AREA==='inicio'){renderStats();return}
-  $('#hTit').textContent=ESTA.nome;$('#hSub').innerHTML=BREVE[AREA].frase;
-  if(!(AREA==='financeiro'&&F.ok)){$('#stats').innerHTML='';$('#hero').classList.add('sem-stats')}
+  $('#hTit').textContent=ESTA.nome;$('#hSub').innerHTML=BREVE[AREA].frase;$('#hSub').hidden=AREA==='financeiro';
+  $('#stats').innerHTML='';$('#hero').classList.add('sem-stats');
   document.title=`${ESTA.nome} · Painel administrativo · ArestAgência`;
 }
 function renderInicio(){
@@ -576,11 +581,6 @@ function porCategoria(meses,tipo){
 // ---------- tela ----------
 function finRender(){
   const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo(),sc=saldoConta(ym);
-  const fatAno=serieMeses(ymAtual().slice(0,4)+'-01',ymAtual()).reduce((t,m)=>t+somaMes(m).e,0);
-  const scHoje=saldoConta(ymAtual());
-  $('#stats').innerHTML=[...(scHoje!==null?[[brl(scHoje),'Saldo em conta']]:[]),[brl(fatAno),'Entradas '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês',1],[brl(res),'Nas reservas']]
-    .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
-  $('#hero').classList.remove('sem-stats');
   const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
   if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
   const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Entradas':'Saídas';
@@ -591,7 +591,7 @@ function finRender(){
     </div>`};
   $('#areas').innerHTML=`
   <nav class="fin-nav" aria-label="Seções do financeiro"><div class="wrap">
-    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-geral">Mês</a><a href="#f-lanc">Lançamentos</a><a href="#f-res">Reservas</a>
+    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-lanc">Lançamentos</a><a href="#f-res">Reservas</a>
     <div class="mesnav"><button type="button" class="ic-b" id="fAnt" aria-label="Mês anterior">${SETA_E}</button><b id="fMes" aria-live="polite">${ymNome(ym)}</b>
       <button type="button" class="ic-b" id="fProx" aria-label="Próximo mês">${SETA_D}</button>${ym!==ymAtual()?'<button type="button" class="btn-s" id="fHoje">Mês atual</button>':''}</div>
   </div></nav>
@@ -605,23 +605,6 @@ function finRender(){
     <div class="sec-h"><div><div class="kicker">Histórico mensal</div><h2 id="t-fh">Mês a mês</h2></div>
       <div class="seg" role="group" aria-label="Ano">${anos.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${F.anoH===a}">${a}</button>`).join('')}</div></div>
     <div class="hist">${renderHist(F.anoH)}</div>
-  </div></section>
-  <section class="f-sec" id="f-geral" aria-labelledby="t-fg"><div class="wrap">
-    <div class="sec-h"><div><div class="kicker">Mês</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
-      ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
-    <div class="kpis${sc===null?' k3':''}">
-      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${mes.cr?`inclui ${brl(mes.cr)} resgatados das caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${mes.ca?`inclui ${brl(mes.ca)} guardados nas caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
-      ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
-    </div>
-    <div class="g3" style="margin-top:0">
-      <div class="g2" style="margin-top:0">
-        <div class="fbox"><h3>Saídas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'saida')}</div>
-        <div class="fbox"><h3>Entradas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
-      </div>
-      <div class="fbox" id="fixas">${renderFixas(ym)}</div>
-    </div>
   </div></section>
   <section class="f-sec alt" id="f-lanc" aria-labelledby="t-fl"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Lançamentos</div><h2 id="t-fl">Entradas e saídas</h2></div>
@@ -641,6 +624,7 @@ function finRender(){
     ${renderReservas()}
   </div></section>`;
   graficos(P);renderLista();finEventos();
+  if(F.janMes&&document.body.contains(F.janMes.bg))F.janMes.pinta();
 }
 
 // rosca por categoria: as 5 maiores em tons da cor do lado + "Outras"; a lista ao lado é a legenda (clicar filtra os lançamentos)
@@ -672,6 +656,38 @@ function barrasCat(ym,tipo){
     <span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><i></i></button>`).join('');
 }
 const nomeCat=k=>k==='__cx'?'Caixinhas':k==='__si'?'Saldo inicial':k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
+
+// janela do mês (abre ao tocar num mês do histórico): números, categorias e contas fixas
+function mesHTML(ym){const mes=somaMes(ym),sc=saldoConta(ym);
+  return `<div class="kpis${sc===null?' k3':''}">
+      <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${mes.cr?`inclui ${brl(mes.cr)} resgatados das caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${mes.ca?`inclui ${brl(mes.ca)} guardados nas caixinhas`:plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
+      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
+      ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
+    </div>
+    <div class="g3" style="margin-top:0">
+      <div class="g2" style="margin-top:0">
+        <div class="fbox"><h3>Saídas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'saida')}</div>
+        <div class="fbox"><h3>Entradas por categoria <small>${ymNome(ym)}</small></h3>${barrasCat(ym,'entrada')}</div>
+      </div>
+      <div class="fbox" id="fixas">${renderFixas(ym)}</div>
+    </div>`}
+function abrirMes(ym){
+  F.ym=ym;
+  const {bg,fechar}=janela(`<div class="fm fm-mes" role="dialog" aria-modal="true" aria-labelledby="mesT">
+    <div class="fm-h"><div class="mes-t"><button type="button" class="ic-b" data-mes="-1" aria-label="Mês anterior">${SETA_E}</button><h3 id="mesT"></h3><button type="button" class="ic-b" data-mes="1" aria-label="Próximo mês">${SETA_D}</button></div>
+      <div class="dir">${F.edita?'<button type="button" class="btn-p" data-mnovo>+ Novo lançamento</button>':''}<button type="button" class="ic-b" data-fechar aria-label="Fechar">${X}</button></div></div>
+    <div id="mesCorpo"></div></div>`,'[data-fechar]');
+  F.janMes={bg,fechar};
+  const pinta=()=>{bg.querySelector('#mesT').textContent=ymNome(F.ym);bg.querySelector('#mesCorpo').innerHTML=mesHTML(F.ym)};pinta();F.janMes.pinta=pinta;
+  bg.addEventListener('click',e=>{
+    const m=e.target.closest('[data-mes]');if(m){F.ym=ymMais(F.ym,+m.dataset.mes);finRender();pinta();return}
+    if(e.target.closest('[data-mnovo]')){abrirLanc(null);return}
+    const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
+    if(e.target.id==='fxEdit'){editarFixas();return}
+    const vc=e.target.closest('[data-vcat]');if(vc){fechar();F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.filtro.todos=false;finRender();$('#f-lanc').scrollIntoView({behavior:'smooth'});return}
+  });
+}
 
 // histórico mensal (a galeria de meses do Notion): um card por mês do ano escolhido
 function renderHist(ano){
@@ -784,7 +800,7 @@ function finEventos(){
     const ln=e.target.closest('[data-lanc]');if(ln){abrirLanc(F.lancamentos.find(l=>l.id===ln.dataset.lanc));return}
     const mv=e.target.closest('[data-mov]');if(mv){abrirMov(F.movs.find(m=>m.id===mv.dataset.mov));return}
     const vc=e.target.closest('[data-vcat]');if(vc){F.filtro.cat=vc.dataset.vcat;F.filtro.tipo='';F.filtro.todos=false;const y=scrollY;finRender();scrollTo(0,y);$('#f-lanc').scrollIntoView({behavior:'smooth'});return}
-    const hc=e.target.closest('[data-ym]');if(hc){F.ym=hc.dataset.ym;F.lim=120;finRender();$('#f-geral').scrollIntoView({behavior:'smooth'});return}
+    const hc=e.target.closest('[data-ym]');if(hc){const ym=hc.dataset.ym;F.ym=ym;F.lim=120;finRender();const c=$(`[data-ym="${ym}"]`);c&&c.focus();abrirMes(ym);return}
     const fx=e.target.closest('[data-fixa]');if(fx&&F.edita){marcarFixa(fx.dataset.fixa);return}
     if(e.target.id==='fMais'){F.lim+=120;renderLista();return}
     if(e.target.id==='fxEdit'){editarFixas();return}

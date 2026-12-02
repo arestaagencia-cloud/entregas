@@ -544,6 +544,11 @@ nov/2026). `saldoConta(ym)` = esse valor + entradas − saídas pagas + resgates
 competência de abertura não há saldo (abertura, card do mês e histórico só mostram dali em diante). Para reconferir com o
 banco: atualizar `fin_config` com o novo saldo real e mês. Reservas foram acertadas com o valor real no mesmo dia
 (movimentações "Ajuste de conferência", dentro do mês de abertura, então não mexem no saldo).
+**Abertura e janela do mês (02/12/2026, pedido da Aresta):** a abertura do Financeiro mostra só "Painel administrativo"
++ FINANCEIRO (sem frase e sem números). A seção "Mês" saiu da página: tocar num mês do Histórico abre uma janela
+(`abrirMes()`, conteúdo em `mesHTML()`) com Entradas, Saídas, Saldo do mês, Saldo em conta, barras por categoria e contas
+fixas, setas para o mês anterior/seguinte e "+ Novo lançamento"; Esc ou × fecha. Tocar numa categoria fecha a janela e
+filtra a lista de Lançamentos. A barra de meses do topo continua (manda no "Este mês" e na lista de lançamentos).
 **Caixinhas em tudo (02/12/2026, pedido da Aresta):** resgate das caixinhas = ENTRADA e aplicação = SAÍDA em todas
 as visões do mês (`caixaMeses()` + `somaMes()` devolve e/s já com elas, mais `cr`/`ca`): cards do painel (agora "Entradas"
 e "Saídas", não mais Faturamento/Gastos), rosca e barras por categoria (fatia/barra "Caixinhas" em violeta #9580F0, chave
