@@ -490,7 +490,7 @@ function renderArea(){
 
 // ================= FINANCEIRO (dados vêm da função "financeiro" do Supabase, só depois do login) =================
 const F={ok:false,ym:null,per:'tudo',anoH:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
-const COR={entrada:'#38A3C9',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#9580F0'};   // entradas/saídas/resultado validadas juntas no fundo escuro (dataviz); saldo e reservas são série única
+const COR={entrada:'#43B38F',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#9580F0'};   // entradas/saídas/resultado validadas juntas no fundo escuro (dataviz); saldo e reservas são série única
 const MESES_N=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const brl=n=>(n<0?'− ':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const brlK=n=>{const a=Math.abs(n);return a>=1000?(n<0?'−':'')+(a/1000).toLocaleString('pt-BR',{maximumFractionDigits:a>=10000?0:1})+' mil':brl(n)};
@@ -553,7 +553,7 @@ function periodo(){
 function si(meses){const set=new Set(meses);return F.lancamentos.filter(l=>l.saldo_inicial&&pagos(l)&&set.has(l.competencia)).reduce((t,l)=>t+ +l.valor,0)}
 function porCategoria(meses,tipo){
   const set=new Set(meses),g={};let n=0;
-  for(const l of F.lancamentos){if(l.tipo!==tipo||!conta(l)||!set.has(l.competencia))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor;n++}
+  for(const l of F.lancamentos){if(l.tipo!==tipo||!pagos(l)||!set.has(l.competencia))continue;const k=l.saldo_inicial?'__si':l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor;n++}
   return{itens:Object.entries(g).sort((a,b)=>b[1]-a[1]),n,total:Object.values(g).reduce((s,v)=>s+v,0)};
 }
 
@@ -567,7 +567,7 @@ function finRender(){
   if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
   const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Faturamento':'Gastos';
     return `<div class="lado">
-      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl(c.total/P.meses.length)} por mês`:''}</small>${tipo==='entrada'&&si(P.meses)?`<small class="si">+ ${brl(si(P.meses))} de saldo inicial = <b>${brl(c.total+si(P.meses))}</b> (o total do Notion)</small>`:''}</div>
+      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl((c.total-(tipo==='entrada'?si(P.meses):0))/P.meses.length)} por mês`:''}</small>${tipo==='entrada'&&si(P.meses)?`<small class="si">inclui ${brl(si(P.meses))} de saldo inicial</small>`:''}</div>
       <div class="fbox"><h3>${tipo==='entrada'?'Entradas':'Saídas'} por categoria <small>${esc(P.nome)}</small></h3>${rosca(c,tipo)}</div>
       <div class="fbox"><h3>${nome} por mês <small>${esc(P.meses.length>1?P.nome:'últimos 12 meses')}</small></h3><div class="graf" id="g-${tipo}"></div></div>
     </div>`};
@@ -646,7 +646,7 @@ function rosca(c,tipo){
     a0=a1});
   return `<div class="rosca"><svg viewBox="0 0 160 160" role="img" aria-label="${tipo==='entrada'?'Entradas':'Saídas'} por categoria">${arcs}
       <text x="80" y="76" text-anchor="middle" fill="#8f8784" font-size="10" letter-spacing="1.5">TOTAL</text><text x="80" y="94" text-anchor="middle" fill="#F8F4F2" font-size="15" font-weight="600">${brlK(c.total)}</text></svg>
-    <div class="rl">${it.map(([k,v],i)=>`<button type="button" class="rli" ${k&&k!=='__outras'?`data-vcat="${k}"`:'disabled'} aria-label="${esc(nomeCat(k))}: ${brl(v)}"><i style="background:${cor(i,k)}"></i><span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><small>${(v/c.total*100).toLocaleString('pt-BR',{maximumFractionDigits:v/c.total<.1?1:0})}%</small></button>`).join('')}</div></div>`;
+    <div class="rl">${it.map(([k,v],i)=>`<button type="button" class="rli" ${k&&!k.startsWith('__')?`data-vcat="${k}"`:'disabled'} aria-label="${esc(nomeCat(k))}: ${brl(v)}"><i style="background:${cor(i,k)}"></i><span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><small>${(v/c.total*100).toLocaleString('pt-BR',{maximumFractionDigits:v/c.total<.1?1:0})}%</small></button>`).join('')}</div></div>`;
 }
 
 function barrasCat(ym,tipo){
@@ -657,7 +657,7 @@ function barrasCat(ym,tipo){
   return it.map(([k,v])=>`<button type="button" class="cbar" style="width:100%;text-align:left;--c:${COR[tipo]};--w:${Math.max(2,v/max*100)}%" ${k&&k!=='__outras'?`data-vcat="${k}"`:''} aria-label="${esc(nomeCat(k))}: ${brl(v)}">
     <span>${esc(nomeCat(k))}</span><b>${brl(v)}</b><i></i></button>`).join('');
 }
-const nomeCat=k=>k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
+const nomeCat=k=>k==='__si'?'Saldo inicial':k==='__outras'?'Outras':k&&F.cat[k]?F.cat[k].nome:'Sem categoria';
 
 // histórico mensal (a galeria de meses do Notion): um card por mês do ano escolhido
 function renderHist(ano){
