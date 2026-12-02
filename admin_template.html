@@ -533,7 +533,10 @@ function ymAtual(){const d=new Date();return `${d.getFullYear()}-${String(d.getM
 const pagos=l=>l.status==='pago';
 const conta=l=>pagos(l)&&!l.saldo_inicial;   // o "Saldo de Margem Inicial" entra no saldo, mas não é faturamento
 function doMes(ym){return F.lancamentos.filter(l=>l.competencia===ym)}
-function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}return{e,s,r:e-s}}
+// caixinhas do mês: resgates − aplicações (dinheiro que voltou das reservas para a conta). Ajustes de conferência não contam.
+function caixaMes(ym){let c=0;for(const m of F.movs){if(m.competencia!==ym||m.status!=='pago'||m.ajuste)continue;c+=m.tipo==='resgate'?+m.valor:-m.valor}return Math.round(c*100)/100}
+// resultado do mês = entradas − saídas + o que veio das caixinhas (o resgate não é faturamento, mas pagou contas do mês)
+function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}const c=caixaMes(ym);return{e,s,c,r:e-s+c}}
 function reservaLiq(ateYm){let t=0;for(const m of F.movs){if(m.status!=='pago'||(ateYm&&m.competencia>ateYm))continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
 // saldo em conta no fim do mês (igual ao "Saldo Acumulado Real" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês.
 // As reservas NÃO são descontadas (o Notion também não desconta); elas aparecem à parte.
@@ -544,7 +547,7 @@ function saldoConta(ym){
   const a=F.config&&F.config.saldo_abertura;if(!a||ym<a.competencia)return null;
   let t=+a.valor;
   for(const l of F.lancamentos){if(!pagos(l)||l.competencia<=a.competencia||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}
-  for(const m of F.movs){if(m.status!=='pago'||m.competencia<=a.competencia||m.competencia>ym)continue;t+=m.tipo==='resgate'?+m.valor:-m.valor}
+  for(const m of F.movs){if(m.status!=='pago'||m.ajuste||m.competencia<=a.competencia||m.competencia>ym)continue;t+=m.tipo==='resgate'?+m.valor:-m.valor}
   return Math.round(t*100)/100;
 }
 function saldoReserva(id){let t=0;for(const m of F.movs){if(m.reserva_id!==id||m.status!=='pago')continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
@@ -606,7 +609,7 @@ function finRender(){
     <div class="kpis${sc===null?' k3':''}">
       <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
-      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
+      <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>${mes.c?`entradas − saídas ${mes.c>0?'+':'−'} ${brl(Math.abs(mes.c))} ${mes.c>0?'das':'para as'} caixinhas`:'entradas menos saídas'}</small></div>
       ${sc===null?'':`<div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${sc<0?'neg':''}">${brl(sc)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}${F.config.saldo_abertura.competencia===ym?', conferido com o banco':''}</small></div>`}
     </div>
     <div class="g3" style="margin-top:0">
@@ -675,6 +678,7 @@ function renderHist(ano){
       <span class="hm">${MESES_N[+m.slice(5)-1]}${pend?' <em>pendências</em>':''}</span>
       <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
       <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
+      ${s.c?`<span class="hl"><i style="background:${COR.reserva};opacity:.5"></i>Caixinhas<b>${s.c>0?'+ ':'− '}${brl(Math.abs(s.c))}</b></span>`:''}
       <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>${sc===null?'':`
       <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span>`}</button>`}).join('');
 }
