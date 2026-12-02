@@ -226,6 +226,7 @@
   .vazio{color:var(--muted);font-size:14px;padding:12px 0}
   .lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .kpi small.si{margin-top:4px;color:var(--ink-2)}.kpi small.si b{display:inline;font-size:inherit;margin:0;font-weight:600}
   .kpi.big b{font-size:clamp(28px,3.2vw,40px)}
   .kpi span em{font-style:normal;letter-spacing:.04em;text-transform:none;color:var(--ink-2);margin-left:auto}
   .leg i.tr{width:16px;height:0;border-radius:0;border-top:2px dashed var(--c)}
@@ -488,7 +489,7 @@ function renderArea(){
 }
 
 // ================= FINANCEIRO (dados vêm da função "financeiro" do Supabase, só depois do login) =================
-const F={ok:false,ym:null,per:'ano',anoH:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
+const F={ok:false,ym:null,per:'tudo',anoH:null,filtro:{tipo:'',cat:'',status:'',q:'',todos:false},lim:120};
 const COR={entrada:'#38A3C9',saida:'#E07A5F',resultado:'#9580F0',saldo:'#F6AD03',reserva:'#9580F0'};   // entradas/saídas/resultado validadas juntas no fundo escuro (dataviz); saldo e reservas são série única
 const MESES_N=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const brl=n=>(n<0?'− ':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -533,8 +534,9 @@ const conta=l=>pagos(l)&&!l.saldo_inicial;   // o "Saldo de Margem Inicial" entr
 function doMes(ym){return F.lancamentos.filter(l=>l.competencia===ym)}
 function somaMes(ym){let e=0,s=0;for(const l of F.lancamentos){if(l.competencia!==ym||!conta(l))continue;l.tipo==='entrada'?e+=+l.valor:s+=+l.valor}return{e,s,r:e-s}}
 function reservaLiq(ateYm){let t=0;for(const m of F.movs){if(m.status!=='pago'||(ateYm&&m.competencia>ateYm))continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
-// saldo em conta no fim do mês (igual ao "Saldo em Conta" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês − o que foi para as reservas
-function saldoAte(ym){let t=0;for(const l of F.lancamentos){if(!pagos(l)||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}return t-reservaLiq(ym)}
+// saldo em conta no fim do mês (igual ao "Saldo Acumulado Real" do Notion): saldo inicial + tudo o que entrou − tudo o que saiu (pagos) até aquele mês.
+// As reservas NÃO são descontadas (o Notion também não desconta); elas aparecem à parte.
+function saldoAte(ym){let t=0;for(const l of F.lancamentos){if(!pagos(l)||l.competencia>ym)continue;t+=l.tipo==='entrada'?+l.valor:-l.valor}return t}
 function saldoReserva(id){let t=0;for(const m of F.movs){if(m.reserva_id!==id||m.status!=='pago')continue;t+=m.tipo==='aplicacao'?+m.valor:-m.valor}return t}
 function primeiroYm(){let p=ymAtual();for(const l of F.lancamentos)if(!l.saldo_inicial&&l.competencia<p)p=l.competencia;return p}
 function ultimoYm(){let u=F.ym;for(const l of F.lancamentos)if(pagos(l)&&l.competencia>u&&l.competencia<=ymAtual())u=l.competencia;return u}
@@ -548,6 +550,7 @@ function periodo(){
   if(F.per==='m12')return{nome:`${MC3(ymMais(F.ym,-11))} a ${MC3(F.ym)}`,meses:serieMeses(ymMais(F.ym,-11),F.ym)};
   return{nome:'Desde '+MC3(primeiroYm()).replace(/ \d+$/,'')+' '+primeiroYm().slice(0,4),meses:serieMeses(primeiroYm(),ultimoYm())};
 }
+function si(meses){const set=new Set(meses);return F.lancamentos.filter(l=>l.saldo_inicial&&pagos(l)&&set.has(l.competencia)).reduce((t,l)=>t+ +l.valor,0)}
 function porCategoria(meses,tipo){
   const set=new Set(meses),g={};let n=0;
   for(const l of F.lancamentos){if(l.tipo!==tipo||!conta(l)||!set.has(l.competencia))continue;const k=l.categoria_id||'';g[k]=(g[k]||0)+ +l.valor;n++}
@@ -564,7 +567,7 @@ function finRender(){
   if(!F.anoH||!anos.includes(F.anoH))F.anoH=ym.slice(0,4);
   const lado=tipo=>{const c=porCategoria(P.meses,tipo),nome=tipo==='entrada'?'Faturamento':'Gastos';
     return `<div class="lado">
-      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl(c.total/P.meses.length)} por mês`:''}</small></div>
+      <div class="kpi big"><span><i style="background:${COR[tipo]}"></i>${nome} <em>${esc(P.nome)}</em></span><b>${brl(c.total)}</b><small>${plural(c.n,'lançamento','lançamentos')}${P.meses.length>1&&c.total?` · média de ${brl(c.total/P.meses.length)} por mês`:''}</small>${tipo==='entrada'&&si(P.meses)?`<small class="si">+ ${brl(si(P.meses))} de saldo inicial = <b>${brl(c.total+si(P.meses))}</b> (o total do Notion)</small>`:''}</div>
       <div class="fbox"><h3>${tipo==='entrada'?'Entradas':'Saídas'} por categoria <small>${esc(P.nome)}</small></h3>${rosca(c,tipo)}</div>
       <div class="fbox"><h3>${nome} por mês <small>${esc(P.meses.length>1?P.nome:'últimos 12 meses')}</small></h3><div class="graf" id="g-${tipo}"></div></div>
     </div>`};
@@ -579,7 +582,7 @@ function finRender(){
       <div class="seg" role="group" aria-label="Período">${Object.entries(PER).map(([k,n])=>`<button type="button" data-per="${k}" aria-pressed="${F.per===k}">${k==='ano'?ym.slice(0,4):k==='mes'?MC3(ym).replace(/ \d+$/,''):n}</button>`).join('')}</div></div>
     <div class="lados">${lado('entrada')}${lado('saida')}</div>
     <div class="fbox" style="margin-top:12px"><h3>Fluxo mensal <span class="leg"><span><i style="background:${COR.entrada}"></i>Entradas</span><span><i style="background:${COR.saida}"></i>Saídas</span><span><i class="tr" style="--c:${COR.resultado}"></i>Resultado</span></span></h3><div class="graf" id="g-fluxo"></div></div>
-    <div class="fbox" style="margin-top:12px"><h3>Saldo em conta ao longo do tempo <small>no fim de cada mês, fora as reservas</small></h3><div class="graf" id="g-saldo"></div></div>
+    <div class="fbox" style="margin-top:12px"><h3>Saldo em conta ao longo do tempo <small>no fim de cada mês, com o saldo inicial</small></h3><div class="graf" id="g-saldo"></div></div>
   </div></section>
   <section class="f-sec alt" id="f-hist" aria-labelledby="t-fh"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Histórico mensal</div><h2 id="t-fh">Mês a mês</h2></div>
@@ -593,7 +596,7 @@ function finRender(){
       <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
-      <div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${saldo<0?'neg':''}">${brl(saldo)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}, fora as reservas</small></div>
+      <div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${saldo<0?'neg':''}">${brl(saldo)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}, com o saldo inicial</small></div>
     </div>
     <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">

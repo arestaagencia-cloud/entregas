@@ -530,7 +530,13 @@ Faturamento e Gastos lado a lado (total, rosca por categoria com as 5 maiores + 
 do tempo (#F6AD03). Histórico mensal = a galeria de meses do Notion (Entradas, Saídas, Saldo do mês, Saldo em conta; clicar
 abre o mês). Reservas ganharam a linha do saldo guardado. **Saldo inicial:** o lançamento "Saldo de Margem Inicial"
 (página "0. Saldo Inicial" do Notion, R$ em jul/2023) tem `saldo_inicial = true`: entra no saldo em conta, mas não conta
-como faturamento, categoria nem no histórico.
+como faturamento, categoria nem no histórico (no período "Tudo", o card de Faturamento mostra a soma com ele = o
+"Faturamento Total" do Notion). O painel abre em "Tudo". **Saldo em conta = regra do Notion ("Saldo Acumulado Real"):**
+saldo inicial + entradas − saídas pagas até o mês; as reservas NÃO são descontadas.
+**Conferência com o Notion (02/12/2026):** workflow "Financeiro · conferir com o Notion" (`financeiro-conferir.yml`) →
+função `financeiro-conferir-notion` grava os resultados das fórmulas do Notion na tabela privada `fin_notion_conferencia`
+(base meses/categorias/reservas). Resultado: 357 entradas e 1.722 saídas, todos os meses iguais centavo por centavo;
+saldo igual de jan/2025 a out/2026 (em 2023–2024 o Notion não somava o saldo inicial por falha da relação "Meses Anteriores").
 **Importação do Notion:** workflow "Financeiro · importar do Notion" (`financeiro-importar.yml`) → função
 `financeiro-importar-notion` (o Robô ArestAgência está conectado a "Nova Organização Financeira"). 02/12/2026: 357
 entradas + 1.722 saídas (jul/2023 a out/2026; totais conferidos com o Notion), 35 categorias, 2 bancos, 3 reservas,
