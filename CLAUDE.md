@@ -457,7 +457,7 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
 
-## Agenda da Operação Logística (desde 02/12/2026; substitui o "Calendário Geral" do Notion)
+## Agenda da Operação Logística (desde 02/12/2026; substitui o "Calendário Geral" do Notion; título da página: "Operação" desde 02/12)
 Seção **Agenda** em hub.arestagencia.com.br/operacao/ (menu Início · Agenda · Upload · Painéis; a página se chama
 "Operação Logística", antes "HUB de entregas"). Código no `hub_template.html` (prefixo `ag-`/`agenda`).
 Dados no Supabase `arestagencia-gestao`: tabela `agenda` (titulo, tipo captacao|evento_interno|reuniao_online|
