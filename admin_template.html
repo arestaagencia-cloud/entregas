@@ -155,6 +155,11 @@
   .mod b{display:block;font-weight:500;font-size:15px}
   .mod span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 
+  .negado{border:1px solid var(--line);border-radius:var(--radius);background:#080808;padding:clamp(28px,5vw,56px);text-align:center}
+  .negado h3{font-weight:700;font-size:clamp(28px,4vw,44px);letter-spacing:.03em;text-transform:uppercase}
+  .negado p{color:var(--ink-2);margin:12px auto 0;max-width:440px}
+  .negado a{display:inline-flex;margin-top:24px;background:var(--ink);color:#0b0b0b;font-weight:500;font-size:14px;padding:11px 18px;border-radius:999px}
+  .hero.sem-stats .hero-inner{padding-bottom:clamp(36px,7vh,72px)}
   footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px}
 
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card-2);border:1px solid var(--line-2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:120}
@@ -197,7 +202,7 @@
 
 <header class="top">
   <div class="wrap top-g">
-    <a class="brand" href="#operacao" aria-label="ArestAgência, início"><img src="data:image/png;base64,{{LOGO}}" alt="" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
+    <a class="brand" href="{{BASE}}" aria-label="ArestAgência, início"><img src="data:image/png;base64,{{LOGO}}" alt="" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
     <nav class="abas" id="abas" aria-label="Áreas do painel"></nav>
     <div class="t-dir">
       <div class="pf"><button type="button" class="perfil" id="perfil" aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"><span>·</span></button>
@@ -211,9 +216,9 @@
   <section class="hero" id="hero">
     <div class="mosaic" id="mos" aria-hidden="true"></div>
     <div class="hero-inner">
-      <div class="eyebrow">Painel administrativo</div>
-      <h1>Hub</h1>
-      <h2 class="sub">A empresa <em>inteira</em> num só lugar</h2>
+      <div class="eyebrow" id="hEye">Painel administrativo</div>
+      <h1 id="hTit">Hub</h1>
+      <h2 class="sub" id="hSub">A empresa <em>inteira</em> num só lugar</h2>
       <div class="stats" id="stats"></div>
     </div>
   </section>
@@ -227,6 +232,7 @@
 <script>
 // ================= DADOS (gerados por gerar_admin.py) =================
 const DATA = {{DATA}};
+const AREA = "{{AREA}}";   // área desta página: operacao | financeiro | administrativo | projetos
 // =====================================================================
 
 const $=s=>document.querySelector(s);
@@ -236,32 +242,42 @@ const SETA='<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
-// ---------- abas ----------
+// ---------- áreas (cada uma é uma subpágina) ----------
 const ABAS=[
-  {id:'operacao',nome:'Operação',pronta:true},
-  {id:'financeiro',nome:'Financeiro'},
-  {id:'administrativo',nome:'Administrativo'},
-  {id:'projetos',nome:'Projetos'},
+  {id:'operacao',nome:'Operação',url:DATA.base,pronta:true},
+  {id:'financeiro',nome:'Financeiro',url:DATA.base+'financeiro/'},
+  {id:'administrativo',nome:'Administrativo',url:DATA.base+'administrativo/'},
+  {id:'projetos',nome:'Projetos',url:DATA.base+'projetos/'},
 ];
 const BREVE={
   financeiro:{frase:'O dinheiro da casa <em>organizado</em>',texto:'Entradas, saídas e a saúde financeira da agência, sem depender de planilha solta.',
     mods:[['Entradas e saídas','Lançamentos do mês'],['Conciliação bancária','Extrato x lançamentos'],['Faturamento por cliente','Quanto cada cliente rende'],['Relatório do mês','Resumo para decisão']]},
   administrativo:{frase:'A empresa <em>em ordem</em>',texto:'Clientes, contratos, equipe e documentos da ArestAgência num lugar só.',
-    mods:[['Clientes e contratos','Quem atendemos e em que termos'],['Equipe e acessos','Quem é quem e o que acessa'],['Documentos','Contratos, notas e modelos'],['Fornecedores','Contatos e serviços']]},
+    mods:[['Equipe e acessos','Quem acessa cada área do Hub'],['Clientes e contratos','Quem atendemos e em que termos'],['Documentos','Contratos, notas e modelos'],['Fornecedores','Contatos e serviços']]},
   projetos:{frase:'Do <em>briefing</em> à entrega',texto:'Projetos especiais da agência, com etapas, prazos e responsáveis.',
     mods:[['Projetos em andamento','Etapa atual de cada um'],['Propostas e orçamentos','O que foi enviado e o status'],['Cronogramas','Marcos e prazos'],['Arquivo','Projetos concluídos']]},
 };
+const ESTA=ABAS.find(a=>a.id===AREA)||ABAS[0];
+let PERM={operacao:'ver'};   // preenchido pela função "acesso" depois do login
+const pode=id=>!!PERM[id];
+
 function renderAbas(){
-  $('#abas').innerHTML=ABAS.map(a=>`<a href="#${a.id}" data-aba="${a.id}">${a.nome}${a.pronta?'':'<small>Em breve</small>'}</a>`).join('');
+  $('#abas').innerHTML=ABAS.filter(a=>pode(a.id)).map(a=>`<a href="${a.url}"${a.id===AREA?' class="on" aria-current="page"':''}>${a.nome}${a.pronta?'':'<small>Em breve</small>'}</a>`).join('');
+  const at=$('#abas a.on');at&&at.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function tileBg(id){return `background-image:url('${DATA.img}/m/${id}.jpg')`}
 
-function renderAreas(){
+function renderHero(){
+  if(AREA==='operacao'){renderStats();return}
+  $('#hTit').textContent=ESTA.nome;$('#hSub').innerHTML=BREVE[AREA].frase;$('#stats').innerHTML='';$('#hero').classList.add('sem-stats');
+  document.title=`${ESTA.nome} · Painel administrativo · ArestAgência`;
+}
+function renderOperacao(){
   const P=DATA.paineis, rec=P.filter(p=>p.tipo!=='freelancer'), fre=P.filter(p=>p.tipo==='freelancer');
   const linha=p=>`<a class="pl" href="${DATA.entregas}/${p.slug}/" target="_blank" rel="noopener">
-      <i style="${p.capa?tileBg(p.capa):''}"></i><span><b>${esc(p.nome)}</b><small>${(p.itens===1?'1 conteúdo':p.itens.toLocaleString('pt-BR')+' conteúdos')}</small></span>${SETA}</a>`;
+      <i style="${p.capa?tileBg(p.capa):''}"></i><span><b>${esc(p.nome)}</b><small>${p.itens===1?'1 conteúdo':p.itens.toLocaleString('pt-BR')+' conteúdos'}</small></span>${SETA}</a>`;
   const mini=DATA.hub_capas.slice(0,8).map(id=>`<span style="${tileBg(id)}"></span>`).join('');
-  let h=`<section class="area" id="operacao" data-area="operacao" aria-labelledby="t-operacao">
+  return `<section class="area" id="operacao" aria-labelledby="t-operacao">
     <div class="wrap">
       <div class="sec-h"><div><div class="kicker">Operação <span class="tag ar">No ar</span></div><h2 id="t-operacao">Entregas, captações e prazos</h2></div>
         <p>Tudo o que a produção usa no dia a dia. Os atalhos abrem em outra aba, com o mesmo login da equipe.</p></div>
@@ -287,28 +303,25 @@ function renderAreas(){
         </div>
       </div>
     </div></section>`;
-  for(const a of ABAS.filter(a=>!a.pronta)){const b=BREVE[a.id];
-    h+=`<section class="area" id="${a.id}" data-area="${a.id}" aria-labelledby="t-${a.id}" hidden>
-      <div class="wrap">
-        <div class="sec-h"><div><div class="kicker">${a.nome} <span class="tag breve">Em breve</span></div><h2 id="t-${a.id}">${a.nome}</h2></div></div>
-        <div class="breve-box">
-          <div><h3>Em breve</h3><p class="frase">${b.frase}</p><p style="color:var(--ink-2);margin-top:18px;max-width:420px">${b.texto}</p></div>
-          <div><div class="mods-t">Ideias de módulos · a definir com a equipe</div>
-            <div class="mods">${b.mods.map(m=>`<div class="mod"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div></div>
-        </div>
-      </div></section>`;}
-  $('#areas').innerHTML=h;
 }
-function abrirAba(id,rolar){
-  if(!ABAS.some(a=>a.id===id))id='operacao';
-  document.querySelectorAll('[data-area]').forEach(s=>s.hidden=s.dataset.area!==id);
-  document.querySelectorAll('#abas a').forEach(a=>{const on=a.dataset.aba===id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  const at=$(`#abas a[data-aba="${id}"]`);at&&at.scrollIntoView({block:'nearest',inline:'nearest'});
-  if(rolar){const s=$('#'+id);const lim=$('#hero').offsetHeight-80;if(window.scrollY>lim)s.scrollIntoView({behavior:'smooth'})}
+function renderBreve(a){const b=BREVE[a.id];
+  return `<section class="area" id="${a.id}" aria-labelledby="t-${a.id}">
+    <div class="wrap">
+      <div class="sec-h"><div><div class="kicker">${a.nome} <span class="tag breve">Em breve</span></div><h2 id="t-${a.id}">${a.nome}</h2></div></div>
+      <div class="breve-box">
+        <div><h3>Em breve</h3><p class="frase">${b.frase}</p><p style="color:var(--ink-2);margin-top:18px;max-width:420px">${b.texto}</p></div>
+        <div><div class="mods-t">Ideias de módulos · a definir com a equipe</div>
+          <div class="mods">${b.mods.map(m=>`<div class="mod"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div></div>
+      </div>
+    </div></section>`;}
+function renderNegado(){
+  return `<section class="area"><div class="wrap"><div class="negado">
+    <h3>Sem acesso</h3><p>A área ${esc(ESTA.nome)} é restrita. Se você precisa dela, peça a liberação para quem administra o Hub.</p>
+    <a href="${DATA.base}">Voltar para a Operação</a></div></div></section>`;}
+function renderArea(){
+  // a área só aparece depois que a função "acesso" confirmou a permissão (dados sensíveis nunca vêm no HTML)
+  $('#areas').innerHTML=!pode(AREA)?renderNegado():AREA==='operacao'?renderOperacao():renderBreve(ESTA);
 }
-window.addEventListener('hashchange',()=>abrirAba(location.hash.slice(1),true));
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();
-  const id=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+id);abrirAba(id,true)});
 
 // ---------- mosaico ----------
 function mosaico(el,ids){
@@ -320,14 +333,13 @@ function vigiarMosaico(){
   const m=$('#mos');if(!('IntersectionObserver' in window))return;
   new IntersectionObserver(es=>es.forEach(e=>m.classList.toggle('pausa',!e.isIntersecting))).observe($('#hero'));
 }
-
 function renderStats(){
-  const prontas=ABAS.filter(a=>a.pronta).length;
-  $('#stats').innerHTML=[[ABAS.length,'Áreas'],[prontas,prontas===1?'No ar':'No ar'],[DATA.paineis.length,'Painéis de clientes',1],[DATA.total.toLocaleString('pt-BR'),'Conteúdos entregues',1]]
+  const liberadas=ABAS.filter(a=>pode(a.id)).length;
+  $('#stats').innerHTML=[[liberadas,liberadas===1?'Área liberada':'Áreas liberadas'],[DATA.paineis.length,'Painéis de clientes'],[DATA.total.toLocaleString('pt-BR'),'Conteúdos entregues',1]]
     .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
 }
 
-// ---------- login Google (mesma "Chave do Hub" do HUB de entregas) ----------
+// ---------- login Google + permissões (função "acesso" no Supabase arestagencia-gestao) ----------
 const G={tok:null,exp:0,cli:null,pend:null};let EU=null,INI=false;
 const DRV='https://www.googleapis.com/drive/v3';
 const SESS={get(){try{return JSON.parse(sessionStorage.getItem('aresta-admin-s')||'null')}catch(e){return null}},
@@ -345,31 +357,38 @@ function pedirToken(prompt){
     G.pend={ok,nok};G.cli.requestAccessToken({prompt:prompt??''});
   });
 }
+// pergunta ao Supabase quem é a pessoa e o que ela pode ver
 async function conferirAcesso(){
-  const r=await fetch(`${DRV}/files/${DATA.chave}?fields=id&supportsAllDrives=true`,{headers:{Authorization:`Bearer ${G.tok}`}});
-  if(r.status===403||r.status===404)throw new Error('sem acesso');
+  let r;
+  try{r=await fetch(DATA.acesso,{headers:{'x-google-token':G.tok}})}catch(e){throw new Error('rede')}
+  if(r.status===403)throw new Error('sem acesso');
   if(r.status===401)throw new Error('expirou');
   if(!r.ok)throw new Error('erro');
-  try{EU=(await(await fetch(`${DRV}/about?fields=user`,{headers:{Authorization:`Bearer ${G.tok}`}})).json()).user||null}catch(e){EU=null}
+  const j=await r.json();
+  PERM=j.areas||{operacao:'ver'};
+  try{EU=(await(await fetch(`${DRV}/about?fields=user`,{headers:{Authorization:`Bearer ${G.tok}`}})).json()).user||{emailAddress:j.email}}catch(e){EU={emailAddress:j.email,displayName:j.nome}}
 }
 function liberar(){
-  SESS.set({tok:G.tok,exp:G.exp,eu:EU});
+  SESS.set({tok:G.tok,exp:G.exp,eu:EU,perm:PERM});
   $('#gate').hidden=true;$('#gMsg').textContent='';$('#gErro').textContent='';
   document.body.style.overflow='';
-  perfilUI();
+  perfilUI();renderAbas();renderHero();renderArea();
   if(!INI){INI=true;mosaico($('#mos'),DATA.mosaico);vigiarMosaico()}
 }
 function bloquear(msg){
-  menuPf(false);$('#gate').hidden=false;$('#gMsg').textContent=msg||'';document.body.style.overflow='hidden';$('#gEntrar').focus();
+  menuPf(false);$('#gate').hidden=false;$('#gMsg').textContent=msg||'';document.body.style.overflow='hidden';
+  $('#areas').innerHTML='';$('#abas').innerHTML='';$('#gEntrar').focus();
 }
 async function entrar(troca){
   $('#gErro').textContent='';const b=$('#gEntrar');b.disabled=true;
   try{
-    await pedirToken('select_account');await conferirAcesso();liberar();if(troca)toast('Conta trocada');return true;
+    await pedirToken('select_account');$('#gMsg').textContent='Conferindo seus acessos…';
+    await conferirAcesso();liberar();if(troca)toast('Conta trocada');return true;
   }catch(e){
-    G.tok=null;
+    G.tok=null;$('#gMsg').textContent='';
     $('#gErro').textContent=e.message==='sem acesso'?'Este e-mail não tem acesso. Peça para compartilharem a "Chave do Hub" com você.'
       :e.message==='gis'?'Não consegui carregar o login do Google. Confira a conexão e tente de novo.'
+      :e.message==='rede'?'Não consegui conferir seus acessos agora. Confira a conexão e tente de novo.'
       :'Login não concluído. Tente de novo.';
     if(troca)bloquear('');
     return false;
@@ -394,13 +413,14 @@ setInterval(()=>{if(INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com o Google terminou\nEntre de novo para continuar')});
 
 // ---------- início ----------
-renderAbas();renderAreas();renderStats();
-abrirAba(location.hash.slice(1)||'operacao',false);
 mosaico($('#gMos'),DATA.mosaico);
 document.body.style.overflow='hidden';
 carregarGIS().catch(()=>{});
 (()=>{const s=SESS.get();if(!s)return;
-  if(s.tok&&Date.now()<s.exp){G.tok=s.tok;G.exp=s.exp;EU=s.eu||null;liberar()}
+  if(s.tok&&Date.now()<s.exp){G.tok=s.tok;G.exp=s.exp;EU=s.eu||null;PERM=s.perm||{operacao:'ver'};liberar();
+    // reconfere em segundo plano: acesso retirado vale na hora
+    conferirAcesso().then(()=>{SESS.set({tok:G.tok,exp:G.exp,eu:EU,perm:PERM});renderAbas();renderHero();renderArea()})
+      .catch(e=>{if(e.message==='sem acesso'||e.message==='expirou'){SESS.set(null);G.tok=null;bloquear(e.message==='expirou'?'Sua conexão com o Google terminou\nEntre de novo para continuar':'')}})}
   else{SESS.set(null);$('#gMsg').textContent='Sua conexão com o Google terminou\nEntre de novo para continuar'}})();
 </script>
 </body>

@@ -4,14 +4,19 @@
 Lê paineis/*.json (nomes, tipos e contagens) e docs/m/_qualidade.json (miniaturas boas para o mosaico)
 e escreve o HTML a partir de admin_template.html.
 
+Cada área é uma subpágina: <raiz>/index.html (Operação), <raiz>/financeiro/, <raiz>/administrativo/, <raiz>/projetos/.
+Quem vê o quê é decidido pela função "acesso" do Supabase arestagencia-gestao (tabela acessos); nada sensível vai no HTML.
+
 Uso:
-    python3 gerar_admin.py                 # escreve docs/admin/index.html (prévia em entregas.arestagencia.com.br/admin/)
-    python3 gerar_admin.py --saida X.html  # escreve em outro lugar (ex.: o repositório do hub)
+    python3 gerar_admin.py                              # prévia em docs/admin/ (entregas.arestagencia.com.br/admin/)
+    python3 gerar_admin.py --raiz ../hub --base /       # site final (repositório hub → hub.arestagencia.com.br)
 """
 import argparse, glob, json, os, random
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
+ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
+AREAS = ["operacao", "financeiro", "administrativo", "projetos"]
 
 
 def ler(p):
@@ -26,7 +31,8 @@ def itens_planos(cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--saida", default=os.path.join(RAIZ, "docs", "admin", "index.html"))
+    ap.add_argument("--raiz", default=os.path.join(RAIZ, "docs", "admin"))
+    ap.add_argument("--base", default="/admin/")
     a = ap.parse_args()
 
     hub = ler("hub.json")
@@ -64,6 +70,8 @@ def main():
         "google": hub.get("google_client_id", ""),
         "chave": hub.get("chave_drive", ""),
         "entregas": SITE,
+        "base": a.base,
+        "acesso": ACESSO,
         "img": SITE,
         "paineis": paineis,
         "total": total,
@@ -74,11 +82,14 @@ def main():
         logo = f.read().strip()
     with open(os.path.join(RAIZ, "admin_template.html"), encoding="utf-8") as f:
         html = f.read()
-    html = html.replace("{{LOGO}}", logo).replace("{{DATA}}", json.dumps(data, ensure_ascii=False))
-    os.makedirs(os.path.dirname(a.saida), exist_ok=True)
-    with open(a.saida, "w", encoding="utf-8") as f:
-        f.write(html)
-    print(f"{a.saida}: {len(paineis)} painéis, {total} conteúdos, {len(mosaico)} capas no mosaico")
+    html = (html.replace("{{LOGO}}", logo).replace("{{BASE}}", a.base)
+            .replace("{{DATA}}", json.dumps(data, ensure_ascii=False)))
+    for area in AREAS:
+        destino = os.path.join(a.raiz, "" if area == "operacao" else area, "index.html")
+        os.makedirs(os.path.dirname(destino), exist_ok=True)
+        with open(destino, "w", encoding="utf-8") as f:
+            f.write(html.replace("{{AREA}}", area))
+    print(f"{a.raiz}: 4 áreas, {len(paineis)} painéis, {total} conteúdos, {len(mosaico)} capas no mosaico")
 
 
 if __name__ == "__main__":

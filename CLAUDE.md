@@ -438,15 +438,20 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
 
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
-Painel da empresa com quatro abas: **Operação** (no ar: atalhos para o HUB de entregas, o Hub de bailes e os painéis de
-clientes, mais "Captações e prazos · Em breve"), **Financeiro**, **Administrativo** e **Projetos** (as três "Em breve").
-Gerado por `python3 gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` (nomes, tipos, contagens) +
-`docs/m/_qualidade.json` (capas boas do mosaico, rostos primeiro). Login Google igual ao HUB: entra quem abre a
-"Chave do Hub" no Drive (`hub.json` → `google_client_id`, `chave_drive`); sessão de 1 h só na aba.
-- Prévia: `docs/admin/index.html` → https://entregas.arestagencia.com.br/admin/
-- Endereço final: hub.arestagencia.com.br precisa de um repositório próprio (o GitHub Pages aceita um domínio por
-  repositório): `arestaagencia-cloud/hub` com `CNAME` = hub.arestagencia.com.br, `index.html` = `gerar_admin.py --saida`,
-  e os favicons de `docs/`. DNS no registro.br: CNAME `hub` → `arestaagencia-cloud.github.io`. No Google Cloud
-  (projeto "Hub Entregas"), acrescentar https://hub.arestagencia.com.br às origens JavaScript autorizadas do cliente OAuth.
-- Os dados de Financeiro/Administrativo NÃO podem ir no HTML (repo público): virão do Supabase por função que confere o
-  token Google (mesmo modelo de `painel-bailes`).
+Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). Cada área é uma
+subpágina: `/` Operação (no ar: atalhos para o HUB de entregas, o Hub de bailes e os painéis de clientes, mais
+"Captações e prazos · Em breve"), `/financeiro/`, `/administrativo/`, `/projetos/` (as três "Em breve").
+Gerado por `gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` + `docs/m/_qualidade.json`:
+- site final: `python3 gerar_admin.py --raiz ../hub --base /` e commit/push no repo `hub`;
+- prévia: `python3 gerar_admin.py` → `docs/admin/` (entregas.arestagencia.com.br/admin/).
+**Acessos por área (Supabase `arestagencia-gestao`, id `oevzlxtyjdqrlvhuysgf`):** depois do login Google, a página
+chama a função `acesso` (verify_jwt off, header `x-google-token`). A função confere que o token é do app do Hub
+(azp = client id), pega o e-mail pela API do Drive, exige acesso à "Chave do Hub" e devolve as áreas: `operacao` para
+toda a equipe + as linhas da tabela `acessos` (email, area, nivel ver|editar; RLS ligada sem políticas, só a função lê).
+O menu mostra só as áreas liberadas; abrir a subpágina de uma área sem permissão mostra "Sem acesso". Tirar uma linha
+da tabela vale na hora (a página reconfere a cada carregamento). Hoje: aresta.amon@gmail.com com tudo (editar).
+Dar acesso: `insert into acessos (email, area, nivel) values ('x@y.com','financeiro','ver');`
+**Regra:** dados de Financeiro/Administrativo/Projetos NUNCA no HTML nem nos repositórios (são públicos): cada área
+pede os dados a uma função do Supabase que repete a checagem (`quemE()` da função `acesso`) antes de responder.
+Código do Supabase (migrações e funções) no repositório `arestaagencia-cloud/administrativo`.
+Conta nova precisa estar nos "Usuários de teste" do app Google (projeto "Hub Entregas"), além da Chave do Hub.
