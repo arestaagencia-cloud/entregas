@@ -422,7 +422,7 @@ async function entrar(troca){
     return false;
   }finally{b.disabled=false}
 }
-function sair(){const t=G.tok;G.tok=null;G.exp=0;EU=null;SESS.set(null);try{t&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}location.reload()}
+function sair(){const t=G.tok;G.tok=null;G.exp=0;EU=null;SESS.set(null);try{sessionStorage.removeItem('aresta-hub-s')}catch(e){}try{t&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}location.reload()}
 function perfilUI(){
   const b=$('#perfil');
   b.innerHTML=EU&&EU.photoLink?`<img src="${esc(EU.photoLink)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(((EU&&(EU.displayName||EU.emailAddress))||'?')[0].toUpperCase())}</span>`;
@@ -444,7 +444,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&INI&&$('#
 mosaico($('#gMos'),DATA.mosaico);
 document.body.style.overflow='hidden';
 carregarGIS().catch(()=>{});
-(()=>{const s=SESS.get();if(!s)return;
+// login único: se a pessoa entrou pela Operação (HUB de entregas) nesta aba, aproveita o mesmo login
+const HUBS=(()=>{try{return JSON.parse(sessionStorage.getItem('aresta-hub-s')||'null')}catch(e){return null}})();
+(()=>{let s=SESS.get();
+  if(!s&&HUBS&&HUBS.via==='google'&&HUBS.tok&&Date.now()<HUBS.exp){G.tok=HUBS.tok;G.exp=HUBS.exp;
+    conferirAcesso().then(liberar).catch(()=>{G.tok=null});return}
+  if(!s)return;
   if(s.tok&&Date.now()<s.exp){G.tok=s.tok;G.exp=s.exp;EU=s.eu||null;PERM=s.perm||{operacao:'ver'};liberar();
     // reconfere em segundo plano: acesso retirado vale na hora
     conferirAcesso().then(()=>{SESS.set({tok:G.tok,exp:G.exp,eu:EU,perm:PERM});renderAbas();renderHero();renderArea()})

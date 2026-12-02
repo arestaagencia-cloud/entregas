@@ -36,7 +36,7 @@ jobs:
               || echo "::warning::$cfg não foi atualizado (veja o log acima); os outros painéis seguem normalmente"
             echo "::endgroup::"
           done
-      - name: Painel interno (raiz do site)
+      - name: Dados do HUB (cifrados em docs/hub-dados.json; a página fica em hub.arestagencia.com.br/operacao/)
         env:
           HUB_SENHA: ${{ secrets.HUB_SENHA }}
           HUB_GH_TOKEN: ${{ secrets.HUB_GH_TOKEN }}

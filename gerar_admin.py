@@ -9,15 +9,15 @@ A raiz (<raiz>/index.html) mostra os cards das áreas; cada área é uma subpág
 Quem vê o quê é decidido pela função "acesso" do Supabase arestagencia-gestao (tabela acessos); nada sensível vai no HTML.
 
 Uso:
-    python3 gerar_admin.py                              # prévia em docs/admin/ (entregas.arestagencia.com.br/admin/)
-    python3 gerar_admin.py --raiz ../hub --base /       # site final (repositório hub → hub.arestagencia.com.br)
+    python3 gerar_admin.py                  # escreve no repositório hub (../hub) → hub.arestagencia.com.br
+    (a antiga prévia em entregas/docs/admin/ virou redirecionamento para o hub)
 """
 import argparse, glob, json, os, random, shutil
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
 ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
-AREAS = ["inicio", "operacao", "financeiro", "administrativo", "projetos"]  # inicio = raiz (escolha das áreas)
+AREAS = ["inicio", "financeiro", "administrativo", "projetos"]  # inicio = raiz; /operacao/ é o HUB de entregas (gerar_hub.py)
 
 
 def ler(p):
@@ -32,8 +32,8 @@ def itens_planos(cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raiz", default=os.path.join(RAIZ, "docs", "admin"))
-    ap.add_argument("--base", default="/admin/")
+    ap.add_argument("--raiz", default=os.path.join(os.path.dirname(RAIZ), "hub"))
+    ap.add_argument("--base", default="/")
     a = ap.parse_args()
 
     hub = ler("hub.json")

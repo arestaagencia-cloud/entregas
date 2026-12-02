@@ -232,12 +232,12 @@
     <p>Entre com a mesma conta Google do Hub de entregas.</p>
     <button type="button" class="g-btn" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
     <p class="erro" id="gErro" role="alert"></p>
-    <a class="voltar" href="/">← Voltar ao Hub de entregas</a>
+    <a class="voltar" href="/operacao/">← Voltar ao Hub de entregas</a>
   </div>
 </div>
 
 <header class="top" id="topo" hidden>
-  <div class="esq"><a class="chip" href="/">← Hub</a></div>
+  <div class="esq"><a class="chip" href="/operacao/">← Hub</a></div>
   <div class="brand"><img src="data:image/png;base64,{{LOGO}}" alt=""><span>ARESTAGÊNCIA</span></div>
   <div class="dir"><span class="quem" id="quem"></span><button class="chip" id="atualizar" type="button">Atualizar</button></div>
 </header>
@@ -272,7 +272,7 @@
       <div class="cod-acoes">
         <p>O baile é escolhido na hora da venda e os valores somam para ele. Cartões que sobrarem servem no próximo baile.</p>
         <button class="btn ouro" type="button" data-codigos="1">Vender e gerenciar códigos</button>
-        <a class="btn sec" href="/bailes/" target="_blank" rel="noopener">Página pública dos bailes</a>
+        <a class="btn sec" href="https://entregas.arestagencia.com.br/bailes/" target="_blank" rel="noopener">Página pública dos bailes</a>
       </div>
     </div>
   </section>
@@ -773,7 +773,7 @@ document.addEventListener("click", (e) => {
 
 // cartões para imprimir: A4, 10 por folha (85 x 54 mm), com QR que abre a galeria com o código
 function carregarQR() { return new Promise((ok, nok) => { if (window.qrcode) return ok();
-  const s = document.createElement("script"); s.src = "/bailes/qrcode.min.js"; s.onload = ok; s.onerror = nok; document.head.appendChild(s); }); }
+  const s = document.createElement("script"); s.src = "https://entregas.arestagencia.com.br/bailes/qrcode.min.js"; s.onload = ok; s.onerror = nok; document.head.appendChild(s); }); }
 $("#impBtn").onclick = async () => {
   const L = selecionadosImp();
   if (!L.length) { $("#pMsg").className = "msg erro"; $("#pMsg").textContent = "Não há códigos disponíveis para imprimir."; return; }
@@ -810,7 +810,9 @@ document.addEventListener("mousemove", (e) => { const el = e.target.closest("[da
 setInterval(() => { if (D && !$("#app").hidden && !logado()) bloquear("Sua conexão com o Google terminou.\nEntre de novo para continuar."); }, 15000);
 
 // recarregou a aba dentro da hora: continua conectado
-(() => { const s = SESS.get(); if (s && s.tok && Date.now() < s.exp) { G.tok = s.tok; G.exp = s.exp; carregar().catch(() => {}); } else carregarGIS().catch(() => {}); })();
+// login único com o Hub (hub.arestagencia.com.br): aproveita o token de quem já entrou nesta aba
+const outra = () => { for (const k of ["aresta-hub-s", "aresta-admin-s"]) { try { const x = JSON.parse(sessionStorage.getItem(k) || "null"); if (x && x.tok && Date.now() < x.exp) return { tok: x.tok, exp: x.exp }; } catch {} } return null; };
+(() => { const s = SESS.get() || outra(); if (s && s.tok && Date.now() < s.exp) { G.tok = s.tok; G.exp = s.exp; carregar().catch(() => {}); } else carregarGIS().catch(() => {}); })();
 </script>
 </body>
 </html>

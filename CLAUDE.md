@@ -138,11 +138,20 @@ sem ele, usa a listagem pública das pastas (precisam estar como "qualquer pesso
 Dashboards no ar: `universa` (9 marcas, raiz = pasta Universa) `niso` (Niso Engenharia), `faber` (Clínica Faber), `equipe-prime`, `sarau` (Sarau Secreto) e `raul-paola` (freelancer, pedido de noivado), todos com
 `cliente_unico` e raiz = pasta do cliente. Ao criar um novo, atualize também `relatorios/clientes.json` (campo `painel`).
 
-**Painel interno** (raiz `https://entregas.arestagencia.com.br/`): lista todos os dashboards, com busca e
-"Copiar link". Gerado por `gerar_hub.py` + `hub_template.html` a partir de `paineis/*.json` (caminho em `hub.json`).
-Protegido por senha da equipe: os dados vão criptografados (AES-GCM/PBKDF2) e só abrem com a senha, que fica
-no segredo `HUB_SENHA` do repositório. O robô regera o painel quando algum dashboard muda; sem o segredo, ele
-não regera (mantém a versão publicada). Para regerar à mão: `HUB_SENHA=... python3 gerar_hub.py`.
+**Painel interno (HUB de entregas)**, desde 02/12/2026 em `https://hub.arestagencia.com.br/operacao/` (repo `hub`).
+**Regra de endereços:** em `entregas.arestagencia.com.br` fica SÓ o que o cliente vê (painéis `/<cliente>/`, páginas
+de entrega antigas, `/bailes/` público e galerias, PDFs, miniaturas `/m/`, capas). Tudo que é interno da equipe fica
+em `hub.arestagencia.com.br`. Endereços internos antigos em entregas viraram redirecionamento: raiz `/` →
+hub/operacao/, `/admin/*` → hub, `/bailes/painel/` → hub/operacao/bailes/ (páginas estáticas, ninguém regera).
+Exceção por enquanto: o telão `/bailes/telao/` continua em entregas (ajustes e numeração ficam guardados no navegador
+daquele endereço, e o template é reaproveitado pelo app do Mac, que funciona sem internet).
+Como funciona: a página (`hub_template.html`) não leva dados. O robô (`gerar_hub.py`, segredo `HUB_SENHA`) publica
+os dados cifrados (AES-GCM/PBKDF2) em `entregas/docs/hub-dados.json` (`{"cifra", "atualizado"}`); a página busca esse
+arquivo (GitHub Pages libera CORS) e decifra com a chave. Links e imagens dos painéis são absolutos para entregas
+(`SITE` em gerar_hub.py e no template). A página só precisa ser regerada quando o template muda:
+`python3 gerar_hub.py --pagina ../hub` e commit/push no repo `hub`. Login único: a Operação aproveita o token de quem
+já entrou no Hub na mesma aba (sessionStorage `aresta-admin-s`), e o Hub aproveita o da Operação (`aresta-hub-s`);
+o painel de bailes aproveita os dois. Sair em qualquer um sai dos dois.
 Novo dashboard aparece sozinho no painel interno. Nunca publique o painel interno sem senha.
 
 Layout: `painel_template.html` + `gerar_painel.py`. Endereço antigo `/painel-universa-k7q2/` redireciona para `/universa/`.
@@ -254,7 +263,9 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   recente ao mais antigo, separados por ano; cada card abre a galeria do baile (`eventos.url_galeria`), com o logo do
   parceiro (de `bailes.json`). Campo "Comprou um código no baile?" (e `?codigo=` do QR): confere o código e leva à
   galeria do baile para o qual ele foi vendido. **Sem nenhuma métrica.**
-- **Interna `/bailes/painel/`** (`bailes_template.html`, login Google igual ao HUB): métricas e códigos. Aparece no HUB
+- **Interna `hub.arestagencia.com.br/operacao/bailes/`** (desde 02/12/2026; antes `/bailes/painel/`, que agora redireciona)
+  (`bailes_template.html`, login Google igual ao HUB; `gerar_bailes.py --hub ../hub` escreve no repo `hub`; logos dos
+  parceiros e o qrcode.min.js vêm de entregas; as funções `painel-bailes` e `codigos-admin` aceitam a origem do hub): métricas e códigos. Aparece no HUB
   como card na coluna **Freelancers**, vindo de `hub.json` → `extras` (url `/bailes/painel/`; `gerar_hub.py` leva a
   lista para os dados cifrados e `cardExtra()` em `hub_template.html` desenha o card). Capa do card: `docs/bailes/capa.jpg`.
 - **Organização do painel interno (30/11/2026):** abertura com mosaico das capas de TODOS os bailes (vídeos lidos pela
@@ -441,14 +452,15 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
 **August Bold**, de Ellen Luff, em `assets/august-bold.woff2` → `<raiz>/fonts/`; a August só nesses cards). Só aparecem
-os cards das áreas liberadas para a pessoa. Cada área é uma subpágina: `/operacao/` (no ar: atalhos para o HUB de
-entregas, o Hub de bailes e os painéis de clientes, mais "Captações e prazos · Em breve"), `/financeiro/`,
+os cards das áreas liberadas para a pessoa. Cada área é uma subpágina: `/operacao/` (o HUB de entregas: upload, painéis dos
+clientes, calendário; o painel de bailes em `/operacao/bailes/`), `/financeiro/`,
 `/administrativo/`, `/projetos/` (as três "Em breve").
 **Pendente (02/12/2026):** a Aresta quer FOTOGRAFIAS no lugar dos mosaicos nas páginas do Hub (mosaico é só para as
 entregas dos clientes). As fotos chegam depois; até lá o mosaico continua. Próximo passo combinado: organizar área por área.
 Gerado por `gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` + `docs/m/_qualidade.json`:
-- site final: `python3 gerar_admin.py --raiz ../hub --base /` e commit/push no repo `hub`;
-- prévia: `python3 gerar_admin.py` → `docs/admin/` (entregas.arestagencia.com.br/admin/).
+- `python3 gerar_admin.py` escreve a raiz e /financeiro/, /administrativo/, /projetos/ no repo `hub` (../hub);
+  `/operacao/` é o HUB de entregas (`gerar_hub.py --pagina ../hub`), e `/operacao/bailes/` o painel de bailes (`gerar_bailes.py`).
+- a antiga prévia `entregas/docs/admin/` virou redirecionamento para o hub.
 **Acessos por área (Supabase `arestagencia-gestao`, id `oevzlxtyjdqrlvhuysgf`):** depois do login Google, a página
 chama a função `acesso` (verify_jwt off, header `x-google-token`). A função confere que o token é do app do Hub
 (azp = client id), pega o e-mail pela API do Drive, exige acesso à "Chave do Hub" e devolve as áreas: `operacao` para

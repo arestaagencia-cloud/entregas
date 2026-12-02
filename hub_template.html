@@ -330,9 +330,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         <span>Atualizar sistema</span>
       </button>
-      <span class="sync" id="sync">Atualizado em {{ATUALIZADO}}</span>
+      <span class="sync" id="sync">Atualizado em …</span>
     </div>
-    <a class="brand" href="#inicio"><img src="data:image/png;base64,{{LOGO}}" alt="ArestAgência" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
+    <a class="brand" href="/" title="Voltar ao Hub"><img src="data:image/png;base64,{{LOGO}}" alt="ArestAgência" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
     <div class="t-dir">
       <nav class="secoes" aria-label="Seções"><a href="#inicio" class="on">Início</a><a href="#upload">Upload</a><a href="#paineis">Painéis</a></nav>
       <div class="pf"><button type="button" class="perfil" id="perfil" hidden aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"></button>
@@ -394,7 +394,18 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const CIFRA = /*__DATA__*/null;
+let CIFRA = /*__DATA__*/null;   // sem dados embutidos: busca o arquivo cifrado que o robô publica em entregas
+const DADOS_URL = "{{DADOS}}";
+const SITE = "{{SITE}}";        // site das entregas dos clientes (painéis, miniaturas, capas)
+const abs=u=>!u?u:/^https?:/.test(u)?u:u.startsWith('/')?SITE+u:u;
+async function carregarCifra(){
+  if(CIFRA)return CIFRA;
+  const r=await fetch(`${DADOS_URL}?t=${Date.now()}`,{cache:'no-store'});
+  if(!r.ok)throw new Error('dados');
+  const j=await r.json();CIFRA=j.cifra||j;
+  if(j.atualizado){const e=document.getElementById('sync');if(e&&/Atualizado em/.test(e.textContent))e.textContent='Atualizado em '+j.atualizado}
+  return CIFRA;
+}
 const PUB = /*__PUB__*/null || {};
 let D=null,P=[];
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -404,9 +415,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const $=s=>document.querySelector(s);
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const pl=(n,a,b)=>`${n.toLocaleString('pt-BR')} ${n===1?a:b}`;
-const img=x=>!x?'':x.includes('/')?x:`https://drive.google.com/thumbnail?id=${x}&sz=w640`;
+const img=x=>!x?'':x.includes('/')?abs(x):`https://drive.google.com/thumbnail?id=${x}&sz=w640`;
 let MINI=new Set();  // miniaturas já servidas pelo próprio site (docs/m)
-const mini=id=>MINI.has(id)?`/m/${id}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w240`;
+const mini=id=>MINI.has(id)?`${SITE}/m/${id}.jpg`:`https://drive.google.com/thumbnail?id=${id}&sz=w240`;
 const hoje=new Date(),YM=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -426,7 +437,7 @@ function renderPaineis(){
 }
 function cardExtra(p){
   return `<article class="card free">
-    <a class="cv" href="${p.url}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.nome)}">${p.img?`<img src="${p.img}" alt="" loading="lazy" onerror="this.remove()">`:''}</a>
+    <a class="cv" href="${p.url}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.nome)}">${p.img?`<img src="${abs(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</a>
     <div class="cb"><div class="nm">${esc(p.nome)}</div><div class="rs">${esc(p.descricao||'')}</div>
       <div class="cf"><span class="um">${esc(p.rotulo||'Painel interno')}</span>
         <span class="ab"><button type="button" class="cp" data-copiar="${p.url}" title="Copiar link do painel">Copiar link</button><a href="${p.url}" target="_blank" rel="noopener">Abrir →</a></span></div>
@@ -436,7 +447,7 @@ function card(p){
   const fr=p.tipo==='freelancer';
   const mos=!fr&&!p.capa&&(p.capas||[]).length;  // recorrentes: o mesmo mosaico da capa do painel
   const capa=mos?`<span class="mos">${p.capas.slice(0,8).map(id=>`<i style="background-image:url('${mini(id)}')"></i>`).join('')}</span>`
-    :(p.img?`<img src="${p.imgLocal?`/m/c/${p.img}.jpg`:img(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:'');
+    :(p.img?`<img src="${p.imgLocal?`${SITE}/m/c/${p.img}.jpg`:img(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:'');
   return `<article class="card${fr?' free':''}">
     <a class="cv" href="${p.url}" target="_blank" rel="noopener" aria-label="Abrir painel ${esc(p.nome)}">${capa}</a>
     <div class="cb"><div class="nm">${esc(p.nome)}</div><div class="rs">${resumoTxt(p)}</div>
@@ -976,6 +987,7 @@ function iniciar(){
 // ---------- senha: os dados só existem decifrados com ela ----------
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function abrir(senha){
+  await carregarCifra();
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
   const chave=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(CIFRA.sal),iterations:CIFRA.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const txt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(CIFRA.iv)},chave,b64(CIFRA.ct));
@@ -1003,7 +1015,7 @@ function bloquear(msg){
   window.scrollTo(0,0);
 }
 function sair(){
-  const t=G.tok;G.tok=null;G.exp=0;EU=null;SESS.set(null);
+  const t=G.tok;G.tok=null;G.exp=0;EU=null;SESS.set(null);try{sessionStorage.removeItem('aresta-admin-s')}catch(e){}
   try{t&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}
   location.reload();
 }
@@ -1040,10 +1052,10 @@ $('#fGate').addEventListener('submit',async e=>{
   try{await entrar($('#senha').value,'senha');$('#senha').value=''}catch(err){$('#erro').textContent='Senha incorreta.';$('#senha').select()}
 });
 // login Google: a chave do HUB fica num documento do Drive compartilhado só com a equipe
-async function entrarGoogle(troca){
+async function entrarGoogle(troca,tokenPronto){
   $('#erro').textContent='';const b=$('#gGate');b.disabled=true;
   try{
-    await pedirToken('select_account');
+    if(!tokenPronto)await pedirToken('select_account');
     const r=await fetch(`${DRV}/${PUB.chave}/export?mimeType=text/plain`,{headers:{Authorization:`Bearer ${G.tok}`}});
     if(r.status===403||r.status===404)throw new Error('sem acesso');
     if(!r.ok)throw new Error('erro '+r.status);
@@ -1066,7 +1078,11 @@ if(PUB.google&&PUB.chave){
   carregarGIS().catch(()=>{});  // já carrega o login para o clique abrir na hora
 }else{$('#senha').placeholder='Senha'}
 // recarregou a aba dentro da hora: continua conectado
-(()=>{const s=SESS.get();if(!s)return;
+// login único: quem já entrou no Hub (hub.arestagencia.com.br) nesta aba não precisa entrar de novo
+const ADM=(()=>{try{return JSON.parse(sessionStorage.getItem('aresta-admin-s')||'null')}catch(e){return null}})();
+(()=>{const s=SESS.get();
+  if(!s&&ADM&&ADM.tok&&Date.now()<ADM.exp){G.tok=ADM.tok;G.exp=ADM.exp;entrarGoogle(false,true);return}
+  if(!s)return;
   if(s.via==='google'&&s.tok&&Date.now()<s.exp){G.tok=s.tok;G.exp=s.exp;entrar(s.k,'google').catch(()=>SESS.set(null))}
   else if(s.via==='senha'&&Date.now()<s.exp){entrar(s.k,'senha').then(()=>{EXP_SENHA=s.exp}).catch(()=>SESS.set(null))}
   else{SESS.set(null);$('#gMsg').textContent='Sua conexão com o Google terminou\nEntre de novo para continuar'}})();

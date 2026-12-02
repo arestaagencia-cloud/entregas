@@ -77,7 +77,7 @@ def resumo(cfg):
         "sigla": sigla(nome), "img": cu or (hz["id"] if hz else (capas[0] if capas else None)), "raiz": cfg.get("drive_raiz"),
         "pastas": cfg.get("pastas") or {"clientes": [{"nome": cfg["clientes"][0], "id": cfg.get("drive_raiz")}], "meses": []},
         "nome": cfg.get("nome_hub") or (cfg["marca"] if len(cfg["clientes"]) > 1 else cfg["clientes"][0]),
-        "url": f"/{cfg['slug']}/", "total": len(itens), "videos": conta("video"), "fotos": conta("foto"),
+        "url": f"{SITE}/{cfg['slug']}/", "total": len(itens), "videos": conta("video"), "fotos": conta("foto"),
         "carrosseis": conta("carrossel"), "primeiro": meses[0], "ultimo": meses[-1], "meses": len(meses),
         "capas": capas[:8], "mosaico": capas, "marcas": [m for m in marcas if m["total"]], "grupos": grupos(cfg),
         "capa": capa_unica(cfg), "nomes": nomes_upload(cfg),
@@ -298,7 +298,28 @@ def qualidade(ids):
     return cache
 
 
+SITE = "https://entregas.arestagencia.com.br"          # entregas dos clientes (painéis, miniaturas, capas)
+DADOS_URL = SITE + "/hub-dados.json"                    # dados do HUB, cifrados, publicados pelo robô
+
+
+def pagina(destino):
+    """Página do HUB (hub.arestagencia.com.br/operacao/). Não leva dados: busca DADOS_URL e decifra com a chave.
+    Só precisa ser regerada quando hub_template.html muda: python3 gerar_hub.py --pagina ../hub"""
+    hub = json.loads((RAIZ / "hub.json").read_text())
+    html = (RAIZ / "hub_template.html").read_text()
+    logo = (RAIZ / "assets/logo-mark.b64").read_text().strip()
+    html = (html.replace("{{LOGO}}", logo).replace("{{DADOS}}", DADOS_URL).replace("{{SITE}}", SITE)
+                .replace("/*__PUB__*/null", json.dumps({"google": hub.get("google_client_id"), "chave": hub.get("chave_drive")})))
+    destino = Path(destino) / "operacao" / "index.html"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(html)
+    print(f"{destino}: página do HUB (dados em {DADOS_URL})")
+
+
 def main():
+    import sys
+    if "--pagina" in sys.argv:
+        return pagina(sys.argv[sys.argv.index("--pagina") + 1])
     senha = os.environ.get("HUB_SENHA", "").strip()
     if not senha:
         print("HUB_SENHA não definida: painel interno não foi gerado.")
@@ -332,15 +353,10 @@ def main():
              "extras": hub.get("extras", []),  # painéis especiais sem Drive (ex.: Hub de Bailes)
              "google": hub.get("google_client_id"), "indefinido": hub.get("pasta_indefinido"), "tipos": hub.get("pastas_tipo"),
              "gerado": datetime.now(timezone(timedelta(hours=-3))).isoformat(timespec="minutes")}
-    html = (RAIZ / "hub_template.html").read_text()
-    logo = (RAIZ / "assets/logo-mark.b64").read_text().strip()
     agora = datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y às %H:%M")
-    html = (html.replace("{{LOGO}}", logo).replace("{{ATUALIZADO}}", agora)
-                .replace("/*__DATA__*/null", json.dumps(cifrar(dados, senha), separators=(",", ":")))
-                .replace("/*__PUB__*/null", json.dumps({"google": hub.get("google_client_id"), "chave": hub.get("chave_drive")})))
-    destino = RAIZ / "docs" / hub.get("caminho", "") / "index.html"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(html)
+    # só os dados (cifrados) ficam em entregas; a página mora em hub.arestagencia.com.br/operacao/
+    destino = RAIZ / "docs" / "hub-dados.json"
+    destino.write_text(json.dumps({"cifra": cifrar(dados, senha), "atualizado": agora}, separators=(",", ":")))
     print(f"{destino} — {len(paineis)} painéis: " + ", ".join(f"{p['nome']} ({p['total']})" for p in paineis))
 
 
