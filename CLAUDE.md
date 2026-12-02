@@ -535,6 +535,12 @@ como faturamento mês a mês nem no histórico, mas ENTRA no total de Faturament
 **Cores:** entradas em VERDE #43B38F (pedido da Aresta, 02/12/2026; validado no dataviz com o coral #E07A5F das saídas e o
 violeta do resultado; verde mais puro falha para daltonismo vermelho-verde). O painel abre em "Tudo". **Saldo em conta = regra do Notion ("Saldo Acumulado Real"):**
 saldo inicial + entradas − saídas pagas até o mês; as reservas NÃO são descontadas.
+**Ajustes de 02/12/2026 (pedido da Aresta):** filtros do painel = Tudo · <ano> · Este mês (saiu "12 meses"); a seção
+"A pagar e a receber" saiu (os status Aguardando/Futuro continuam nos lançamentos); **o Saldo em conta saiu de tudo**
+(abertura, mês, histórico e gráfico; a abertura mostra Faturamento do ano, Resultado do mês e Nas reservas). Motivo: o
+saldo histórico está errado por falta de organização no começo. **Pendente:** quando a Aresta mandar os dados de
+novembro/2026, o saldo recomeça dali, acertado com o valor real da conta naquele dia (lançamento de ajuste/saldo de
+abertura); `saldoAte()` continua no código para isso.
 **Conferência com o Notion (02/12/2026):** workflow "Financeiro · conferir com o Notion" (`financeiro-conferir.yml`) →
 função `financeiro-conferir-notion` grava os resultados das fórmulas do Notion na tabela privada `fin_notion_conferencia`
 (base meses/categorias/reservas). Resultado: 357 entradas e 1.722 saídas, todos os meses iguais centavo por centavo;

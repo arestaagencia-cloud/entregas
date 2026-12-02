@@ -227,6 +227,7 @@
   .lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .lado{display:flex;flex-direction:column;gap:12px;min-width:0}
   .kpi small.si{margin-top:4px;color:var(--ink-2)}.kpi small.si b{display:inline;font-size:inherit;margin:0;font-weight:600}
+  .kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .kpi.big b{font-size:clamp(28px,3.2vw,40px)}
   .kpi span em{font-style:normal;letter-spacing:.04em;text-transform:none;color:var(--ink-2);margin-left:auto}
   .leg i.tr{width:16px;height:0;border-radius:0;border-top:2px dashed var(--c)}
@@ -312,7 +313,7 @@
     .f-sec{scroll-margin-top:200px;padding:40px 0 48px}
     .g2,.res-g{grid-template-columns:1fr}.fm-g{grid-template-columns:1fr}.kpi b{font-size:19px;white-space:normal}.kpi{padding:14px;min-width:0}
     .sel{max-width:none;flex:1 1 140px}.ic-b{width:44px;height:44px}
-    .hist{grid-template-columns:1fr 1fr;gap:8px}.hc{padding:12px}.hc .hl{grid-template-columns:8px minmax(0,1fr);}.hc .hl b{grid-column:1/-1;font-size:13px}
+    .kpis.k3{grid-template-columns:1fr}.hist{grid-template-columns:1fr 1fr;gap:8px}.hc{padding:12px}.hc .hl{grid-template-columns:8px minmax(0,1fr);}.hc .hl b{grid-column:1/-1;font-size:13px}
     .rosca{grid-template-columns:1fr;justify-items:center}.rl{width:100%}.sec-h .seg{width:100%}.sec-h .seg button{flex:1}
   }
 
@@ -542,7 +543,7 @@ function primeiroYm(){let p=ymAtual();for(const l of F.lancamentos)if(!l.saldo_i
 function ultimoYm(){let u=F.ym;for(const l of F.lancamentos)if(pagos(l)&&l.competencia>u&&l.competencia<=ymAtual())u=l.competencia;return u}
 function serieMeses(de,ate){const o=[];for(let y=de;y<=ate;y=ymMais(y,1))o.push(y);return o}
 // período do painel: mês escolhido, ano do mês escolhido, 12 meses até o mês escolhido ou tudo
-const PER={mes:'Mês',ano:'Ano',m12:'12 meses',tudo:'Tudo'};
+const PER={tudo:'Tudo',ano:'Ano',mes:'Este mês'};
 function periodo(){
   const a=F.ym.slice(0,4);
   if(F.per==='mes')return{nome:ymNome(F.ym),meses:[F.ym]};
@@ -559,8 +560,9 @@ function porCategoria(meses,tipo){
 
 // ---------- tela ----------
 function finRender(){
-  const ym=F.ym,mes=somaMes(ym),saldo=saldoAte(ym),res=reservaLiq(),P=periodo();
-  $('#stats').innerHTML=[[brl(saldoAte(ymAtual())),'Saldo em conta'],[brl(res),'Nas reservas'],[brl(somaMes(ymAtual()).r),'Resultado do mês',1]]
+  const ym=F.ym,mes=somaMes(ym),res=reservaLiq(),P=periodo();
+  const fatAno=serieMeses(ymAtual().slice(0,4)+'-01',ymAtual()).reduce((t,m)=>t+somaMes(m).e,0);
+  $('#stats').innerHTML=[[brl(fatAno),'Faturamento '+ymAtual().slice(0,4)],[brl(somaMes(ymAtual()).r),'Resultado do mês'],[brl(res),'Nas reservas',1]]
     .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
   $('#hero').classList.remove('sem-stats');
   const anos=[...new Set(F.lancamentos.filter(l=>!l.saldo_inicial).map(l=>l.competencia.slice(0,4)))].sort().reverse();
@@ -573,16 +575,15 @@ function finRender(){
     </div>`};
   $('#areas').innerHTML=`
   <nav class="fin-nav" aria-label="Seções do financeiro"><div class="wrap">
-    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-geral">Mês</a><a href="#f-lanc">Lançamentos</a><a href="#f-pend">A pagar e a receber</a><a href="#f-res">Reservas</a>
+    <a href="#f-painel">Painel</a><a href="#f-hist">Histórico mensal</a><a href="#f-geral">Mês</a><a href="#f-lanc">Lançamentos</a><a href="#f-res">Reservas</a>
     <div class="mesnav"><button type="button" class="ic-b" id="fAnt" aria-label="Mês anterior">${SETA_E}</button><b id="fMes" aria-live="polite">${ymNome(ym)}</b>
       <button type="button" class="ic-b" id="fProx" aria-label="Próximo mês">${SETA_D}</button>${ym!==ymAtual()?'<button type="button" class="btn-s" id="fHoje">Mês atual</button>':''}</div>
   </div></nav>
   <section class="f-sec" id="f-painel" aria-labelledby="t-fpa"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Painel</div><h2 id="t-fpa">Entradas e saídas</h2></div>
-      <div class="seg" role="group" aria-label="Período">${Object.entries(PER).map(([k,n])=>`<button type="button" data-per="${k}" aria-pressed="${F.per===k}">${k==='ano'?ym.slice(0,4):k==='mes'?MC3(ym).replace(/ \d+$/,''):n}</button>`).join('')}</div></div>
+      <div class="seg" role="group" aria-label="Período">${Object.entries(PER).map(([k,n])=>`<button type="button" data-per="${k}" aria-pressed="${F.per===k}">${k==='ano'?ym.slice(0,4):k==='mes'&&ym!==ymAtual()?MESES_N[+ym.slice(5)-1]:n}</button>`).join('')}</div></div>
     <div class="lados">${lado('entrada')}${lado('saida')}</div>
     <div class="fbox" style="margin-top:12px"><h3>Fluxo mensal <span class="leg"><span><i style="background:${COR.entrada}"></i>Entradas</span><span><i style="background:${COR.saida}"></i>Saídas</span><span><i class="tr" style="--c:${COR.resultado}"></i>Resultado</span></span></h3><div class="graf" id="g-fluxo"></div></div>
-    <div class="fbox" style="margin-top:12px"><h3>Saldo em conta ao longo do tempo <small>no fim de cada mês, com o saldo inicial</small></h3><div class="graf" id="g-saldo"></div></div>
   </div></section>
   <section class="f-sec alt" id="f-hist" aria-labelledby="t-fh"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Histórico mensal</div><h2 id="t-fh">Mês a mês</h2></div>
@@ -592,11 +593,10 @@ function finRender(){
   <section class="f-sec" id="f-geral" aria-labelledby="t-fg"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Mês</div><h2 id="t-fg">${ymNome(ym)}</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="lanc">+ Novo lançamento</button>':''}</div>
-    <div class="kpis">
+    <div class="kpis k3">
       <div class="kpi"><span><i style="background:${COR.entrada}"></i>Entradas</span><b>${brl(mes.e)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='entrada'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.saida}"></i>Saídas</span><b>${brl(mes.s)}</b><small>${plural(doMes(ym).filter(l=>l.tipo==='saida'&&conta(l)).length,'lançamento','lançamentos')}</small></div>
       <div class="kpi"><span><i style="background:${COR.resultado}"></i>Saldo do mês</span><b class="${mes.r<0?'neg':''}">${brl(mes.r)}</b><small>entradas menos saídas</small></div>
-      <div class="kpi"><span><i style="background:${COR.saldo}"></i>Saldo em conta</span><b class="${saldo<0?'neg':''}">${brl(saldo)}</b><small>no fim de ${MESES_N[+ym.slice(5)-1].toLowerCase()}, com o saldo inicial</small></div>
     </div>
     <div class="g3" style="margin-top:0">
       <div class="g2" style="margin-top:0">
@@ -618,12 +618,7 @@ function finRender(){
     </div>
     <div id="lista"></div>
   </div></section>
-  <section class="f-sec" id="f-pend" aria-labelledby="t-fp"><div class="wrap">
-    <div class="sec-h"><div><div class="kicker">A pagar e a receber</div><h2 id="t-fp">O que ainda não caiu</h2></div>
-      <p>Lançamentos marcados como Aguardando ou Futuro, de qualquer mês. Eles não entram no saldo até virarem Pago.</p></div>
-    ${renderPend()}
-  </div></section>
-  <section class="f-sec alt" id="f-res" aria-labelledby="t-fr"><div class="wrap">
+  <section class="f-sec" id="f-res" aria-labelledby="t-fr"><div class="wrap">
     <div class="sec-h"><div><div class="kicker">Reservas</div><h2 id="t-fr">Dinheiro guardado</h2></div>
       ${F.edita?'<button type="button" class="btn-p" data-novo="mov">+ Movimentação</button>':''}</div>
     ${renderReservas()}
@@ -664,13 +659,12 @@ function renderHist(ano){
   const ult=ano===ymAtual().slice(0,4)?ymAtual():ano+'-12';
   const ms=serieMeses(ano+'-01',ult).filter(m=>F.lancamentos.some(l=>l.competencia===m&&!l.saldo_inicial)).reverse();
   if(!ms.length)return '<p class="vazio">Nenhum lançamento neste ano.</p>';
-  return ms.map(m=>{const s=somaMes(m),sc=saldoAte(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
-    return `<button type="button" class="hc${m===F.ym?' on':''}" data-ym="${m}" aria-pressed="${m===F.ym}" aria-label="${ymNome(m)}: entradas ${brl(s.e)}, saídas ${brl(s.s)}, saldo do mês ${brl(s.r)}, saldo em conta ${brl(sc)}">
+  return ms.map(m=>{const s=somaMes(m),pend=F.lancamentos.some(l=>l.competencia===m&&!pagos(l));
+    return `<button type="button" class="hc${m===F.ym?' on':''}" data-ym="${m}" aria-pressed="${m===F.ym}" aria-label="${ymNome(m)}: entradas ${brl(s.e)}, saídas ${brl(s.s)}, saldo do mês ${brl(s.r)}">
       <span class="hm">${MESES_N[+m.slice(5)-1]}${pend?' <em>pendências</em>':''}</span>
       <span class="hl"><i style="background:${COR.entrada}"></i>Entradas<b>${brl(s.e)}</b></span>
       <span class="hl"><i style="background:${COR.saida}"></i>Saídas<b>${brl(s.s)}</b></span>
-      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span>
-      <span class="hl"><i style="background:${COR.saldo}"></i>Saldo em conta<b class="${sc<0?'neg':''}">${brl(sc)}</b></span></button>`}).join('');
+      <span class="hl"><i style="background:${COR.resultado}"></i>Saldo do mês<b class="${s.r<0?'neg':''}">${brl(s.r)}</b></span></button>`}).join('');
 }
 
 // gráfico de linhas com régua e caixinha (passar o mouse ou o dedo; clicar escolhe o mês)
@@ -706,7 +700,6 @@ function graficos(P){
   linhas($('#g-entrada'),ms,[{nome:'Faturamento',cor:COR.entrada,vals:d.map(x=>x.e),area:1}],{rotulo:'Faturamento por mês'});
   linhas($('#g-saida'),ms,[{nome:'Gastos',cor:COR.saida,vals:d.map(x=>x.s),area:1}],{rotulo:'Gastos por mês'});
   linhas($('#g-fluxo'),ms,[{nome:'Entradas',cor:COR.entrada,vals:d.map(x=>x.e)},{nome:'Saídas',cor:COR.saida,vals:d.map(x=>x.s)},{nome:'Resultado',cor:COR.resultado,vals:d.map(x=>x.r),tracejado:1}],{alto:1,rotulo:'Fluxo mensal: entradas, saídas e resultado'});
-  linhas($('#g-saldo'),ms,[{nome:'Saldo em conta',cor:COR.saldo,vals:ms.map(saldoAte),area:1}],{rotulo:'Saldo em conta no fim de cada mês'});
   const rm=F.movs.length?serieMeses(F.movs.reduce((m,x)=>x.competencia<m?x.competencia:m,ymAtual()),ymAtual()):[];
   linhas($('#g-res'),rm,[{nome:'Guardado',cor:COR.reserva,vals:rm.map(m=>reservaLiq(m)),area:1}],{rotulo:'Saldo das reservas ao longo do tempo'});
 }
@@ -739,12 +732,6 @@ function renderLista(){
   for(const l of L.slice(0,F.lim)){if(l.data!==dia){dia=l.data;h+=`<div class="lt-dia">${dataBR(dia)}</div>`}h+=linhaL(l)}
   h+='</div>';if(L.length>F.lim)h+=`<button type="button" class="btn-s mais" id="fMais">Ver mais ${Math.min(120,L.length-F.lim)} de ${L.length-F.lim}</button>`;
   $('#lista').innerHTML=h;
-}
-function renderPend(){
-  const P=F.lancamentos.filter(l=>l.status!=='pago').sort((a,b)=>a.data.localeCompare(b.data));
-  if(!P.length)return '<div class="lt"><p class="vazio" style="padding:18px">Nada pendente. Para registrar algo que ainda vai entrar ou sair, crie um lançamento com a situação Aguardando ou Futuro.</p></div>';
-  const rec=P.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+ +l.valor,0),pag=P.filter(l=>l.tipo==='saida').reduce((s,l)=>s+ +l.valor,0);
-  return `<div class="lt-res"><span>A receber <b>${brl(rec)}</b></span><span>A pagar <b>${brl(pag)}</b></span></div><div class="lt">${P.map(l=>`<div class="lt-dia">${dataBR(l.data)}</div>`+linhaL(l)).join('')}</div>`;
 }
 function renderReservas(){
   const tot=F.reservas.reduce((s,r)=>s+saldoReserva(r.id),0);
