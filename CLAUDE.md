@@ -436,3 +436,17 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
+
+## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
+Painel da empresa com quatro abas: **Operação** (no ar: atalhos para o HUB de entregas, o Hub de bailes e os painéis de
+clientes, mais "Captações e prazos · Em breve"), **Financeiro**, **Administrativo** e **Projetos** (as três "Em breve").
+Gerado por `python3 gerar_admin.py` a partir de `admin_template.html` + `paineis/*.json` (nomes, tipos, contagens) +
+`docs/m/_qualidade.json` (capas boas do mosaico, rostos primeiro). Login Google igual ao HUB: entra quem abre a
+"Chave do Hub" no Drive (`hub.json` → `google_client_id`, `chave_drive`); sessão de 1 h só na aba.
+- Prévia: `docs/admin/index.html` → https://entregas.arestagencia.com.br/admin/
+- Endereço final: hub.arestagencia.com.br precisa de um repositório próprio (o GitHub Pages aceita um domínio por
+  repositório): `arestaagencia-cloud/hub` com `CNAME` = hub.arestagencia.com.br, `index.html` = `gerar_admin.py --saida`,
+  e os favicons de `docs/`. DNS no registro.br: CNAME `hub` → `arestaagencia-cloud.github.io`. No Google Cloud
+  (projeto "Hub Entregas"), acrescentar https://hub.arestagencia.com.br às origens JavaScript autorizadas do cliente OAuth.
+- Os dados de Financeiro/Administrativo NÃO podem ir no HTML (repo público): virão do Supabase por função que confere o
+  token Google (mesmo modelo de `painel-bailes`).

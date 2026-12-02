@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040404">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Painel administrativo · ArestAgência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040404; --ink:#F8F4F2; --ink-2:#b9b1ad; --muted:#8f8784;
+    --line:#232323; --line-2:#3a3a3a; --line-3:#5a5a5a; --card:#0f0f0f; --card-2:#161616;
+    --accent:#882725; --accent-dark:#3c1e1e; --gold:#F6AD03; --erro:#ff8b7b;
+    --radius:14px;
+    --sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --serif:"Instrument Serif",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{color-scheme:dark}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  button,select,input{font:inherit;color:inherit;background:none;border:0}
+  button{cursor:pointer}
+  img{display:block;max-width:100%}
+  [hidden]{display:none!important}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+
+  /* ---------- login ---------- */
+  .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+  .gate .mosaic{opacity:.5}
+  .gate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(4,4,4,.7) 0%,rgba(4,4,4,.92) 55%,#040404 100%)}
+  .g-box{position:relative;z-index:2;width:min(420px,100%);text-align:center;display:flex;flex-direction:column;align-items:center}
+  .g-box .brand{margin-bottom:40px}
+  .g-box .eyebrow{margin-bottom:14px}
+  .g-box h1{font-weight:700;font-size:clamp(44px,9vw,76px);line-height:.85;letter-spacing:.03em;margin-right:-.03em;text-transform:uppercase}
+  .g-box .sub{font-family:var(--serif);font-size:clamp(22px,3vw,28px);line-height:1.1;color:var(--ink-2);margin-top:14px}
+  .g-box .sub em{color:var(--gold);font-style:italic}
+  .btn-google{margin-top:36px;display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#0b0b0b;font-weight:500;font-size:15px;padding:13px 22px;border-radius:999px;min-height:48px;transition:transform .15s,opacity .15s}
+  .btn-google:hover{opacity:.92}
+  .btn-google:active{transform:scale(.97)}
+  .btn-google:disabled{opacity:.5;cursor:default}
+  .btn-google svg{width:18px;height:18px}
+  .g-msg{margin-top:18px;font-size:14px;color:var(--ink-2);white-space:pre-line;min-height:20px}
+  .g-erro{margin-top:8px;font-size:14px;color:var(--erro);min-height:20px;max-width:360px}
+  .g-nota{margin-top:28px;font-size:12px;color:var(--muted);max-width:320px}
+
+  /* ---------- topo ---------- */
+  header.top{position:sticky;top:0;z-index:30;background:rgba(4,4,4,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top-g{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"b n d";align-items:center;height:68px;gap:16px}
+  .top-g .brand{grid-area:b;justify-self:start}.abas{grid-area:n}.t-dir{grid-area:d}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff}
+  .brand img{width:34px;height:34px;object-fit:contain}
+  .brand span{font-weight:700;letter-spacing:.14em;font-size:15px}
+  .abas{display:flex;gap:clamp(14px,2.4vw,34px);height:100%}
+  .abas a{position:relative;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);height:100%;transition:color .15s;white-space:nowrap}
+  .abas a:hover{color:var(--ink)}
+  .abas a.on{color:var(--ink)}
+  .abas a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold);border-radius:2px}
+  .abas small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-weight:500}
+  .t-dir{display:flex;justify-content:flex-end;align-items:center}
+  .pf{position:relative}
+  .perfil{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;background:var(--card-2)}
+  .perfil img{width:100%;height:100%;object-fit:cover}
+  .perfil:hover{border-color:var(--line-3)}
+  .menu-pf{position:absolute;right:0;top:calc(100% + 10px);min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+  .mp-h{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .mp-h b{display:block;font-weight:600;font-size:14px}
+  .mp-h span{display:block;font-size:12px;color:var(--muted);word-break:break-all}
+  .menu-pf button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px}
+  .menu-pf button:hover{background:var(--card-2)}
+
+  /* ---------- abertura ---------- */
+  .hero{position:relative;height:56vh;height:56svh;min-height:380px;display:flex;align-items:flex-end;justify-content:center;text-align:center;overflow:hidden}
+  .mosaic{position:absolute;inset:-60px -20px;display:flex;gap:8px}
+  .mcol{flex:1;display:flex;flex-direction:column;gap:8px;animation:drift 70s ease-in-out infinite alternate}
+  .mcol:nth-child(even){animation-direction:alternate-reverse;margin-top:-110px}
+  .mtile{width:100%;border-radius:6px;background:var(--accent-dark) center/cover no-repeat;flex:none;aspect-ratio:9/16}
+  .pausa .mcol{animation-play-state:paused}
+  @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-160px)}}
+  @media (prefers-reduced-motion:reduce){.mcol{animation:none}}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,4,.75) 0%,rgba(4,4,4,.45) 30%,rgba(4,4,4,.65) 60%,rgba(4,4,4,1) 100%)}
+  .hero-inner{position:relative;z-index:2;color:#fff;padding:0 24px clamp(28px,6vh,64px);max-width:960px}
+  .eyebrow{font-size:13px;letter-spacing:.42em;text-transform:uppercase;opacity:.85;margin-bottom:18px}
+  .hero h1{font-weight:700;font-size:clamp(44px,min(11vw,15vh),150px);line-height:.85;letter-spacing:.03em;margin-right:-.03em;text-transform:uppercase}
+  .hero h2.sub{font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.8vw,34px);line-height:1.1;margin-top:14px;color:var(--ink-2)}
+  .hero h2.sub em{color:var(--gold);font-style:italic}
+  .stats{display:flex;justify-content:center;gap:clamp(20px,5vw,56px);margin-top:clamp(18px,3.5vh,34px);flex-wrap:wrap}
+  .stat b{display:block;font-weight:600;font-size:clamp(28px,3.4vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- seções ---------- */
+  .area{border-top:1px solid var(--line);padding:72px 0 84px;scroll-margin-top:68px}
+  .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;margin-bottom:34px}
+  .kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:12px}
+  .sec-h h2{font-weight:700;font-size:clamp(28px,3.2vw,38px);letter-spacing:-.01em;line-height:1.05}
+  .sec-h p{color:var(--ink-2);font-size:16px;max-width:520px}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--muted);font-weight:500;white-space:nowrap}
+  .tag.ar{color:var(--ink);border-color:var(--line-2)}
+  .tag.ar::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fbf7a}
+  .tag.breve{color:var(--gold);border-color:rgba(246,173,3,.35)}
+
+  /* cards de ferramentas */
+  .ferr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fc{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,border-color .2s}
+  a.fc:hover{transform:translateY(-3px);border-color:var(--line-2)}
+  a.fc:active{transform:scale(.99)}
+  .fc-capa{position:relative;aspect-ratio:16/9;background:var(--accent-dark);overflow:hidden}
+  .fc-capa img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+  a.fc:hover .fc-capa img{transform:scale(1.04)}
+  .fc-capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,4,0) 45%,rgba(15,15,15,.95) 100%)}
+  .mini{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}
+  .mini span{border-radius:4px;background:var(--accent-dark) center/cover no-repeat}
+  .fc-capa.vazia{background:repeating-linear-gradient(135deg,#0c0c0c 0 12px,#101010 12px 24px);display:flex;align-items:center;justify-content:center}
+  .fc-capa.vazia svg{position:relative;z-index:1;width:44px;height:44px;color:var(--line-3)}
+  .fc-b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .fc-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fc-b h3{font-weight:700;font-size:20px;letter-spacing:-.005em}
+  .fc-b p{color:var(--ink-2);font-size:14px}
+  .fc-b .ir{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  a.fc:hover .ir{color:var(--ink)}
+  .fc.off{opacity:.78}
+
+  /* painéis de clientes */
+  .pn{margin-top:56px}
+  .pn-h{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:16px}
+  .pn-h h3{font-weight:700;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.01em}
+  .pn-h span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .pn-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pn-col{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px}
+  .pn-col h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:12px 12px 8px}
+  .pl{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;min-height:56px;transition:background .15s}
+  .pl:hover{background:var(--card-2)}
+  .pl i{width:38px;height:38px;border-radius:8px;flex:none;background:var(--accent-dark) center/cover no-repeat}
+  .pl b{font-weight:500;font-size:15px;display:block}
+  .pl small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pl .seta{margin-left:auto;color:var(--muted);transition:color .15s,transform .15s}
+  .pl:hover .seta{color:var(--ink);transform:translateX(2px)}
+  .seta{width:16px;height:16px;flex:none}
+
+  /* em breve */
+  .breve-box{border:1px solid var(--line);border-radius:var(--radius);background:#080808;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,64px);align-items:start}
+  .breve-box h3{font-weight:700;font-size:clamp(34px,5vw,64px);line-height:.9;letter-spacing:.03em;text-transform:uppercase}
+  .breve-box .frase{font-family:var(--serif);font-size:clamp(20px,2.2vw,28px);line-height:1.15;color:var(--ink-2);margin-top:14px}
+  .breve-box .frase em{color:var(--gold);font-style:italic}
+  .mods-t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .mods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mod{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+  .mod b{display:block;font-weight:500;font-size:15px}
+  .mod span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+  footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card-2);border:1px solid var(--line-2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:120}
+
+  @media (max-width:1000px){
+    .ferr{grid-template-columns:1fr 1fr}
+    .breve-box{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .top-g{grid-template-columns:1fr auto;grid-template-areas:"b d" "n n";height:auto;padding-top:12px;row-gap:6px}
+    .brand span{font-size:14px}
+    .abas{height:48px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(16px,4vw,48px));padding:0 clamp(16px,4vw,48px);gap:22px}
+    .abas::-webkit-scrollbar{display:none}
+    .area{scroll-margin-top:110px;padding:52px 0 64px}
+    .ferr,.pn-cols,.mods{grid-template-columns:1fr}
+    .stat.dt{display:none}
+    .perfil{width:44px;height:44px}
+  }
+</style>
+</head>
+<body>
+
+<!-- login -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTit">
+  <div class="mosaic pausa" id="gMos" aria-hidden="true"></div>
+  <div class="g-box">
+    <div class="brand"><img src="data:image/png;base64,{{LOGO}}" alt="" width="40" height="40"><span>ARESTAGÊNCIA</span></div>
+    <div class="eyebrow">Painel administrativo</div>
+    <h1 id="gTit">Hub</h1>
+    <p class="sub">A empresa <em>inteira</em> num só lugar</p>
+    <button type="button" class="btn-google" id="gEntrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>
+      Entrar com Google
+    </button>
+    <p class="g-msg" id="gMsg" aria-live="polite"></p>
+    <p class="g-erro" id="gErro" role="alert"></p>
+    <p class="g-nota">Acesso liberado para as contas da equipe que têm a "Chave do Hub" no Drive.</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap top-g">
+    <a class="brand" href="#operacao" aria-label="ArestAgência, início"><img src="data:image/png;base64,{{LOGO}}" alt="" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
+    <nav class="abas" id="abas" aria-label="Áreas do painel"></nav>
+    <div class="t-dir">
+      <div class="pf"><button type="button" class="perfil" id="perfil" aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"><span>·</span></button>
+        <div class="menu-pf" id="menuPerfil" role="menu" hidden><div class="mp-h"><b id="mpNome"></b><span id="mpMail"></span></div>
+          <button type="button" id="mpTroca" role="menuitem">Trocar de conta</button><button type="button" id="mpSair" role="menuitem">Sair</button></div></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="mosaic" id="mos" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="eyebrow">Painel administrativo</div>
+      <h1>Hub</h1>
+      <h2 class="sub">A empresa <em>inteira</em> num só lugar</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <div id="areas"></div>
+</main>
+
+<footer>ArestAgência · Brasília</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+// ================= DADOS (gerados por gerar_admin.py) =================
+const DATA = {{DATA}};
+// =====================================================================
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural=(n,um,v)=>`${n} ${n===1?um:v}`;
+const SETA='<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+const RELOGIO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+// ---------- abas ----------
+const ABAS=[
+  {id:'operacao',nome:'Operação',pronta:true},
+  {id:'financeiro',nome:'Financeiro'},
+  {id:'administrativo',nome:'Administrativo'},
+  {id:'projetos',nome:'Projetos'},
+];
+const BREVE={
+  financeiro:{frase:'O dinheiro da casa <em>organizado</em>',texto:'Entradas, saídas e a saúde financeira da agência, sem depender de planilha solta.',
+    mods:[['Entradas e saídas','Lançamentos do mês'],['Conciliação bancária','Extrato x lançamentos'],['Faturamento por cliente','Quanto cada cliente rende'],['Relatório do mês','Resumo para decisão']]},
+  administrativo:{frase:'A empresa <em>em ordem</em>',texto:'Clientes, contratos, equipe e documentos da ArestAgência num lugar só.',
+    mods:[['Clientes e contratos','Quem atendemos e em que termos'],['Equipe e acessos','Quem é quem e o que acessa'],['Documentos','Contratos, notas e modelos'],['Fornecedores','Contatos e serviços']]},
+  projetos:{frase:'Do <em>briefing</em> à entrega',texto:'Projetos especiais da agência, com etapas, prazos e responsáveis.',
+    mods:[['Projetos em andamento','Etapa atual de cada um'],['Propostas e orçamentos','O que foi enviado e o status'],['Cronogramas','Marcos e prazos'],['Arquivo','Projetos concluídos']]},
+};
+function renderAbas(){
+  $('#abas').innerHTML=ABAS.map(a=>`<a href="#${a.id}" data-aba="${a.id}">${a.nome}${a.pronta?'':'<small>Em breve</small>'}</a>`).join('');
+}
+function tileBg(id){return `background-image:url('${DATA.img}/m/${id}.jpg')`}
+
+function renderAreas(){
+  const P=DATA.paineis, rec=P.filter(p=>p.tipo!=='freelancer'), fre=P.filter(p=>p.tipo==='freelancer');
+  const linha=p=>`<a class="pl" href="${DATA.entregas}/${p.slug}/" target="_blank" rel="noopener">
+      <i style="${p.capa?tileBg(p.capa):''}"></i><span><b>${esc(p.nome)}</b><small>${(p.itens===1?'1 conteúdo':p.itens.toLocaleString('pt-BR')+' conteúdos')}</small></span>${SETA}</a>`;
+  const mini=DATA.hub_capas.slice(0,8).map(id=>`<span style="${tileBg(id)}"></span>`).join('');
+  let h=`<section class="area" id="operacao" data-area="operacao" aria-labelledby="t-operacao">
+    <div class="wrap">
+      <div class="sec-h"><div><div class="kicker">Operação <span class="tag ar">No ar</span></div><h2 id="t-operacao">Entregas, captações e prazos</h2></div>
+        <p>Tudo o que a produção usa no dia a dia. Os atalhos abrem em outra aba, com o mesmo login da equipe.</p></div>
+      <div class="ferr">
+        <a class="fc" href="${DATA.entregas}/" target="_blank" rel="noopener">
+          <div class="fc-capa"><div class="mini">${mini}</div></div>
+          <div class="fc-b"><div class="fc-t"><h3>Hub de entregas</h3><span class="tag ar">No ar</span></div>
+            <p>Upload direto para o Drive, painéis dos clientes e calendário de uploads.</p><span class="ir">Abrir ${SETA}</span></div></a>
+        <a class="fc" href="${DATA.entregas}/bailes/painel/" target="_blank" rel="noopener">
+          <div class="fc-capa"><img src="${DATA.img}/bailes/capa.jpg" alt="" loading="lazy"></div>
+          <div class="fc-b"><div class="fc-t"><h3>Hub de bailes</h3><span class="tag ar">No ar</span></div>
+            <p>Coberturas de bailes, vendas, códigos de resgate e interessados.</p><span class="ir">Abrir ${SETA}</span></div></a>
+        <div class="fc off" aria-label="Captações e prazos, em breve">
+          <div class="fc-capa vazia">${RELOGIO}</div>
+          <div class="fc-b"><div class="fc-t"><h3>Captações e prazos</h3><span class="tag breve">Em breve</span></div>
+            <p>Agenda de captações, prazos de entrega e logística da equipe, no lugar do Notion.</p></div></div>
+      </div>
+      <div class="pn">
+        <div class="pn-h"><h3>Painéis de clientes</h3><span>${plural(P.length,'painel','painéis')} · ${DATA.total.toLocaleString('pt-BR')} conteúdos</span></div>
+        <div class="pn-cols">
+          <div class="pn-col"><h4>Recorrentes · ${rec.length}</h4>${rec.map(linha).join('')}</div>
+          <div class="pn-col"><h4>Freelancers · ${fre.length}</h4>${fre.map(linha).join('')}</div>
+        </div>
+      </div>
+    </div></section>`;
+  for(const a of ABAS.filter(a=>!a.pronta)){const b=BREVE[a.id];
+    h+=`<section class="area" id="${a.id}" data-area="${a.id}" aria-labelledby="t-${a.id}" hidden>
+      <div class="wrap">
+        <div class="sec-h"><div><div class="kicker">${a.nome} <span class="tag breve">Em breve</span></div><h2 id="t-${a.id}">${a.nome}</h2></div></div>
+        <div class="breve-box">
+          <div><h3>Em breve</h3><p class="frase">${b.frase}</p><p style="color:var(--ink-2);margin-top:18px;max-width:420px">${b.texto}</p></div>
+          <div><div class="mods-t">Ideias de módulos · a definir com a equipe</div>
+            <div class="mods">${b.mods.map(m=>`<div class="mod"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div></div>
+        </div>
+      </div></section>`;}
+  $('#areas').innerHTML=h;
+}
+function abrirAba(id,rolar){
+  if(!ABAS.some(a=>a.id===id))id='operacao';
+  document.querySelectorAll('[data-area]').forEach(s=>s.hidden=s.dataset.area!==id);
+  document.querySelectorAll('#abas a').forEach(a=>{const on=a.dataset.aba===id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  const at=$(`#abas a[data-aba="${id}"]`);at&&at.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(rolar){const s=$('#'+id);const lim=$('#hero').offsetHeight-80;if(window.scrollY>lim)s.scrollIntoView({behavior:'smooth'})}
+}
+window.addEventListener('hashchange',()=>abrirAba(location.hash.slice(1),true));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();
+  const id=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+id);abrirAba(id,true)});
+
+// ---------- mosaico ----------
+function mosaico(el,ids){
+  const cols=matchMedia('(max-width:760px)').matches?4:8, por=Math.max(4,Math.ceil(ids.length/cols));
+  let h='';for(let c=0;c<cols;c++){h+='<div class="mcol">';for(let i=0;i<por;i++){const id=ids[(c*por+i)%ids.length];h+=`<div class="mtile" style="${tileBg(id)}"></div>`}h+='</div>'}
+  el.innerHTML=h;
+}
+function vigiarMosaico(){
+  const m=$('#mos');if(!('IntersectionObserver' in window))return;
+  new IntersectionObserver(es=>es.forEach(e=>m.classList.toggle('pausa',!e.isIntersecting))).observe($('#hero'));
+}
+
+function renderStats(){
+  const prontas=ABAS.filter(a=>a.pronta).length;
+  $('#stats').innerHTML=[[ABAS.length,'Áreas'],[prontas,prontas===1?'No ar':'No ar'],[DATA.paineis.length,'Painéis de clientes',1],[DATA.total.toLocaleString('pt-BR'),'Conteúdos entregues',1]]
+    .map(([n,r,dt])=>`<div class="stat${dt?' dt':''}"><b>${n}</b><span>${r}</span></div>`).join('');
+}
+
+// ---------- login Google (mesma "Chave do Hub" do HUB de entregas) ----------
+const G={tok:null,exp:0,cli:null,pend:null};let EU=null,INI=false;
+const DRV='https://www.googleapis.com/drive/v3';
+const SESS={get(){try{return JSON.parse(sessionStorage.getItem('aresta-admin-s')||'null')}catch(e){return null}},
+  set(v){try{v?sessionStorage.setItem('aresta-admin-s',JSON.stringify(v)):sessionStorage.removeItem('aresta-admin-s')}catch(e){}}};
+const logado=()=>G.tok&&Date.now()<G.exp;
+function carregarGIS(){return new Promise((ok,nok)=>{if(window.google&&google.accounts)return ok();
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=ok;sc.onerror=nok;document.head.appendChild(sc)})}
+function pedirToken(prompt){
+  return new Promise(async(ok,nok)=>{
+    try{await carregarGIS()}catch(e){return nok(new Error('gis'))}
+    if(!G.cli)G.cli=google.accounts.oauth2.initTokenClient({client_id:DATA.google,scope:'https://www.googleapis.com/auth/drive',
+      callback:r=>{const p=G.pend;G.pend=null;if(!p)return;if(r.error)return p.nok(new Error(r.error));
+        G.tok=r.access_token;G.exp=Date.now()+(r.expires_in-120)*1000;p.ok(G.tok)},
+      error_callback:e=>{const p=G.pend;G.pend=null;p&&p.nok(new Error(e.type||'cancelado'))}});
+    G.pend={ok,nok};G.cli.requestAccessToken({prompt:prompt??''});
+  });
+}
+async function conferirAcesso(){
+  const r=await fetch(`${DRV}/files/${DATA.chave}?fields=id&supportsAllDrives=true`,{headers:{Authorization:`Bearer ${G.tok}`}});
+  if(r.status===403||r.status===404)throw new Error('sem acesso');
+  if(r.status===401)throw new Error('expirou');
+  if(!r.ok)throw new Error('erro');
+  try{EU=(await(await fetch(`${DRV}/about?fields=user`,{headers:{Authorization:`Bearer ${G.tok}`}})).json()).user||null}catch(e){EU=null}
+}
+function liberar(){
+  SESS.set({tok:G.tok,exp:G.exp,eu:EU});
+  $('#gate').hidden=true;$('#gMsg').textContent='';$('#gErro').textContent='';
+  document.body.style.overflow='';
+  perfilUI();
+  if(!INI){INI=true;mosaico($('#mos'),DATA.mosaico);vigiarMosaico()}
+}
+function bloquear(msg){
+  menuPf(false);$('#gate').hidden=false;$('#gMsg').textContent=msg||'';document.body.style.overflow='hidden';$('#gEntrar').focus();
+}
+async function entrar(troca){
+  $('#gErro').textContent='';const b=$('#gEntrar');b.disabled=true;
+  try{
+    await pedirToken('select_account');await conferirAcesso();liberar();if(troca)toast('Conta trocada');return true;
+  }catch(e){
+    G.tok=null;
+    $('#gErro').textContent=e.message==='sem acesso'?'Este e-mail não tem acesso. Peça para compartilharem a "Chave do Hub" com você.'
+      :e.message==='gis'?'Não consegui carregar o login do Google. Confira a conexão e tente de novo.'
+      :'Login não concluído. Tente de novo.';
+    if(troca)bloquear('');
+    return false;
+  }finally{b.disabled=false}
+}
+function sair(){const t=G.tok;G.tok=null;G.exp=0;EU=null;SESS.set(null);try{t&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}location.reload()}
+function perfilUI(){
+  const b=$('#perfil');
+  b.innerHTML=EU&&EU.photoLink?`<img src="${esc(EU.photoLink)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(((EU&&(EU.displayName||EU.emailAddress))||'?')[0].toUpperCase())}</span>`;
+  b.title=(EU&&(EU.displayName||EU.emailAddress))||'';
+  $('#mpNome').textContent=(EU&&EU.displayName)||'Conta Google';$('#mpMail').textContent=(EU&&EU.emailAddress)||'';
+}
+function menuPf(abrir){$('#menuPerfil').hidden=!abrir;$('#perfil').setAttribute('aria-expanded',String(abrir));if(abrir)$('#mpTroca').focus()}
+$('#perfil').onclick=e=>{e.stopPropagation();menuPf($('#menuPerfil').hidden)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menuPerfil').hidden){menuPf(false);$('#perfil').focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#menuPerfil')&&!$('#menuPerfil').hidden)menuPf(false)});
+$('#mpSair').onclick=sair;
+$('#mpTroca').onclick=()=>{menuPf(false);entrar(true)};
+$('#gEntrar').onclick=()=>entrar(false);
+// token do Google vence em 1 h: o painel volta para o login
+setInterval(()=>{if(INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com o Google terminou\nEntre de novo para continuar')},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&INI&&$('#gate').hidden&&!logado())bloquear('Sua conexão com o Google terminou\nEntre de novo para continuar')});
+
+// ---------- início ----------
+renderAbas();renderAreas();renderStats();
+abrirAba(location.hash.slice(1)||'operacao',false);
+mosaico($('#gMos'),DATA.mosaico);
+document.body.style.overflow='hidden';
+carregarGIS().catch(()=>{});
+(()=>{const s=SESS.get();if(!s)return;
+  if(s.tok&&Date.now()<s.exp){G.tok=s.tok;G.exp=s.exp;EU=s.eu||null;liberar()}
+  else{SESS.set(null);$('#gMsg').textContent='Sua conexão com o Google terminou\nEntre de novo para continuar'}})();
+</script>
+</body>
+</html>
