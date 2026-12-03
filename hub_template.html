@@ -198,14 +198,28 @@
   .lote{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
   .lote .bl{width:100%}
   .lote label,.arq label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);letter-spacing:.04em}
-  .fila input[type=text],.fila input[type=number],.fila select{height:38px;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:0 10px;font-size:14px;min-width:0}
+  .fila input[type=text],.fila input[type=search],.fila input[type=number],.fila select{height:38px;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:0 10px;font-size:14px;min-width:0}
   .fila input:focus,.fila select:focus{outline:none;border-color:var(--gold)}
   .fila input.vazio{border-color:#7a3b2a}
+  .arq .busca-o input{width:100%;-webkit-appearance:none;appearance:none}
   .fl{display:flex;flex-direction:column;gap:10px}
   .arq{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:12px;align-items:start;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:12px}
   .arq .ic{width:44px;height:44px;border-radius:8px;background:#1a1a1a center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .arq .cp2{display:flex;flex-wrap:wrap;gap:8px}
   .arq .cp2 .t{flex:2 1 220px}.arq .cp2 .c{flex:1 1 150px}.arq .cp2 .v{flex:0 0 70px}
+  .arq .ach{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+  .arq .ach-r{flex-basis:100%;font-size:11px;letter-spacing:.04em;color:var(--muted)}
+  .arq .ach b{font-size:14px;font-weight:500;word-break:break-word}.arq .ach small{font-size:12px;color:var(--muted)}
+  .arq .ach-t{margin-left:auto;font-size:13px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+  .arq .busca-o{display:flex;flex-direction:column;gap:6px}
+  .arq .ops{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;background:#0b0b0b}
+  .arq .op{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;padding:10px 12px;font-size:14px;color:var(--ink-2);border-bottom:1px solid #1b1b1b;min-height:44px}
+  .arq .op:last-child{border-bottom:0}.arq .op:hover,.arq .op:focus-visible{background:#1a1a1a;color:var(--ink)}
+  .arq .op span{word-break:break-word}.arq .op small{flex:none;font-size:12px;color:var(--muted)}
+  .arq .op-v{padding:12px;font-size:13px;color:var(--muted)}
+  .arq .busca-o .ach-t{margin-left:0;align-self:flex-start}
+  .arq .fin span{word-break:normal;overflow-wrap:anywhere}
+  @media (max-width:600px){.arq .op{flex-direction:column;align-items:flex-start;gap:2px}}
   .arq .orig{font-size:12px;color:var(--muted);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .arq .fin{margin-top:8px;font-size:13px;font-weight:500;color:var(--gold);word-break:break-all}
   .arq .fin.err{color:#e0805f}
@@ -525,7 +539,6 @@
         </div>
         <div class="drop" id="drop"></div>
         <input type="file" id="uArq" multiple hidden>
-        <datalist id="dlVers"></datalist>
         <div class="fila" id="fila" hidden>
           <div class="lote" id="lote"></div>
           <div class="fl" id="fl"></div>
@@ -785,32 +798,50 @@ let FILA=[],enviando=false;
 // dois jeitos de enviar: "novo" (nunca substitui nada) e "versao" (a pessoa escolhe qual conteúdo a versão substitui)
 let MODO='novo';
 const DICA={novo:'Conteúdos que ainda não existem. Nada é substituído nem vai para a lixeira.',
-  versao:'Correção de um conteúdo que já foi entregue. Em cada arquivo, escolha qual conteúdo ele substitui (últimos 3 meses). A versão anterior vai para a lixeira do Drive.'};
+  versao:'Correção de um conteúdo que já foi entregue. O sistema procura sozinho o original pelo nome do arquivo; se não achar, você escolhe. A versão anterior vai para a lixeira do Drive.'};
 document.querySelectorAll('.up-modo button').forEach(b=>b.onclick=()=>{if(enviando||MODO===b.dataset.m)return;MODO=b.dataset.m;
   document.querySelectorAll('.up-modo button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   $('#upDica').textContent=DICA[MODO];$('#cmpMes').hidden=MODO==='versao';
   FILA.forEach(x=>{if(x.st!=='feito'){x.existe=false;if(!x.vOrigManual)x.vManual=false}});renderDrop()});
-// conteúdos dos últimos 3 meses do cliente (para escolher de qual a nova versão é)
-const CAND_MESES=3;
-function limiteCand(){const d=new Date(hoje.getFullYear(),hoje.getMonth()-(CAND_MESES-1),1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
-const rotCand=c=>`${MC[+c.mes.slice(5)-1]}.${c.mes.slice(2,4)} · ${c.name}`;
+// todos os conteúdos do cliente (pastas e subpastas, ex.: Contrato 3 > Leva > arquivos), para achar de qual a nova versão é
+const mesPasta=n=>{const m=String(n).normalize('NFC').match(/([A-Za-zÀ-ÿ]+)\.(\d{2})\s*$/);const mi=m&&MMAP[nrm(m[1])];return mi?`20${m[2]}-${String(mi).padStart(2,'0')}`:''};
+async function arvoreCli(id,mes,nivel=0){
+  const fs=await listar(`'${id}' in parents and trashed=false`,'files(id,name,mimeType,parents,modifiedTime)');
+  const out=[],subs=[];fs.forEach(f=>f.mimeType==='application/vnd.google-apps.folder'?subs.push(f):out.push({...f,mes:mes||mesPasta(f.name)||(f.modifiedTime||'').slice(0,7)}));
+  if(nivel<5)(await Promise.all(subs.map(p=>arvoreCli(p.id,mesPasta(p.name)||mes,nivel+1)))).forEach(a=>out.push(...a));
+  return out;
+}
+const rotCand=c=>`${c.mes?MC[+c.mes.slice(5)-1]+'.'+c.mes.slice(2,4)+' · ':''}${c.name}`;
 async function carregarCand(u){
-  if(!u||u.indef||!logado()||u.cand||u.candLendo)return;
-  const lim=limiteCand(),ms=(u.meses||[]).filter(m=>m.mes>=lim);u.candLendo=true;
+  if(!u||u.indef||!u.c.id||!logado()||u.cand||u.candLendo)return;
+  u.candLendo=true;
   try{
-    const listas=await Promise.all(ms.map(async m=>{const fs=NOPASTA[m.id]||(NOPASTA[m.id]=await listarFundo(m.id));return fs.map(f=>({...f,mes:m.mes}))}));
-    u.todas=listas.flat().filter(f=>VID.test(f.name)||IMG.test(f.name));
+    u.todas=(await arvoreCli(u.c.id,'')).filter(f=>VID.test(f.name)||IMG.test(f.name));
     const ult={};u.todas.forEach(f=>{const k=(f.parents||[])[0]+'|'+semVersao(f.name,u.c.nome);if(!ult[k]||numVersao(f.name)>numVersao(ult[k].name))ult[k]=f});
     u.cand=Object.values(ult).sort((a,b)=>b.mes.localeCompare(a.mes)||a.name.localeCompare(b.name,'pt',{numeric:true}));  // só a versão mais recente de cada conteúdo
-  }catch(e){u.cand=null;u.todas=null}
+  }catch(e){u.cand=null;u.todas=null;u.candErro=e.auth?'Sessão do Google expirou. Entre de novo.':'Não consegui ler as pastas do cliente.'}
   u.candLendo=false;
   if(UC[+$('#uCli').value]===u){sugerirOrig(u);renderDrop()}
 }
-function sugerirOrig(u){  // se o nome do arquivo bate com UM conteúdo, já deixa escolhido (a pessoa pode trocar)
+// semelhança entre o nome do arquivo novo e um conteúdo (palavras em comum, sem versão, cliente e extensão)
+function parecenca(a,b,cli){const A=new Set(semVersao(a,cli).split(' ').filter(Boolean)),B=new Set(semVersao(b,cli).split(' ').filter(Boolean));
+  if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/(A.size+B.size-n)}
+function sugerirOrig(u){  // acha sozinho o conteúdo original; só deixa para a pessoa quando não tem certeza
   if(!u||!u.cand)return;const cli=u.c.nome;
-  FILA.forEach(x=>{if(x.orig||x.origTocado||x.st==='feito')return;const b=semVersao(x.f.name,cli);if(!b)return;
-    const iguais=u.cand.filter(c=>semVersao(c.name,cli)===b);const pastas=new Set(iguais.map(c=>(c.parents||[])[0]));
-    if(iguais.length&&pastas.size===1){x.orig=iguais.sort((a,b2)=>numVersao(b2.name)-numVersao(a.name))[0];x.origTxt=rotCand(x.orig)}});
+  FILA.forEach(x=>{if(x.orig||x.origTocado||x.st==='feito')return;x.buscou=true;const b=semVersao(x.f.name,cli);if(!b)return;
+    const iguais=u.cand.filter(c=>semVersao(c.name,cli)===b);
+    if(iguais.length===1){x.orig=iguais[0];x.auto=true;return}
+    const r=u.cand.map(c=>[parecenca(x.f.name,c.name,cli),c]).sort((p,q)=>q[0]-p[0]);
+    if(r.length&&r[0][0]>=.5&&(r.length<2||r[0][0]-r[1][0]>=.15)){x.orig=r[0][1];x.auto=true}});
+}
+function opcoesOrig(x,u){  // lista da busca: filtra pelo que foi digitado; sem busca, mostra os mais parecidos com o arquivo
+  const cli=u.c.nome,q=nrm(x.q||'').split(/[^a-z0-9]+/).filter(Boolean);let l=u.cand||[];
+  if(q.length)l=l.filter(c=>{const t=nrm(rotCand(c));return q.every(w=>t.includes(w))});
+  else l=l.map(c=>[parecenca(x.f.name,c.name,cli),c]).sort((p,q2)=>q2[0]-p[0]||q2[1].mes.localeCompare(p[1].mes)).map(p=>p[1]);
+  x.ops=l.slice(0,8);
+  if(!u.cand)return `<div class="op-v">${u.candErro?esc(u.candErro):'Procurando os conteúdos do cliente…'}</div>`;
+  if(!x.ops.length)return `<div class="op-v">Nenhum conteúdo com esse nome.</div>`;
+  return x.ops.map((c,k)=>`<button type="button" class="op" data-pick="${k}"><span>${esc(c.name)}</span><small>${c.mes?MESES[+c.mes.slice(5)-1]+' '+c.mes.slice(0,4):''}</small></button>`).join('');
 }
 const numVersao=n=>{const m=[...String(n).replace(/\.[a-z0-9]{2,4}$/i,'').matchAll(new RegExp(RXV.source,'gi'))].pop();return m?parseInt(m[0].replace(/\D+/,''))||1:1};
 function nomeVersao(x,u){  // mesmo nome do original, com a versão seguinte e a extensão do arquivo novo
@@ -834,7 +865,7 @@ function renderDrop(){
     carregarCand(u);
     const n=(u.cand||[]).length;
     $('#drop').innerHTML=`${seta}<span class="gr">Arraste aqui a nova versão</span>
-      <span class="pq">${u.cand?`${n} ${n===1?'conteúdo':'conteúdos'} de <b>${esc(u.c.nome)}</b> nos últimos ${CAND_MESES} meses. Depois de escolher o arquivo, diga qual conteúdo ele substitui.`:'Carregando os conteúdos dos últimos meses…'}</span>
+      <span class="pq">${u.cand?`${n} ${n===1?'conteúdo':'conteúdos'} de <b>${esc(u.c.nome)}</b>. O sistema procura sozinho qual conteúdo o arquivo substitui.`:u.candErro?esc(u.candErro):'Carregando os conteúdos do cliente…'}</span>
       <span class="ab2" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center"><button type="button" class="btn-pri" id="escolher">Escolher arquivos</button></span>`;
     $('#escolher').onclick=()=>$('#uArq').click();
     renderFila();return;
@@ -937,7 +968,6 @@ function renderFila(){
   const editaveis=FILA.filter(x=>!x.so&&x.st!=='feito').length;
   $('#lote').hidden=!editaveis||enviando||MODO==='versao';
   const VER=MODO==='versao',cand=VER?(u.cand||[]):[];
-  if(VER)$('#dlVers').innerHTML=cand.map(c=>`<option value="${esc(rotCand(c))}">`).join('');
   $('#lote').innerHTML=`<div class="bl">Aplicar a todos os arquivos</div>
     ${N.cat?`<label>${esc(N.cat.rotulo)}<select id="lCat">${opcoes(cats,'','—')}</select></label>`:''}
     ${N.pes?`<label>${esc(N.pes.rotulo)}<select id="lPes">${opcoes(pess,'','—')}</select></label>`:''}
@@ -948,7 +978,7 @@ function renderFila(){
   $('#fl').innerHTML=FILA.map((x,i)=>{
     const trava=enviando||x.st==='feito';const prob=!x.so&&(!x.nome||x.dup||x.existe||(!VER&&x.parecido));
     const msg=x.st==='erro'?x.erro:x.dup?(VER?'Dois arquivos da lista substituem o mesmo conteúdo com a mesma versão.':'Nome repetido na lista: mude o título ou a versão.'):x.existe?'Já existe um arquivo com esse nome na pasta.'
-      :VER&&!x.nome?(u.cand?'Escolha qual conteúdo esta versão substitui.':'Carregando os conteúdos do cliente…')
+      :VER&&!x.nome?(u.cand?(x.buscou?'Não encontrei sozinho. Busque acima o conteúdo que esta versão substitui.':'Escolha qual conteúdo esta versão substitui.'):u.candErro||'Procurando o conteúdo original…')
       :!VER&&x.parecido&&x.st!=='feito'?`Já existe "${x.parecido.name}" com esse título. Se for uma correção dele, use a aba Nova versão. Se for outro conteúdo, mude o título.`
       :!x.so&&!x.nome?(N.cat&&!x.cat?`Escolha o ${N.cat.rotulo.toLowerCase()} e o título.`:'Preencha o título.'):'';
     const ic=x.foto&&x.f.size<25e6?`style="background-image:url('${x.url||(x.url=URL.createObjectURL(x.f))}')"`:'';
@@ -956,7 +986,8 @@ function renderFila(){
       <div class="ic" ${ic}>${ic?'':(x.video?'vídeo':x.ext.slice(1))}</div>
       <div><div class="orig" title="${esc(x.f.name)}">${esc(x.f.name)} · ${tam(x.f.size)}</div>
       ${VER?`<div class="cp2">
-        <label class="t">Substitui o conteúdo<input type="text" list="dlVers" data-k="orig" value="${esc(x.origTxt||'')}" placeholder="Digite parte do nome…" autocomplete="off" ${trava?'disabled':''} class="${x.orig?'':'vazio'}"></label>
+        ${x.orig&&!x.trocando?`<div class="t ach"><span class="ach-r">${x.auto?'Encontrado automaticamente':'Substitui o conteúdo'}</span><b>${esc(x.orig.name)}</b><small>${x.orig.mes?MESES[+x.orig.mes.slice(5)-1]+' '+x.orig.mes.slice(0,4):''}</small>${trava?'':'<button type="button" class="ach-t" data-trocar>Trocar</button>'}</div>`
+        :`<div class="t busca-o"><label>Substitui o conteúdo<input type="search" data-k="q" value="${esc(x.q||'')}" placeholder="Busque pelo nome do vídeo…" autocomplete="off" ${trava?'disabled':''}></label><div class="ops">${opcoesOrig(x,u)}</div>${x.orig?'<button type="button" class="ach-t" data-cancela>Cancelar</button>':''}</div>`}
         <label class="v">Versão<input type="number" min="1" data-k="v" value="${x.orig?x.v:''}" placeholder="—" ${trava||!x.orig?'disabled':''}></label>
       </div>`:x.so?'':`<div class="cp2">
         <label class="t">Título<input type="text" data-k="t" value="${esc(x.t)}" ${trava?'disabled':''} class="${x.t.trim()?'':'vazio'}"></label>
@@ -979,10 +1010,7 @@ function renderFila(){
 }
 const tam=b=>b>=1e9?(b/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' GB':b>=1e6?Math.round(b/1e6)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
 $('#fl').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||k==='manter')return;const x=FILA[+e.target.closest('.arq').dataset.i];
-  if(k==='orig'){const u=UC[+$('#uCli').value];x.origTxt=e.target.value;x.origTocado=true;x.vEditado=false;x.existe=false;
-    x.orig=(u.cand||[]).find(c=>rotCand(c)===e.target.value)||null;e.target.classList.toggle('vazio',!x.orig);
-    if(x.orig){renderFila();return}  // escolheu da lista: redesenha com o nome final
-    nomesFila();const f=e.target.closest('.arq').querySelector('.fin');if(f)f.textContent='';$('#enviar').disabled=true;return}
+  if(k==='q'){const u=UC[+$('#uCli').value];x.q=e.target.value;const o=e.target.closest('.busca-o').querySelector('.ops');if(o)o.innerHTML=opcoesOrig(x,u);return}  // só a lista muda: o campo não perde o foco
   x[k]=k==='v'?(+e.target.value||1):e.target.value;x.existe=false;if(k==='v'){x.vManual=true;x.vEditado=true}
   nomesFila();  // atualiza só os textos, sem perder o foco do campo
   document.querySelectorAll('#fl .arq').forEach(el=>{const y=FILA[+el.dataset.i];const f=el.querySelector('.fin');if(f&&y.nome)f.firstChild&&(f.innerHTML=esc(y.nome))});
@@ -990,7 +1018,11 @@ $('#fl').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||k==='man
   clearTimeout(renderFila.t);renderFila.t=setTimeout(()=>{const a=document.activeElement,i=a&&a.closest('.arq')?.dataset.i,k2=a&&a.dataset.k,pos=a&&a.selectionStart;
     renderFila();if(i!=null&&k2){const n=document.querySelector(`#fl .arq[data-i="${i}"] [data-k="${k2}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}},500)});
 $('#fl').addEventListener('change',e=>{if(e.target.dataset.k==='manter'){FILA[+e.target.closest('.arq').dataset.i].manter=e.target.checked;renderFila();return}if(e.target.tagName==='SELECT')renderFila()});
-$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const x=FILA.splice(+b.dataset.rm,1)[0];if(x.url)URL.revokeObjectURL(x.url);renderFila()});
+$('#fl').addEventListener('click',e=>{const el=e.target.closest('.arq');const x=el&&FILA[+el.dataset.i];if(!x)return;
+  const pk=e.target.closest('[data-pick]');if(pk){const c=(x.ops||[])[+pk.dataset.pick];if(c){x.orig=c;x.auto=false;x.origTocado=true;x.trocando=false;x.vEditado=false;x.existe=false;x.q='';renderFila()}return}
+  if(e.target.closest('[data-trocar]')){x.trocando=true;x.q='';renderFila();const i=document.querySelector(`#fl .arq[data-i="${el.dataset.i}"] [data-k="q"]`);if(i)i.focus();return}
+  if(e.target.closest('[data-cancela]')){x.trocando=false;renderFila();return}
+  const b=e.target.closest('[data-rm]');if(!b)return;const r=FILA.splice(+b.dataset.rm,1)[0];if(r.url)URL.revokeObjectURL(r.url);renderFila()});
 $('#limpaFila').onclick=()=>{FILA.forEach(x=>x.url&&URL.revokeObjectURL(x.url));FILA=[];renderFila()};
 $('#uArq').onchange=e=>{addArquivos(e.target.files);e.target.value=''};
 ['dragenter','dragover'].forEach(t=>$('#drop').addEventListener(t,e=>{e.preventDefault();if(PUB.google&&logado())$('#drop').classList.add('on')}));
