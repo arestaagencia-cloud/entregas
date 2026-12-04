@@ -1,0 +1,11 @@
+{
+  "slug": "hive",
+  "titulo": "HIVE · ArestAgência",
+  "marca": "HIVE",
+  "drive_raiz": "1mCxgeA_A2WZce8Tg1SJ9AK9yT0jUr97j",
+  "cliente_unico": "HIVE",
+  "clientes": ["HIVE"],
+  "tipo_cliente": "freelancer",
+  "itens": [],
+  "pastas": {"clientes": [{"nome": "HIVE", "id": "1mCxgeA_A2WZce8Tg1SJ9AK9yT0jUr97j"}], "meses": [{"cliente": "HIVE", "mes": "2026-12", "id": "1Z0CziuhG2lDnnZGVmwxrnHTguDT_C3sA", "nome": "01. HIVE - Dezembro.26"}]}
+}

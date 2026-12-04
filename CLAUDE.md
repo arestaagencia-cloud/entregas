@@ -135,7 +135,7 @@ sem ele, usa a listagem pública das pastas (precisam estar como "qualquer pesso
 **Novo cliente:** criar `paineis/<cliente>.json` com slug, titulo, marca e drive_raiz, rodar
 `python3 atualizar_painel.py paineis/<cliente>.json --forcar` (ou o workflow com "forcar"), conferir e publicar.
 
-Dashboards no ar: `universa` (9 marcas, raiz = pasta Universa) `niso` (Niso Engenharia), `faber` (Clínica Faber), `equipe-prime`, `sarau` (Sarau Secreto) e `raul-paola` (freelancer, pedido de noivado), todos com
+Dashboards no ar: `universa` (9 marcas, raiz = pasta Universa) `niso` (Niso Engenharia), `faber` (Clínica Faber), `equipe-prime`, `sarau` (Sarau Secreto) `raul-paola` (freelancer, pedido de noivado) e `hive` (freelancer, criado vazio em 04/12/2026, pasta "HIVE" em Clientes Freelancers com "01. HIVE - Dezembro.26"), todos com
 `cliente_unico` e raiz = pasta do cliente. Ao criar um novo, atualize também `relatorios/clientes.json` (campo `painel`).
 
 **Painel interno (HUB de entregas)**, desde 02/12/2026 em `https://hub.arestagencia.com.br/operacao/` (repo `hub`).
