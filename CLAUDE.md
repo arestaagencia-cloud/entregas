@@ -625,3 +625,5 @@ Dar acesso: `insert into acessos (email, area, nivel) values ('x@y.com','finance
 pede os dados a uma função do Supabase que repete a checagem (`quemE()` da função `acesso`) antes de responder.
 Código do Supabase (migrações e funções) no repositório `arestaagencia-cloud/administrativo`.
 Conta nova precisa estar nos "Usuários de teste" do app Google (projeto "Hub Entregas"), além da Chave do Hub.
+
+- **"primeiro" no JSON do painel** (07/12/2026): lista de termos do nome do arquivo que sobem para o topo do mês, num bloco próprio (verticais e horizontais) separado por uma linha do resto. Universa usa `["Dezembro Finais"]` para a Valen Beauty. Os títulos agora seguem ordem natural (2 antes de 13).
