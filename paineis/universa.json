@@ -4568,6 +4568,83 @@
    "pasta": "14zxzEvFD7gYv30EfvgZMSvglGiWpRnD1",
    "fmt": "v",
    "up": "2026-10-29"
+  },
+  {
+   "id": "1SoNmJxHHG_BswJDZRrtj_OoW2GDKEzuA",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 6.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "h",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1VAmteBGwTH-sce8ICVWBHlNiftODMkuV",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 5.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "v",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1VpVzwJ5qihdz2Czl6XyttG_jVgxrMdnC",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 2.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "h",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1X4jpTxEYc_I6GVvFSwPNnohffIn_lU_k",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 1.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "h",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1XO7zZvU32UDmKHhcGv3bbbp4X-vwvbJc",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 3.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "v",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1YgBSt2HqNemxirF3omPAkP9lPaCBm93P",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 7.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "h",
+   "up": "2026-12-07"
+  },
+  {
+   "id": "1hJSwE_CKFkIgV9vHazerFnM8HliF2AjH",
+   "nome": "F. Valen Beauty - 1. Valen Beauty - Dezembro Finais - 4.png",
+   "tipo": "foto",
+   "cliente": "Valen Beauty",
+   "mes": "2026-12",
+   "servico": "Valen Beauty - Dezembro.26",
+   "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+   "fmt": "v",
+   "up": "2026-12-07"
   }
  ],
  "pastas": {
@@ -4879,6 +4956,12 @@
     "mes": "2026-09",
     "id": "1raC56BEvrMF1jpGaO3xAeUHSxRTbWYHK",
     "nome": "7. Valen Beauty - Setembro.26"
+   },
+   {
+    "cliente": "Valen Beauty",
+    "mes": "2026-12",
+    "id": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
+    "nome": "8. Valen Beauty - Dezembro.26"
    },
    {
     "cliente": "Vitrinni",
