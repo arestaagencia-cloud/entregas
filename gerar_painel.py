@@ -23,6 +23,12 @@ def sem_acento(palavra):
                    for ch in base)
 
 
+def eyebrow_html(t):
+    """ "Painel de conteúdos · Clínica Faber": no celular cada parte vai numa linha (o ponto some), no computador fica numa linha só."""
+    partes = [p.strip() for p in t.split("·") if p.strip()]
+    return '<span class="eb-sep"> · </span>'.join(f"<span>{p}</span>" for p in partes)
+
+
 def titulo(nome, cliente):
     nome = re.sub(r"[\u2028\u2029\u200b\ufeff]", "", nome)
     t = unicodedata.normalize("NFC", nome)
@@ -205,7 +211,7 @@ def main(caminho):
     html = (html.replace("{{TITLE}}", cfg["titulo"]).replace("{{LOGO}}", logo)
                 .replace("{{MARCA}}", cfg.get("marca", cfg["clientes"][0]).upper())
                 .replace("{{MARCA_CLASSE}}", "longo" if len(cfg.get("marca", cfg["clientes"][0])) > 9 else "")
-                .replace("{{EYEBROW}}", cfg.get("eyebrow", "Painel de conteúdos"))
+                .replace("{{EYEBROW}}", eyebrow_html(cfg.get("eyebrow", "Painel de conteúdos")))
                 .replace("{{ATUALIZADO}}", agora)
                 .replace("/*__DATA__*/null", json.dumps(pagina, ensure_ascii=False, separators=(",", ":"))))
     destino = RAIZ / "docs" / cfg["slug"] / "index.html"

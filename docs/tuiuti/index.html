@@ -126,6 +126,7 @@
   .hero.compacto h1{font-size:clamp(30px,min(6.4vw,9vh),88px)}
   .hero.compacto h1.longo{font-size:clamp(26px,min(5vw,7.5vh),68px)}
   .hero.compacto .eyebrow{font-size:11px}
+  @media (max-width:760px){.eyebrow span{display:block}.eyebrow .eb-sep{display:none}.eyebrow span+span{margin-top:6px}}
   .hero.compacto .sub{font-size:clamp(18px,2vw,24px)}
   .hero.compacto .stat b{font-size:clamp(22px,2.4vw,30px)}
   .hero.compacto .stat span{font-size:11px}
@@ -153,6 +154,8 @@
   @media (max-width:760px){.g-videos{flex-direction:column;align-items:stretch}.g-videos .card{flex:none;width:100%}
     .g-videos .card.v{width:min(100%,64vw);align-self:center}.mosaico{--rh:100px;gap:6px}}
   .month{margin-top:44px}
+  .month .pri{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+  .month .pri .grid.wide{margin-top:8px}
   .month h2{font-weight:700;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.01em;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:18px}
   .month h2 span{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
@@ -269,7 +272,7 @@
 <section class="hero">
   <div class="mosaic" id="mosaic"></div>
   <div class="hero-inner">
-    <div class="eyebrow">Painel de conteúdos · Universidade Tuiuti do Paraná</div>
+    <div class="eyebrow"><span>Painel de conteúdos</span><span class="eb-sep"> · </span><span>Universidade Tuiuti do Paraná</span></div>
     <h1 class="">TUIUTI</h1>
     <h2 class="sub">Tudo o que <em>já criamos</em> juntos</h2>
     <p id="periodo"></p>
@@ -450,6 +453,8 @@ function card(x,i){
     <div class="meta">${DATA.layout==='tipo'&&/^(foto|video|vídeo)$/i.test(x.titulo.trim())?'':`<b>${esc(tituloCurto(x))}</b>`}<span>${DATA.layout==='tipo'?esc(mesLabel(x.mes)):`<span class="dot" style="background:${CORES[x.cliente]}"></span>${esc(x.cliente)}${x.cor?` · ${esc(x.cor.join(', '))}`:''}`}</span></div>
   </button>`;
 }
+// "primeiro": termos do nome do arquivo que sobem para o topo do mês (ex.: ["Dezembro Finais"])
+const PRI=(DATA.primeiro||[]).map(nrm),pri=x=>PRI.length&&PRI.some(t=>nrm(x.arquivo||x.titulo).includes(t))?1:0;
 const natural=(a,b)=>a.localeCompare(b,'pt',{numeric:true,sensitivity:'base'});
 function renderLista(){
   if(DATA.layout==='galeria'){  // vídeos primeiro (horizontal antes do vertical), depois fotos por nome do arquivo
@@ -457,16 +462,19 @@ function renderLista(){
     $('#count').textContent=`${visiveis.length} ${visiveis.length===1?'conteúdo':'conteúdos'}`;
     if(!visiveis.length){$('#lista').innerHTML='<div class="empty">Nenhum conteúdo com esses filtros.</div>';return}
     renderGaleria();return}
-  visiveis=I.filter(x=>match(x)).sort((a,b)=>b.mes.localeCompare(a.mes)||(a.fmt==='h'?1:0)-(b.fmt==='h'?1:0)||DATA.clientes.indexOf(a.cliente)-DATA.clientes.indexOf(b.cliente)||(a.tipo===b.tipo?a.titulo.localeCompare(b.titulo):({video:0,carrossel:1,foto:2}[a.tipo]-{video:0,carrossel:1,foto:2}[b.tipo])));
+  visiveis=I.filter(x=>match(x)).sort((a,b)=>b.mes.localeCompare(a.mes)||pri(b)-pri(a)||(a.fmt==='h'?1:0)-(b.fmt==='h'?1:0)||DATA.clientes.indexOf(a.cliente)-DATA.clientes.indexOf(b.cliente)||(a.tipo===b.tipo?natural(a.titulo,b.titulo):({video:0,carrossel:1,foto:2}[a.tipo]-{video:0,carrossel:1,foto:2}[b.tipo])));
   $('#count').textContent=`${visiveis.length} ${visiveis.length===1?'conteúdo':'conteúdos'}`;
   if(!visiveis.length){$('#lista').innerHTML='<div class="empty">Nenhum conteúdo com esses filtros.</div>';return}
   if(DATA.layout==='tipo'){renderPorTipo();return}
   const g={};visiveis.forEach((x,i)=>(g[x.mes]=g[x.mes]||[]).push([x,i]));
   $('#lista').innerHTML=Object.keys(g).map(m=>{
     const arr=g[m], all=abertos.has(m)||st.mes||arr.length<=LIM||Object.keys(g).length===1&&document.body.classList.contains('mes-unico');
-    const mostra=all?arr:arr.slice(0,LIM), hz=mostra.filter(([x])=>x.fmt==='h'), vt=mostra.filter(([x])=>x.fmt!=='h');
+    const mostra=all?arr:arr.slice(0,LIM);
+    const bloco=l=>{const vt=l.filter(([x])=>x.fmt!=='h'),hz=l.filter(([x])=>x.fmt==='h');
+      return `${vt.length?`<div class="grid">${vt.map(([x,i])=>card(x,i)).join('')}</div>`:''}${hz.length?`<div class="grid wide">${hz.map(([x,i])=>card(x,i)).join('')}</div>`:''}`};
+    const prim=mostra.filter(([x])=>pri(x)),resto=mostra.filter(([x])=>!pri(x));  // os destacados vêm inteiros (verticais e horizontais) antes do resto
     return `<section class="month"><h2>${mesLabel(m)}<span>${conta(arr.map(([x])=>x))}</span></h2>
-      ${vt.length?`<div class="grid">${vt.map(([x,i])=>card(x,i)).join('')}</div>`:''}${hz.length?`<div class="grid wide">${hz.map(([x,i])=>card(x,i)).join('')}</div>`:''}
+      ${prim.length?`<div class="pri">${bloco(prim)}</div>`:''}${bloco(resto)}
       ${all?'':`<button class="more" data-m="${m}">Ver todos os ${arr.length}</button>`}</section>`;
   }).join('');
 }
