@@ -1180,6 +1180,17 @@
    "fmt": "h"
   },
   {
+   "id": "1UD42Qbm2pUBhSc3uvjzEq2grrwGaaVRw",
+   "nome": "F. HIVE - Confraternização Hive . After movie Horizontal - V.1.mov",
+   "tipo": "video",
+   "cliente": "HIVE",
+   "mes": "2026-12",
+   "servico": "HIVE - Dezembro.26",
+   "pasta": "1Z0CziuhG2lDnnZGVmwxrnHTguDT_C3sA",
+   "fmt": "h",
+   "up": "2026-12-07"
+  },
+  {
    "id": "1UGXhFC0oJVRK0W9A-lY4BuZt5Tgw76WD",
    "nome": "A7400509.jpg",
    "tipo": "foto",
@@ -1408,6 +1419,17 @@
    "servico": "HIVE - Dezembro.26",
    "pasta": "1Z0CziuhG2lDnnZGVmwxrnHTguDT_C3sA",
    "fmt": "h"
+  },
+  {
+   "id": "1c89_T1GP4qIDFdBp1m2Kv9VWXIPCQ2Dy",
+   "nome": "F. HIVE - Confraternização Hive . After movie Vertical - V.1.mov",
+   "tipo": "video",
+   "cliente": "HIVE",
+   "mes": "2026-12",
+   "servico": "HIVE - Dezembro.26",
+   "pasta": "1Z0CziuhG2lDnnZGVmwxrnHTguDT_C3sA",
+   "fmt": "v",
+   "up": "2026-12-07"
   },
   {
    "id": "1cGBlO84n5ZerU73QJxwzbZzmdx4YoTs3",
@@ -2262,16 +2284,6 @@
   {
    "id": "1zIDKXYsRu02DAVnP0S-obQ8V2bUj27YF",
    "nome": "A7400982.jpg",
-   "tipo": "foto",
-   "cliente": "HIVE",
-   "mes": "2026-12",
-   "servico": "HIVE - Dezembro.26",
-   "pasta": "1Z0CziuhG2lDnnZGVmwxrnHTguDT_C3sA",
-   "fmt": "h"
-  },
-  {
-   "id": "1zcZ1sVuYxfau0X5lVSLtDICYRb1OVs7E",
-   "nome": "A7401221.jpg",
    "tipo": "foto",
    "cliente": "HIVE",
    "mes": "2026-12",
