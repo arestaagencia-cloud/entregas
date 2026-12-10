@@ -249,17 +249,6 @@
    "up": "2026-08-28"
   },
   {
-   "id": "1-FWdanwQueXTYCzBbyzlNgpXhJfoWg_w",
-   "nome": "F. Tuiuti - Diagnóstico por Imagem - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
-  },
-  {
    "id": "11Jj-J_13OyYTIyQRBy-7ymldR9GkAHZm",
    "nome": "F. Rotina. Vertical - V.2.mov",
    "tipo": "video",
@@ -282,28 +271,6 @@
    "up": "2026-12-08"
   },
   {
-   "id": "15Ffo5hGYZt18kgKUJ-rrm0-CYrDQf18x",
-   "nome": "F. Rotina. Vertical. v.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
-  },
-  {
-   "id": "16mEkoGfW8mk_jVbU-_brG1MUBag5Il9A",
-   "nome": "F. Tuiuti - Rotina Horizontal -  V.1.mov",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "h",
-   "up": "2026-09-22"
-  },
-  {
    "id": "17b-yPUsXfcR3d6Fo8dXM4qkx-0RZzbku",
    "nome": "F. Tuiuti - Psicologia Forense - V.2.mov",
    "tipo": "video",
@@ -313,17 +280,6 @@
    "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
    "fmt": "v",
    "up": "2026-12-08"
-  },
-  {
-   "id": "1FjXXOdS3raG7e2xa0stqAntX-zIJbpyp",
-   "nome": "F. Tuiuti - CINEX - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
   },
   {
    "id": "1HZDoIUcaVXM1g6jCLGxtAFM1_D8QZJC6",
@@ -359,28 +315,6 @@
    "up": "2026-12-08"
   },
   {
-   "id": "1QYDr2wC52yIKAIdzv4jxll8YaQHkJsVh",
-   "nome": "F. Tuiuti - Veterinária - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-05"
-  },
-  {
-   "id": "1U-La-eAFR2cxaS1pDvKVvrgoGDUUcx9i",
-   "nome": "F. Tuiuti - Psicologia Forense - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-05"
-  },
-  {
    "id": "1UHAlcypPOFJ6NQ17AZK57tfdXJm9v3xJ",
    "nome": "F. Tuiuti - Egressos Vertical - V.2.mov",
    "tipo": "video",
@@ -390,28 +324,6 @@
    "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
    "fmt": "v",
    "up": "2026-12-09"
-  },
-  {
-   "id": "1UVg1mhrYCX7ahKjBna-92uMYbZc2ZYaX",
-   "nome": "F. Tuiuti - Estética - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-05"
-  },
-  {
-   "id": "1V_4OBj3HEUOez5_FNZpSJMRd2p0XxlMg",
-   "nome": "F. Tuiuti - Egressos Vertical - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
   },
   {
    "id": "1Wnbaww2T911Ru_bkTpt0o82nayUX5S3Q",
@@ -425,17 +337,6 @@
    "up": "2026-12-09"
   },
   {
-   "id": "1_tIMLLDN17AZoR89jFlRZj36_EIuS3Pr",
-   "nome": "F. Tuiuti - Educação e Clínica Infantil - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-05"
-  },
-  {
    "id": "1db9oPlT3hmb4qw8bpvr84cIjAbsIZcax",
    "nome": "F. Tuiuti - Estética - V.3.mov",
    "tipo": "video",
@@ -445,28 +346,6 @@
    "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
    "fmt": "v",
    "up": "2026-12-09"
-  },
-  {
-   "id": "1eG8xQ_cnfLsk1RJ3qgdqjadAdIU-071s",
-   "nome": "F. Tuiuti - Egressos Horizontal -  V.2.mov",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "h",
-   "up": "2026-09-24"
-  },
-  {
-   "id": "1rTGdLO4x0dgSdZJDfalbnvbGBT_kTzyE",
-   "nome": "F. Tuiuti - Endodontia - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
   },
   {
    "id": "1tKVzaasR26hr8R09yfTg7VAiQe6jMG9J",
@@ -480,17 +359,6 @@
    "up": "2026-12-08"
   },
   {
-   "id": "1uar6-fPmhEfeVEDbhYF7ofjdjZP5e9RU",
-   "nome": "F. Tuiuti - Odontologia DTM - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-05"
-  },
-  {
    "id": "1w_ZvSFaCHnXO6GLMamghaWDV7a5LSkFS",
    "nome": "F. Tuiuti - CINEX - V.3.mov",
    "tipo": "video",
@@ -500,17 +368,6 @@
    "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
    "fmt": "v",
    "up": "2026-12-09"
-  },
-  {
-   "id": "1yzWoSo8dvv9Yb9h0OM9drdKzHNZuXB9v",
-   "nome": "F. Tuiuti - Danças e Ginásticas - V.1.mp4",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-10-02"
   }
  ],
  "tipo_cliente": "freelancer",
