@@ -627,3 +627,5 @@ Código do Supabase (migrações e funções) no repositório `arestaagencia-clo
 Conta nova precisa estar nos "Usuários de teste" do app Google (projeto "Hub Entregas"), além da Chave do Hub.
 
 - **"primeiro" no JSON do painel** (07/12/2026): lista de termos do nome do arquivo que sobem para o topo do mês, num bloco próprio (verticais e horizontais) separado por uma linha do resto. Universa usa `["Dezembro Finais"]` para a Valen Beauty. Os títulos agora seguem ordem natural (2 antes de 13).
+
+- **Versão anterior sai da pasta (10/12/2026):** no Drive comum só o DONO pode mandar para a lixeira; quando aresta.amon/kayky/jefferson enviam versão de um arquivo de aresta.agencia, a lixeira não acontecia (o Hub dizia que sim). Agora `aposentar()` lê `capabilities`, manda para a lixeira e confere `trashed`; sem permissão, move para `_Versões substituídas` dentro da pasta do cliente (`pastaAntigas()`); se nem isso, mostra em vermelho com link. Hub (`arvoreCli`) e robô ignoram pastas que começam com "_" (o robô só lê pastas com mês no nome).

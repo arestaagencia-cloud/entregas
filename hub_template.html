@@ -235,6 +235,7 @@
   .arq label.mk input{accent-color:var(--gold)}
   .subs b{font-weight:600}
   .subs.ok{color:#4fbf73}
+  .subs.err{color:#e0705a}.subs.err a{color:inherit;text-decoration:underline}
   .fila-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .fila-f .ab2{display:flex;align-items:center;gap:18px}
   .btn-pri:disabled{opacity:.45;cursor:not-allowed}
@@ -798,7 +799,7 @@ let FILA=[],enviando=false;
 // dois jeitos de enviar: "novo" (nunca substitui nada) e "versao" (a pessoa escolhe qual conteúdo a versão substitui)
 let MODO='novo';
 const DICA={novo:'Conteúdos que ainda não existem. Nada é substituído nem vai para a lixeira.',
-  versao:'Correção de um conteúdo que já foi entregue. O sistema procura sozinho o original pelo nome do arquivo; se não achar, você escolhe. A versão anterior vai para a lixeira do Drive.'};
+  versao:'Correção de um conteúdo que já foi entregue. O sistema procura sozinho o original pelo nome do arquivo; se não achar, você escolhe. A versão anterior sai da pasta do cliente.'};
 document.querySelectorAll('.up-modo button').forEach(b=>b.onclick=()=>{if(enviando||MODO===b.dataset.m)return;MODO=b.dataset.m;
   document.querySelectorAll('.up-modo button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   $('#upDica').textContent=DICA[MODO];$('#cmpMes').hidden=MODO==='versao';
@@ -807,7 +808,7 @@ document.querySelectorAll('.up-modo button').forEach(b=>b.onclick=()=>{if(envian
 const mesPasta=n=>{const m=String(n).normalize('NFC').match(/([A-Za-zÀ-ÿ]+)\.(\d{2})\s*$/);const mi=m&&MMAP[nrm(m[1])];return mi?`20${m[2]}-${String(mi).padStart(2,'0')}`:''};
 async function arvoreCli(id,mes,nivel=0){
   const fs=await listar(`'${id}' in parents and trashed=false`,'files(id,name,mimeType,parents,modifiedTime)');
-  const out=[],subs=[];fs.forEach(f=>f.mimeType==='application/vnd.google-apps.folder'?subs.push(f):out.push({...f,mes:mes||mesPasta(f.name)||(f.modifiedTime||'').slice(0,7)}));
+  const out=[],subs=[];fs.forEach(f=>f.mimeType==='application/vnd.google-apps.folder'?(String(f.name).startsWith('_')||subs.push(f)):out.push({...f,mes:mes||mesPasta(f.name)||(f.modifiedTime||'').slice(0,7)}));
   if(nivel<5)(await Promise.all(subs.map(p=>arvoreCli(p.id,mesPasta(p.name)||mes,nivel+1)))).forEach(a=>out.push(...a));
   return out;
 }
@@ -996,8 +997,10 @@ function renderFila(){
         ${x.video?`<label class="v">Versão<input type="number" min="1" data-k="v" value="${x.v}" ${trava?'disabled':''}></label>`:''}
       </div>`}
       <div class="fin${prob||x.st==='erro'?' err':''}">${x.nome?esc(x.nome):''}${msg?`<br><span style="font-family:var(--sans)">${esc(msg)}</span>`:''}</div>
-      ${(x.subs||[]).length&&x.st!=='feito'?`<div class="subs"><span>${x.manter?'As duas versões vão ficar na pasta.':'Nova versão de '+x.subs.map(f=>`<b>${esc(f.name)}</b>`).join(', ')+'. A anterior vai para a lixeira do Drive depois do envio.'}</span><label class="mk"><input type="checkbox" data-k="manter" ${x.manter?'checked':''} ${enviando?'disabled':''}>Manter a versão anterior também</label></div>`:''}
-      ${x.trocou?`<div class="subs ok">Versão anterior enviada para a lixeira do Drive.</div>`:''}
+      ${(x.subs||[]).length&&x.st!=='feito'?`<div class="subs"><span>${x.manter?'As duas versões vão ficar na pasta.':'Nova versão de '+x.subs.map(f=>`<b>${esc(f.name)}</b>`).join(', ')+'. A anterior sai da pasta do cliente depois do envio.'}</span><label class="mk"><input type="checkbox" data-k="manter" ${x.manter?'checked':''} ${enviando?'disabled':''}>Manter a versão anterior também</label></div>`:''}
+      ${x.st==='feito'&&(x.lix||[]).length?`<div class="subs ok">${x.lix.length===1?'Versão anterior enviada':'Versões anteriores enviadas'} para a lixeira do Drive.</div>`:''}
+      ${x.st==='feito'&&(x.mov||[]).length?`<div class="subs ok">${x.mov.length===1?'Versão anterior tirada':'Versões anteriores tiradas'} do painel e guardada${x.mov.length===1?'':'s'} em "${PASTA_ANTIGAS}", na pasta do cliente. Só a conta dona do arquivo pode apagar de vez.</div>`:''}
+      ${x.st==='feito'&&(x.ficou||[]).length?`<div class="subs err">Não consegui tirar da pasta: ${x.ficou.map(f=>`<a href="https://drive.google.com/file/d/${f.id}/view" target="_blank" rel="noopener"><b>${esc(f.name)}</b></a>`).join(', ')}. Apague direto no Drive com a conta dona do arquivo.</div>`:''}
       ${x.st?`<div class="pg"><i style="width:${x.p}%"></i></div>`:''}</div>
       <button type="button" class="x" data-rm="${i}" ${enviando?'hidden':''} aria-label="Remover">×</button></div>`}).join('');
   const prontos=FILA.filter(x=>x.st!=='feito');
@@ -1030,7 +1033,40 @@ $('#uArq').onchange=e=>{addArquivos(e.target.files);e.target.value=''};
 $('#drop').addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>f.size>0||/\.[a-z0-9]+$/i.test(f.name));addArquivos(fs)});
 window.addEventListener('beforeunload',e=>{if(enviando){e.preventDefault();e.returnValue=''}});
 
-// nova versão: cada arquivo vai para a pasta do original; as versões anteriores vão para a lixeira (salvo "manter")
+// tira a versão anterior da pasta do cliente. No Drive comum só o DONO do arquivo pode mandá-lo para a lixeira;
+// quem é Editor (ex.: aresta.amon enviando sobre um arquivo de aresta.agencia) recebe "ok" e nada acontece.
+// Por isso: pergunta ao Drive o que dá para fazer, faz, confere. Sem lixeira, move para "_Versões substituídas"
+// dentro da pasta do cliente (o robô e o Hub ignoram pastas que começam com "_").
+const PASTA_ANTIGAS='_Versões substituídas',ANTIGAS={};
+async function pastaAntigas(cli){
+  if(ANTIGAS[cli])return ANTIGAS[cli];
+  const ex=await listar(`'${cli}' in parents and name='${PASTA_ANTIGAS}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  if(ex.length)return ANTIGAS[cli]=ex[0].id;
+  const r=await(await api(`${DRV}?${qs({fields:'id'})}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:PASTA_ANTIGAS,mimeType:'application/vnd.google-apps.folder',parents:[cli]})})).json();
+  return ANTIGAS[cli]=r.id;
+}
+async function aposentar(f,cli){  // devolve 'lixeira', 'movida' ou 'ficou'
+  try{
+    const m=await(await api(`${DRV}/${f.id}?${qs({fields:'parents,trashed,capabilities(canTrash,canMoveItemWithinDrive)'})}`)).json();
+    if(m.trashed)return 'lixeira';
+    if(m.capabilities&&m.capabilities.canTrash){
+      const r=await(await api(`${DRV}/${f.id}?${qs({fields:'trashed'})}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})).json();
+      if(r.trashed)return 'lixeira';
+    }
+    if(cli&&m.capabilities&&m.capabilities.canMoveItemWithinDrive){
+      const dest=await pastaAntigas(cli);
+      const r=await(await api(`${DRV}/${f.id}?${qs({addParents:dest,removeParents:(m.parents||[]).join(','),fields:'parents'})}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+      if((r.parents||[]).includes(dest)&&!(r.parents||[]).some(p=>(m.parents||[]).includes(p)))return 'movida';
+    }
+  }catch(e){if(e.auth)throw e}
+  return 'ficou';
+}
+async function aposentarTodas(x,velhas,cli){
+  x.lix=[];x.mov=[];x.ficou=[];
+  for(const f of velhas){const r=await aposentar(f,cli);(r==='lixeira'?x.lix:r==='movida'?x.mov:x.ficou).push(f)}
+  return x.lix.length+x.mov.length;
+}
+// nova versão: cada arquivo vai para a pasta do original; as versões anteriores saem da pasta (salvo "manter")
 async function enviarVersoes(){
   const u=UC[+$('#uCli').value];enviando=true;renderFila();
   const fila=FILA.filter(x=>x.st!=='feito');
@@ -1047,9 +1083,8 @@ async function enviarVersoes(){
       if(!logado())await pedirToken('');
       const pasta=(x.orig.parents||[])[0];
       await subir(x,pasta);x.st='feito';x.p=100;ok++;
-      const velhas=x.manter?[]:(x.subs||[]).filter(f=>f.name.normalize('NFC')!==x.nome.normalize('NFC'));let foram=0;
-      for(const f of velhas){try{await api(`${DRV}/${f.id}?${qs({fields:'id'})}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});foram++}catch(e){x.erroLix=(x.erroLix||0)+1}}
-      if(foram)x.trocou=true;
+      const velhas=x.manter?[]:(x.subs||[]).filter(f=>f.name.normalize('NFC')!==x.nome.normalize('NFC'));
+      if(velhas.length&&await aposentarTodas(x,velhas,u.c.id))x.trocou=true;
     }catch(e){x.st='erro';x.erro=e.auth?'Sessão do Google expirou. Clique em Enviar de novo.':('Falhou: '+e.message);erro++;if(e.auth)break}
     renderFila();
   }
@@ -1135,8 +1170,7 @@ $('#enviar').onclick=async()=>{
       if(!logado())await pedirToken('');
       const ondeVelha=!x.manter&&(x.subs||[]).length&&[...new Set(x.subs.map(f=>(f.parents||[])[0]))].length===1?x.subs[0].parents[0]:null;
       await subir(x,ondeVelha||pasta);x.st='feito';x.p=100;ok++;
-      const velhas=x.manter?[]:(x.subs||[]);let foram=0;
-      for(const f of velhas){try{await api(`${DRV}/${f.id}?${qs({fields:'id'})}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});foram++}catch(e){x.erroLix=(x.erroLix||0)+1}}
+      const velhas=x.manter?[]:(x.subs||[]);const foram=velhas.length?await aposentarTodas(x,velhas,a.u&&a.u.c.id):0;
       if(foram){x.trocou=true;if(NOPASTA[pasta])NOPASTA[pasta]=NOPASTA[pasta].filter(f=>!velhas.some(v=>v.id===f.id))}
       if(!foram)contaEnvio(x,a);  // nova versão não soma aos números
     }catch(e){x.st='erro';x.erro=e.auth?'Sessão do Google expirou. Clique em Enviar de novo.':('Falhou: '+e.message);erro++;if(e.auth)break}
