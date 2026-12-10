@@ -4383,6 +4383,16 @@
    "up": "2026-11-11"
   },
   {
+   "id": "15CTLCvwbqu4A98vfLf1I54ZxIRBq4N10",
+   "nome": "F. Vitrinni - Cabe Aqui - V.2.mov",
+   "tipo": "video",
+   "cliente": "Vitrinni",
+   "mes": "2026-11",
+   "servico": "Vitrinni - Novembro.26",
+   "pasta": "1fCQ_eoOoCc9nUeQf0wI1lHOTZhJsLk9A",
+   "up": "2026-12-10"
+  },
+  {
    "id": "1E--u_WQeSbbSYVvxS4lkCnePIqwTC1HD",
    "nome": "A7409892.jpg",
    "tipo": "foto",
@@ -4506,17 +4516,6 @@
   {
    "id": "1mUxYOqMJ53gnN-rMCK99y0rZ_nbGnqo9",
    "nome": "F. Vitrinni - Amigo Oculto - V.1.mov",
-   "tipo": "video",
-   "cliente": "Vitrinni",
-   "mes": "2026-11",
-   "servico": "Vitrinni - Novembro.26",
-   "pasta": "1fCQ_eoOoCc9nUeQf0wI1lHOTZhJsLk9A",
-   "fmt": "v",
-   "up": "2026-11-27"
-  },
-  {
-   "id": "1tnLhQTDc0vQgj-_-48kHR6pYh54SuQN9",
-   "nome": "F. Vitrinni - Cabe Aqui - V.1.mov",
    "tipo": "video",
    "cliente": "Vitrinni",
    "mes": "2026-11",
