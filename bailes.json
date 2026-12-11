@@ -1,6 +1,10 @@
 {
   "galerias": [
     {
+      "pasta": "tardezinha",
+      "evento": "tardezinha"
+    },
+    {
       "pasta": "idalhesamba",
       "evento": "da-lhe-samba",
       "parceiro": {

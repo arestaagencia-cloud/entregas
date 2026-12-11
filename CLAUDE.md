@@ -458,6 +458,12 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   ou "Em edição" (dourado; QR → `<galeria>/avise/?de=telao`); sem internet = "Em edição". Título e frase do QR acompanham.
   No app, a pré-visualização é descarregada enquanto o telão roda. Galeria: nome longo quebra em linhas (`h1.longo`)
   e logo largo do parceiro tem largura máxima no topo.
+- **Tardezinha (cadastrado em 11/12/2026):** baile em 13/12/2026, 16h às 20h, no Lá na Dança. Evento `tardezinha`,
+  galeria `/bailes/tardezinha/`, vídeo e código a R$ 30 (teste de preço). Drive: "Bailes Dança de Salão / Tardezinha -
+  13/12/26" com Prévias `1Pbd5KUTtS_rGx0wueGfLeD88xKpgyPjb`, Finais `1piH7eBBFudljME3v_qNZLYYYRRs0gtj3`, Capas
+  `1ZMslrDxBA9DN4vhlXJymn5GOv5i6kUvV`. Logo do parceiro ainda não chegou (entrar em `bailes.json` → `parceiro` quando vier).
+  O repo `arestaagencia-cloud/videos` (redirecionamento de videos.arestagencia.com.br) foi apagado em dez/2026; nada
+  dependia dele. Falta tirar o CNAME `videos` do DNS no registro.br.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
