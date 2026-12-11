@@ -260,6 +260,16 @@
    "up": "2026-12-11"
   },
   {
+   "id": "1Ha5X4ESE12ORWKiXmoQ0ki7z4CMIiFK2",
+   "nome": "F. Universidade Tuiuti - Tuiuti - Diagnóstico por Imagem - V.3.mov",
+   "tipo": "video",
+   "cliente": "Universidade Tuiuti",
+   "mes": "2026-09",
+   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
+   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
+   "up": "2026-12-11"
+  },
+  {
    "id": "1Hc_SB1g4rDhyoLaYjLVECa3QzBOh2FMX",
    "nome": "F. Universidade Tuiuti - Tuiuti - Estética - V.4.mov",
    "tipo": "video",
@@ -284,6 +294,28 @@
   {
    "id": "1ND6Kn3F0xNMog0KJ0Wl2pfMs_UeapajQ",
    "nome": "F. Universidade Tuiuti - Tuiuti - Danças e Ginásticas - V.3.mov",
+   "tipo": "video",
+   "cliente": "Universidade Tuiuti",
+   "mes": "2026-09",
+   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
+   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
+   "fmt": "v",
+   "up": "2026-12-11"
+  },
+  {
+   "id": "1Nsj40ogkBnqrpSuG-avKjfWiBNkM6yn1",
+   "nome": "F. Universidade Tuiuti - Tuiuti - Rotina Horizontal - V.3.mov",
+   "tipo": "video",
+   "cliente": "Universidade Tuiuti",
+   "mes": "2026-09",
+   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
+   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
+   "fmt": "h",
+   "up": "2026-12-11"
+  },
+  {
+   "id": "1P28dpErbDDRxuiqaoe9hOgwJpVkgWsGU",
+   "nome": "F. Universidade Tuiuti - Tuiuti - Cinex - V.4.mov",
    "tipo": "video",
    "cliente": "Universidade Tuiuti",
    "mes": "2026-09",
@@ -332,16 +364,6 @@
    "mes": "2026-09",
    "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
    "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "up": "2026-12-11"
-  },
-  {
-   "id": "1cAhY17laCdJbILRWqFbohto42njntEoQ",
-   "nome": "F. Universidade Tuiuti - Tuiuti - Cinex - V.4.mov",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
    "fmt": "v",
    "up": "2026-12-11"
   },
@@ -359,28 +381,6 @@
   {
    "id": "1sdOdVwoOhs05kZ7W-bha60njQKmwnOEv",
    "nome": "F. Universidade Tuiuti - Tuiuti - Endodontia - V.3.mov",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "v",
-   "up": "2026-12-11"
-  },
-  {
-   "id": "1yj6k7FPCRRAw84HaGWEPHoI5Ik61jnzI",
-   "nome": "F. Universidade Tuiuti - Tuiuti - Rotina Horizontal - V.3.mov",
-   "tipo": "video",
-   "cliente": "Universidade Tuiuti",
-   "mes": "2026-09",
-   "servico": "Tuiuti - Contrato 3 - Primeira Leva - Setembro.26",
-   "pasta": "1lBH7Kuw60rKbxmf028qt95LOYhhUmdrd",
-   "fmt": "h",
-   "up": "2026-12-11"
-  },
-  {
-   "id": "1zRTI2r1_gz0W-9gGwGKw9eRDpKnXcLKh",
-   "nome": "F. Universidade Tuiuti - Tuiuti - Diagnóstico por Imagem - V.3.mov",
    "tipo": "video",
    "cliente": "Universidade Tuiuti",
    "mes": "2026-09",
