@@ -1,6 +1,14 @@
 {
   "galerias": [
     {
+      "pasta": "dancecom",
+      "evento": "dancecom",
+      "parceiro": {
+        "nome": "Dance.com",
+        "logo": "logo-cliente.png"
+      }
+    },
+    {
       "pasta": "tardezinha",
       "evento": "tardezinha"
     },

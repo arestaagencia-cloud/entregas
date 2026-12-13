@@ -464,6 +464,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   `1ZMslrDxBA9DN4vhlXJymn5GOv5i6kUvV`. Logo do parceiro ainda não chegou (entrar em `bailes.json` → `parceiro` quando vier).
   O repo `arestaagencia-cloud/videos` (redirecionamento de videos.arestagencia.com.br) foi apagado em dez/2026; nada
   dependia dele. Falta tirar o CNAME `videos` do DNS no registro.br.
+- **Dance.com (cadastrado em 12/12/2026, no próprio dia):** evento `dancecom`, galeria `/bailes/dancecom/`, R$ 30 (vídeo e
+  código, igual ao Tardezinha), sem local cadastrado. Logo branco feito do JPG colorido que a Aresta mandou
+  (`docs/bailes/dancecom/logo-cliente.png`). Drive "Bailes Dança de Salão / Dance.com - 12/12/26": Prévias
+  `1fSeHIba6oT6Bz19EKz4zPNfV20CHv5dk`, Finais `1qUR7blSD5ZVk56xefnM9JM26G25t3UBC`, Capas `1pzoy7KqjIBVExDwFXEU07Q46iJBLdR7a`.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
