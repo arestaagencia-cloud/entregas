@@ -40,6 +40,7 @@ AJUSTES_PADRAO = {
     "previa_inicio": 5.0,     # segundos
     "previa_fade": 1.5,       # segundos
     "girar": "direita",       # vídeo deitado: direita | esquerda | nao
+    "qualidade": "alta",      # final: rapido (VideoToolbox 16 Mbps) | alta (x264 CRF 16, 1080p) | maxima (x264 4K)
     "destino_drive": "",
     "parceiro_tamanho": 100,
     "url_galeria": "",        # telão: link da galeria do baile (QR do "Me avise")
@@ -170,7 +171,7 @@ def lut_combinado(aj, lut, n=65):
     return alvo
 
 
-def filtro_cor(aj, entrada, saida, lut=None, rapido=True):
+def filtro_cor(aj, entrada, saida, lut=None, rapido=True, fino=False):
     """Cor do vídeo: um único lut3d com correções + filtro + intensidade (ver lut_combinado).
     Roda já em 1080x1920 (depois de reduzir o 4K). No vídeo: LUT de 65 pontos lido sem interpolação, em RGB 8 bits
     (metade do custo do trilinear de 33 pontos, diferença medida de ~46 dB de PSNR, imperceptível).
@@ -178,6 +179,8 @@ def filtro_cor(aj, entrada, saida, lut=None, rapido=True):
     cubo = lut_combinado(aj, aj.get("lut") if lut is None else lut, 65 if rapido else 33)
     if not cubo:
         return "[%s]null[%s]" % (entrada, saida)
+    if rapido and fino:  # qualidade alta/máxima: 16 bits por cor e interpolação, sem faixas nos degradês escuros
+        return "[%s]format=rgb48le,lut3d=file=%s:interp=tetrahedral,format=yuv420p10le[%s]" % (entrada, cubo, saida)
     if rapido:
         return "[%s]format=rgb24,lut3d=file=%s:interp=nearest,format=yuv420p[%s]" % (entrada, cubo, saida)
     return "[%s]format=rgb24,lut3d=file=%s:interp=tetrahedral[%s]" % (entrada, cubo, saida)
@@ -209,7 +212,29 @@ def tem_videotoolbox():
 VT = tem_videotoolbox()
 
 
-def codificador(tipo):
+def tem_x264():
+    if not FFMPEG:
+        return False
+    try:
+        out = subprocess.run([FFMPEG, "-hide_banner", "-encoders"], capture_output=True, text=True, timeout=20).stdout
+        return "libx264" in out
+    except Exception:
+        return False
+
+
+X264 = tem_x264()
+
+
+def codificador(tipo, qualidade="rapido"):
+    """Final em "alta"/"maxima": x264 em qualidade constante (CRF), bem melhor que o VideoToolbox a 16 Mbps em salão
+    escuro e com movimento; mais lento. Sem x264 no FFmpeg, cai no VideoToolbox com taxa alta."""
+    if tipo == "final" and qualidade in ("alta", "maxima"):
+        if X264:
+            return ["-c:v", "libx264", "-preset", "slow" if qualidade == "maxima" else "medium", "-crf", "16",
+                    "-profile:v", "high", "-pix_fmt", "yuv420p", "-x264-params", "aq-mode=3"]
+        if VT:
+            return ["-c:v", "h264_videotoolbox", "-profile:v", "high", "-pix_fmt", "yuv420p"] + (
+                ["-b:v", "80M", "-maxrate", "100M"] if qualidade == "maxima" else ["-b:v", "40M", "-maxrate", "50M"])
     if VT:
         return ["-c:v", "h264_videotoolbox", "-profile:v", "high"] + (
             ["-b:v", "16M", "-maxrate", "22M"] if tipo == "final" else ["-b:v", "3M", "-maxrate", "4M"])
@@ -319,6 +344,8 @@ def salvar_ajustes(baile, novos):
     for k, (lo, hi) in lim.items():
         if k in novos:
             a[k] = max(lo, min(hi, float(novos[k])))
+    if novos.get("qualidade") in ("rapido", "alta", "maxima"):
+        a["qualidade"] = novos["qualidade"]
     if novos.get("girar") in ("direita", "esquerda", "nao"):
         a["girar"] = novos["girar"]
     if "destino_drive" in novos:
@@ -573,13 +600,14 @@ def giro(inf, aj):
     return ""
 
 
-def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p"):
+def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p", fino=False):
     """Filtro para uma saída W x H: logos embaixo e (opcional) PNG da prévia por cima."""
     lw = max(2, int(W * aj["logo_largura"] / 100) // 2 * 2)
     mb = int(H * aj["logo_margem"] / 100)
-    f = "[%s]scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[v%s];" % (
-        origem, W, H, W, H, nome)
-    f += "[%s]scale=%d:-1,format=rgba,colorchannelmixer=aa=%.3f[l%s];" % (idx_logo, lw, aj["logo_opacidade"], nome)
+    sf = ":flags=lanczos" if fino else ""
+    f = "[%s]scale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[v%s];" % (
+        origem, W, H, sf, W, H, nome)
+    f += "[%s]scale=%d:-1%s,format=rgba,colorchannelmixer=aa=%.3f[l%s];" % (idx_logo, lw, sf, aj["logo_opacidade"], nome)
     f += "[v%s][l%s]overlay=(W-w)/2:H-h-%d[a%s]" % (nome, nome, mb, nome)
     if idx_previa is not None:
         fd = ",fade=t=in:st=%.3f:d=%.3f:alpha=1" % (aj["previa_inicio"], max(0.01, aj["previa_fade"])) if fade else ""
@@ -594,19 +622,30 @@ def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p
 TAMANHOS = {"final": (1080, 1920), "previa": (720, 1280)}
 
 
+def tamanho(tipo, aj):
+    if tipo == "final" and aj.get("qualidade") == "maxima":
+        return (2160, 3840)
+    return TAMANHOS[tipo]
+
+
 def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p"):
     """Uma leitura do bruto, duas saídas: o vídeo 4K é decodificado uma vez só."""
     g = giro(inf, aj)
     n = len(saidas)
-    # reduz o 4K para 1080x1920 uma vez só, aplica a cor ali e então divide em final e prévia
-    f = "[0:v]%sscale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1[base];" % g
-    f += filtro_cor(aj, "base", "cor") + ";"
+    fino = "final" in saidas and aj.get("qualidade") in ("alta", "maxima")
+    BW, BH = tamanho("final", aj) if "final" in saidas else (1080, 1920)
+    sf = ":flags=lanczos" if fino else ""
+    # reduz o 4K uma vez só (1080x1920, ou 4K na qualidade máxima), aplica a cor ali e então divide em final e prévia
+    f = "[0:v]%sscale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[base];" % (
+        g, BW, BH, sf, BW, BH)
+    f += filtro_cor(aj, "base", "cor", fino=fino) + ";"
     f += "[cor]" + (("split=%d" % n) + "".join("[s%d]" % i for i in range(n)) + ";" if n > 1 else "null[s0];")
     f += "[1:v]" + (("split=%d" % n) + "".join("[lg%d]" % i for i in range(n)) if n > 1 else "null[lg0]") + ";"
     partes = []
     for i, tipo in enumerate(saidas):
-        W, H = TAMANHOS[tipo]
-        partes.append(cadeia("s%d" % i, W, H, aj, "lg%d" % i, "2:v" if tipo == "previa" else None, str(i), fade, fmt))
+        W, H = tamanho(tipo, aj)
+        partes.append(cadeia("s%d" % i, W, H, aj, "lg%d" % i, "2:v" if tipo == "previa" else None, str(i), fade, fmt,
+                             fino and tipo == "final"))
     return f + ";".join(partes)
 
 
@@ -733,7 +772,7 @@ def processar(j):
             ent += ["-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")]
         outs = []
         for i, s in enumerate(fazer):
-            outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s) + [
+            outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
                 "-c:a", "aac", "-b:a", "192k" if s == "final" else "128k", "-movflags", "+faststart", tmps[s]]
         tentativas = [["-hwaccel", "videotoolbox"], []] if VT else [[]]
         ok, erro = False, ""

@@ -405,6 +405,14 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (`lut_combinado()`, Python puro, cache em /tmp/editor-bailes-luts) lido com `lut3d interp=nearest` em rgb24 (metade do
   custo do trilinear; ~46 dB de PSNR, diferença imperceptível). Medido no servidor de testes (2 núcleos, 4K HEVC 10 bits,
   15 s): 85 s sem filtro, ~101-104 s com filtro (+20%). No Mac a proporção pode ser maior (a decodificação é por hardware).
+- **Qualidade do Final (12/12/2026, pedido da Aresta: Finais muito piores que os brutos):** Aparência > Outros ajustes >
+  "Qualidade do Final" (`ajustes.qualidade`, padrão `alta`; bailes já existentes também passam a usar Alta).
+  `rapido` = antigo (VideoToolbox 16 Mbps, escala bicúbica, cor em 8 bits sem interpolação); `alta` = x264 `-preset medium
+  -crf 16 aq-mode=3`, 1080x1920, escala lanczos e LUT em `rgb48le` com interpolação tetraédrica; `maxima` = igual, mas
+  Final em 2160x3840 e `-preset slow`. Sem libx264 no FFmpeg, cai no VideoToolbox a 40/80 Mbps. A Prévia não muda.
+  Medido no servidor de testes (4K HEVC 10 bits sintético com ruído, 4 s): rápido 13 s, alta 21 s (29 s com filtro),
+  máxima 88 s. No Mac o "rápido" usa o chip de vídeo, então a diferença para Alta é maior (estimado 2 a 3x).
+  Refazer vídeos já prontos = selecionar + "Refazer os que já estão prontos"; a cópia substitui o arquivo no Drive.
 - **Tela do iPad (27/11/2026):** iPad ao lado do telão para a pessoa achar o próprio vídeo. Página `Resources/ipad.html`
   servida pelo editor em `http://<ip do Mac>:8765/ipad` (servidor agora escuta em 0.0.0.0; rede local, ex.: hotspot do
   iPhone com Mac e iPad conectados, sem precisar de internet). Botão "Tela do iPad" no editor mostra o endereço + QR

@@ -263,6 +263,9 @@
           <div class="campo" style="grid-template-columns:150px 1fr"><label for="aSigla">Sigla do baile</label>
             <input id="aSigla" maxlength="12" autocomplete="off" spellcheck="false" style="text-transform:uppercase;max-width:180px;background:#111;border:1px solid #333;border-radius:8px;padding:9px 12px;color:#fff;font:inherit;letter-spacing:.06em"></div>
           <div class="nota">Nome dos arquivos: <code id="exNome"></code>. A sigla sai sozinha das iniciais do nome do baile; mude aqui se quiser outra. A data vem do nome da pasta do baile.</div>
+          <div class="campo" style="grid-template-columns:150px auto"><label for="aQual">Qualidade do Final</label>
+            <select id="aQual"><option value="alta">Alta (recomendada)</option><option value="maxima">Máxima (Final em 4K)</option><option value="rapido">Rápida (como antes)</option></select></div>
+          <div class="nota">Alta: Full HD com compressão bem mais leve, cerca de 2 a 3 vezes mais tempo de edição. Máxima: o Final sai em 4K, demora bem mais e o arquivo fica umas 3 vezes maior. Rápida: o modo antigo, mais comprimido. A Prévia não muda. Para trocar vídeos já editados: selecione, marque "Refazer os que já estão prontos" e edite de novo.</div>
           <div class="campo" style="grid-template-columns:150px auto"><label for="aGirar">Vídeo deitado</label>
             <select id="aGirar"><option value="direita">Girar para a direita</option><option value="esquerda">Girar para a esquerda</option><option value="nao">Não girar (fica com faixas pretas)</option></select></div>
           <div class="nota">Os vídeos verticais da A7IV já vêm marcados e ficam em pé sozinhos. Isto só vale para um vídeo que chegar deitado.</div>
@@ -545,7 +548,7 @@ function preencherAjustes(){
   if(!E.dados) return;
   const a=E.dados.ajustes;
   for(const id of CAMPOS){const i=$("#"+id);i.value=a[i.dataset.k];i.nextElementSibling.value=fmt(i.dataset.k,i.value)}
-  $("#aGirar").value=a.girar;
+  $("#aGirar").value=a.girar; $("#aQual").value=a.qualidade||"alta";
   desenharSigla();
   desenharCor();
   $("#rParc").value=a.parceiro_tamanho||100; $("#oParc").value=$("#rParc").value+"%";
@@ -576,7 +579,7 @@ for(const id of CAMPOS){
   const i=$("#"+id);
   i.oninput=()=>{i.nextElementSibling.value=fmt(i.dataset.k,i.value); salvarDepois()};
 }
-$("#aGirar").onchange=salvarDepois;
+$("#aGirar").onchange=salvarDepois; $("#aQual").onchange=salvarDepois;
 function desenharSigla(){
   const idt=(E.dados&&E.dados.identidade)||{}, a=(E.dados&&E.dados.ajustes)||{}, i=$("#aSigla");
   if(document.activeElement!==i) i.value=a.sigla||"";
@@ -592,7 +595,7 @@ $("#aSigla").onchange=async()=>{
 function salvarDepois(){
   clearTimeout(E.tSalvar);
   E.tSalvar=setTimeout(async()=>{
-    const aj={girar:$("#aGirar").value}; for(const id of CAMPOS){const i=$("#"+id);aj[i.dataset.k]=Number(i.value)}
+    const aj={girar:$("#aGirar").value,qualidade:$("#aQual").value}; for(const id of CAMPOS){const i=$("#"+id);aj[i.dataset.k]=Number(i.value)}
     try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:aj}); atualizarExemplo()}catch(e){toast(e.message)}
   },350);
 }
