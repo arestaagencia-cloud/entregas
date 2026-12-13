@@ -978,7 +978,7 @@ function renderFila(){
     FILA.forEach(x=>{if(x.so||x.st==='feito')return;if(c)x.cat=c;if(p)x.pes=p;if(t)x.t=t});renderFila()};
   $('#fl').innerHTML=FILA.map((x,i)=>{
     const trava=enviando||x.st==='feito';const prob=!x.so&&(!x.nome||x.dup||x.existe||(!VER&&x.parecido));
-    const msg=x.st==='erro'?x.erro:x.dup?(VER?'Dois arquivos da lista substituem o mesmo conteúdo com a mesma versão.':'Nome repetido na lista: mude o título ou a versão.'):x.existe?'Já existe um arquivo com esse nome na pasta.'
+    const msg=x.pulado?'Já estava no Drive (envio anterior). Não foi enviado de novo.':x.st==='erro'?x.erro:x.dup?(VER?'Dois arquivos da lista substituem o mesmo conteúdo com a mesma versão.':'Nome repetido na lista: mude o título ou a versão.'):x.existe?'Já existe um arquivo com esse nome na pasta.'
       :VER&&!x.nome?(u.cand?(x.buscou?'Não encontrei sozinho. Busque acima o conteúdo que esta versão substitui.':'Escolha qual conteúdo esta versão substitui.'):u.candErro||'Procurando o conteúdo original…')
       :!VER&&x.parecido&&x.st!=='feito'?`Já existe "${x.parecido.name}" com esse título. Se for uma correção dele, use a aba Nova versão. Se for outro conteúdo, mude o título.`
       :!x.so&&!x.nome?(N.cat&&!x.cat?`Escolha o ${N.cat.rotulo.toLowerCase()} e o título.`:'Preencha o título.'):'';
@@ -1067,6 +1067,7 @@ async function aposentarTodas(x,velhas,cli){
   return x.lix.length+x.mov.length;
 }
 // nova versão: cada arquivo vai para a pasta do original; as versões anteriores saem da pasta (salvo "manter")
+let pulados=0;
 async function enviarVersoes(){
   const u=UC[+$('#uCli').value];enviando=true;renderFila();
   const fila=FILA.filter(x=>x.st!=='feito');
@@ -1155,12 +1156,15 @@ $('#enviar').onclick=async()=>{
   let pasta;
   try{
     pasta=await pastaDestino(a);
-    const lista=await listar(`'${pasta}' in parents and trashed=false`);NOPASTA[pasta]=await listarFundo(pasta);
+    const lista=await listar(`'${pasta}' in parents and trashed=false`,'files(id,name,mimeType,size)');NOPASTA[pasta]=await listarFundo(pasta);
     if(!a.indef){a.id=pasta;versoes()}
     const nomes=new Set(lista.concat(NOPASTA[pasta]||[]).map(f=>f.name.normalize('NFC')));
-    let conflito=false;FILA.forEach(x=>{if(x.st!=='feito'&&!x.so&&nomes.has(x.nome.normalize('NFC'))){x.existe=true;conflito=true}
-      if(x.st!=='feito'&&x.so&&nomes.has(x.f.name.normalize('NFC'))){x.existe=true;conflito=true}});
-    if(conflito){enviando=false;renderFila();toast('Alguns nomes já existem na pasta. Ajuste e envie de novo.');return}
+    // envio interrompido e retomado: o mesmo arquivo (mesmo nome e mesmo tamanho) que já está na pasta é pulado, não duplica
+    const tam=new Map(lista.filter(f=>f.size).map(f=>[f.name.normalize('NFC'),+f.size]));pulados=0;
+    let conflito=false;FILA.forEach(x=>{if(x.st==='feito')return;const n=(x.so?x.f.name:x.nome||'').normalize('NFC');if(!n||!nomes.has(n))return;
+      if(tam.get(n)===x.f.size){x.st='feito';x.p=100;x.pulado=true;x.existe=false;pulados++;return}
+      x.existe=true;conflito=true});
+    if(conflito){enviando=false;renderFila();toast('Alguns nomes já existem na pasta com outro conteúdo. Ajuste e envie de novo.');return}
   }catch(e){enviando=false;renderFila();toast(e.auth?'Sessão expirou. Entre com Google de novo.':'Não consegui acessar a pasta: '+e.message);return}
   let ok=0,erro=0;
   for(const x of FILA){
@@ -1182,7 +1186,9 @@ $('#enviar').onclick=async()=>{
   else if(ok&&!erro){toast(`${ok} ${ok===1?'arquivo enviado':'arquivos enviados'}. Atualizando o sistema…`);
     setTimeout(()=>refresh(),1500)}
   else if(ok)toast(`${ok} enviados, ${erro} com erro. Tente de novo os que falharam.`);
+  else if(pulados&&!erro)toast(`Nada novo para enviar: ${pulados} ${pulados===1?'arquivo já estava':'arquivos já estavam'} no Drive.`);
   else toast('Nenhum arquivo foi enviado.');
+  if(pulados&&ok)setTimeout(()=>toast(`${pulados} ${pulados===1?'arquivo já estava':'arquivos já estavam'} no Drive e não ${pulados===1?'foi enviado':'foram enviados'} de novo.`),3500);
 };
 
 // ---------- 03 · métricas ----------
