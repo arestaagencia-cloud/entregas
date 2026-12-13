@@ -352,7 +352,7 @@ const conta=arr=>{const v=arr.filter(x=>x.tipo==='video').length,c=arr.filter(x=
 // ---------- hero ----------
 (function(){
   if(DATA.hero){const h=document.querySelector('.hero');if(DATA.hero.altura){h.style.height=DATA.hero.altura+'vh';h.style.height=DATA.hero.altura+'svh'}if(DATA.hero.compacto)h.classList.add('compacto')}
-  const ms=[...new Set(I.map(x=>x.mes))].sort(), unico=ms.length===1;
+  const ms=[...new Set(I.map(x=>x.mes))].sort(), unico=ms.length<=1;  // um mês só, ou painel novo ainda sem arquivos
   if(DATA.capa){  // capa com uma foto só, em vez do mosaico
     const m=$('#mosaic');m.classList.add('foto');document.querySelector('.hero').classList.add('foto');
     const src=DATA.capa.includes('/')?DATA.capa:thumb(DATA.capa,2400);  // caminho no site ou id do Drive
@@ -460,11 +460,11 @@ function renderLista(){
   if(DATA.layout==='galeria'){  // vídeos primeiro (horizontal antes do vertical), depois fotos por nome do arquivo
     visiveis=I.filter(x=>match(x)).sort((a,b)=>(a.tipo==='video'?0:1)-(b.tipo==='video'?0:1)||(a.tipo==='video'?(a.fmt==='h'?0:1)-(b.fmt==='h'?0:1):0)||natural(a.arquivo||a.titulo,b.arquivo||b.titulo));
     $('#count').textContent=`${visiveis.length} ${visiveis.length===1?'conteúdo':'conteúdos'}`;
-    if(!visiveis.length){$('#lista').innerHTML='<div class="empty">Nenhum conteúdo com esses filtros.</div>';return}
+    if(!visiveis.length){$('#lista').innerHTML=(I.length?'<div class="empty">Nenhum conteúdo com esses filtros.</div>':'<div class="empty">Os conteúdos aparecem aqui assim que forem publicados.</div>');return}
     renderGaleria();return}
   visiveis=I.filter(x=>match(x)).sort((a,b)=>b.mes.localeCompare(a.mes)||pri(b)-pri(a)||(a.fmt==='h'?1:0)-(b.fmt==='h'?1:0)||DATA.clientes.indexOf(a.cliente)-DATA.clientes.indexOf(b.cliente)||(a.tipo===b.tipo?natural(a.titulo,b.titulo):({video:0,carrossel:1,foto:2}[a.tipo]-{video:0,carrossel:1,foto:2}[b.tipo])));
   $('#count').textContent=`${visiveis.length} ${visiveis.length===1?'conteúdo':'conteúdos'}`;
-  if(!visiveis.length){$('#lista').innerHTML='<div class="empty">Nenhum conteúdo com esses filtros.</div>';return}
+  if(!visiveis.length){$('#lista').innerHTML=(I.length?'<div class="empty">Nenhum conteúdo com esses filtros.</div>':'<div class="empty">Os conteúdos aparecem aqui assim que forem publicados.</div>');return}
   if(DATA.layout==='tipo'){renderPorTipo();return}
   const g={};visiveis.forEach((x,i)=>(g[x.mes]=g[x.mes]||[]).push([x,i]));
   $('#lista').innerHTML=Object.keys(g).map(m=>{
