@@ -277,7 +277,7 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   função SQL `bailes_publicos()`, security definer, ignora slugs com "teste"; encerrados aparecem com selo "Vendas encerradas"
   e o card abre o WhatsApp com mensagem pronta) do mais
   recente ao mais antigo, separados por ano; cada card abre a galeria do baile (`eventos.url_galeria`), com o logo do
-  parceiro (de `bailes.json`). Campo "Comprou um código no baile?" (e `?codigo=` do QR): confere o código e leva à
+  parceiro (de `bailes.json`). Campo de código escondido desde 14/12/2026 (pedido da Aresta): só aparece com `?codigo=` (QR do cartão), que confere o código e leva à
   galeria do baile para o qual ele foi vendido. **Sem nenhuma métrica.**
 - **Interna `hub.arestagencia.com.br/operacao/bailes/`** (desde 02/12/2026; antes `/bailes/painel/`, que agora redireciona)
   (`bailes_template.html`, login Google igual ao HUB; `gerar_bailes.py --hub ../hub` escreve no repo `hub`; logos dos
