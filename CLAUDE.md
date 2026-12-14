@@ -495,7 +495,7 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   código, igual ao Tardezinha), sem local cadastrado. Logo branco feito do JPG colorido que a Aresta mandou
   (`docs/bailes/dancecom/logo-cliente.png`). Drive "Bailes Dança de Salão / Dance.com - 12/12/26": Prévias
   `1fSeHIba6oT6Bz19EKz4zPNfV20CHv5dk`, Finais `1qUR7blSD5ZVk56xefnM9JM26G25t3UBC`, Capas `1pzoy7KqjIBVExDwFXEU07Q46iJBLdR7a`.
-- **bailes.arestagencia.com.br (pedido em 14/12/2026):** mesma página pública, gerada por `gerar_bailes.py` em `../bailes`
+- **bailes.arestagencia.com.br (pedido em 14/12/2026):** mesma página pública, gerada por `gerar_bailes.py` em `../bailes-site`
   (repo `arestaagencia-cloud/bailes`, GitHub Pages na raiz, CNAME) com `<base href="https://entregas.arestagencia.com.br/bailes/">`;
   galerias, logos e QR dos cartões continuam em entregas. DNS: CNAME `bailes` → `arestaagencia-cloud.github.io` no registro.br.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
