@@ -209,6 +209,18 @@
   .avise .ok .btn{margin-top:14px;width:auto;display:inline-flex}
   body.so-avise #passos,body.so-avise #bar,body.so-avise #lista{display:none!important}
   body.so-avise .avise{margin-top:28px;margin-bottom:60px}
+  .promo{max-width:1180px;margin:18px auto 8px;padding:0 24px}
+  .promo>div{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;border:1px solid rgba(246,173,3,.55);background:linear-gradient(100deg,rgba(246,173,3,.16),rgba(246,173,3,.04));border-radius:16px;padding:16px 20px}
+  .promo .tag{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .promo h3{font-weight:700;font-size:clamp(18px,2.2vw,22px);line-height:1.2;margin-top:2px}
+  .promo p{font-size:14px;color:var(--ink-2);margin-top:2px}
+  .promo .grow{flex:1}
+  .pacote-codigos{display:grid;gap:10px;margin:18px auto 6px;max-width:360px}
+  .pacote-codigos div{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 16px}
+  .pacote-codigos b{font-size:20px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+  .pacote-codigos span{font-size:12px;color:var(--muted)}
+  .pacote-codigos .usado b{color:var(--muted);text-decoration:line-through}
+  .estado .form{text-align:left;max-width:380px;margin:0 auto}
   .aviso-cod{max-width:1180px;margin:18px auto 8px;padding:0 24px}
   .aviso-cod>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border:1px solid rgba(246,173,3,.45);background:rgba(246,173,3,.07);border-radius:14px;padding:14px 18px;font-size:15px;color:var(--ink-2)}
   .aviso-cod b{color:var(--ink);letter-spacing:.12em;font-variant-numeric:tabular-nums}
@@ -271,6 +283,7 @@
 </ol>
 
 <div class="aviso-cod" id="avisoCod" hidden></div>
+<div class="promo" id="promo" hidden></div>
 
 <div class="avise" id="avise" hidden>
   <form id="fAvise" novalidate>
@@ -428,7 +441,7 @@ async function carregarGaleria() {
   const lista = $("#lista");
   lista.innerHTML = `<div class="empty"><div class="spinner"></div>Carregando vídeos...</div>`;
   try {
-    evento = (await rest(`eventos?slug=eq.${encodeURIComponent(slug)}&select=id,nome,data,preco_centavos,preco_cheio_centavos`))[0];
+    evento = (await rest(`eventos?slug=eq.${encodeURIComponent(slug)}&select=id,nome,data,preco_centavos,preco_cheio_centavos,promo_qtd,promo_preco_centavos`))[0];
     if (!evento) {
       $("#titulo").textContent = "Galeria indisponível";
       lista.innerHTML = `<div class="empty">Esta galeria não está disponível no momento.</div>`;
@@ -615,14 +628,14 @@ function mostrarPix(d) {
   const desktop = matchMedia("(hover: hover) and (pointer: fine)").matches;
   modoEstado(`
     ${d.video_id ? `<img class="miniatura" style="width:92px;margin-bottom:12px" src="${capaUrl(d.video_id, 200)}" alt="">` : ""}
-    <div class="pix-k">Vídeo nº ${esc(d.codigo)} · ${reais(d.valor_centavos)}</div>
+    <div class="pix-k">${d.pacote ? `Promoção · ${esc(d.qtd)} vídeos` : `Vídeo nº ${esc(d.codigo)}`} · ${reais(d.valor_centavos)}</div>
     <h3>Pague com <em>Pix</em></h3>
     <p>${desktop ? "Abra o app do seu banco e leia o QR Code, ou copie o código abaixo." : "Copie o código e cole no app do seu banco, na opção <b>Pix Copia e Cola</b>."}</p>
     <div class="btns"><button class="btn ouro" type="button" id="pxCopiar">Copiar código Pix</button></div>
     <textarea class="pix-codigo" id="pxCodigo" readonly aria-label="Código Pix copia e cola">${esc(d.pix.copia_cola)}</textarea>
     ${d.pix.qr_base64 ? `<details class="pix-qr"${desktop ? " open" : ""}><summary>${desktop ? "QR Code" : "Vai pagar com outro celular? Mostrar QR Code"}</summary><img alt="QR Code do Pix" src="data:image/png;base64,${d.pix.qr_base64}"></details>` : ""}
     <div class="pix-status" role="status"><span class="dot"></span><span>Aguardando o pagamento · expira em <b id="pxTempo">30:00</b></span></div>
-    <p class="nota">Esta tela muda sozinha quando o pagamento cair, e o vídeo também chega em ${esc(d.email || "seu e-mail")}.</p>
+    <p class="nota">Esta tela muda sozinha quando o pagamento cair, e ${d.pacote ? "os códigos também chegam" : "o vídeo também chega"} em ${esc(d.email || "seu e-mail")}.</p>
     <div class="btns" style="margin-top:14px"><button class="btn sec" type="button" id="pxCartao">Prefiro pagar com cartão</button></div>`);
   $("#pxCopiar").addEventListener("click", async (e) => {
     const ok = await copiarTexto(d.pix.copia_cola);
@@ -633,7 +646,7 @@ function mostrarPix(d) {
     try {
       const r = await fetch(api("/functions/v1/criar-checkout"), {
         method: "POST", headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
-        body: JSON.stringify({ video_id: d.video_id, nome: d.nome, email: d.email }),
+        body: JSON.stringify(d.pacote ? { pacote: true, evento: slug, nome: d.nome, email: d.email } : { video_id: d.video_id, nome: d.nome, email: d.email }),
       });
       const x = await r.json().catch(() => ({}));
       if (!r.ok || !x.url) throw new Error(x.erro || "Não foi possível abrir o pagamento.");
@@ -658,10 +671,83 @@ function mostrarPix(d) {
       if (x.status === "pago") { clearInterval(pixTimer); try { sessionStorage.removeItem(chavePix(d.pedido)); } catch {} acompanharPedido(d.pedido); return; }
       if (x.status === "recusado" || resta <= 0) {
         clearInterval(pixTimer); try { sessionStorage.removeItem(chavePix(d.pedido)); } catch {}
-        modoEstado(`<h3>Este Pix <em>expirou</em></h3><p>Nenhum valor foi cobrado. É só gerar um novo na galeria.</p><div class="btns"><a class="btn ouro" href="${location.pathname}?v=${encodeURIComponent(d.codigo)}">Gerar um novo Pix</a></div>`);
+        modoEstado(`<h3>Este Pix <em>expirou</em></h3><p>Nenhum valor foi cobrado. É só gerar um novo na galeria.</p><div class="btns"><a class="btn ouro" href="${location.pathname}${d.pacote ? "?promo=1" : `?v=${encodeURIComponent(d.codigo)}`}">Gerar um novo Pix</a></div>`);
       }
     } catch {} finally { ocupado = false; }
   }, 1000);
+}
+
+// ---------- Promoção: N vídeos por R$ X (compra N códigos de uma vez) ----------
+const chavePacote = `pacote-${slug}`;
+function lerPacote() { try { return JSON.parse(localStorage.getItem(chavePacote) || "[]").filter((c) => /^[A-Z0-9]{8}$/.test(c)); } catch { return []; } }
+function guardarPacote(lista) { try { lista.length ? localStorage.setItem(chavePacote, JSON.stringify(lista)) : localStorage.removeItem(chavePacote); } catch {} }
+
+function temPromo() { return !!(evento && evento.promo_qtd && evento.promo_preco_centavos); }
+function mostrarPromo() {
+  const el = $("#promo");
+  if (!temPromo() || !videos.length || SO_AVISE) { el.hidden = true; return; }
+  const q = evento.promo_qtd, cada = Math.floor(evento.promo_preco_centavos / q);
+  el.hidden = false;
+  el.innerHTML = `<div><div><div class="tag">Promoção</div><h3>${q} vídeos por ${reais(evento.promo_preco_centavos)}</h3><p>Sai ${reais(cada)} cada. Você recebe ${q} códigos e escolhe os vídeos quando quiser.</p></div><span class="grow"></span><button class="btn ouro" type="button" id="promoBtn">Quero a promoção</button></div>`;
+  $("#promoBtn").addEventListener("click", abrirPromo);
+}
+
+function abrirPromo() {
+  if (!temPromo()) return;
+  const q = evento.promo_qtd;
+  let s = {}; try { s = JSON.parse(localStorage.getItem("comprador") || "{}"); } catch {}
+  modoEstado(`
+    <div class="k">Promoção</div>
+    <h3>${esc(q)} vídeos por <em>${reais(evento.promo_preco_centavos)}</em></h3>
+    <p>Você recebe ${esc(q)} códigos na hora, aqui e no seu e-mail. Depois é só abrir cada vídeo na galeria e tocar em <b>Resgatar</b>.</p>
+    <form class="form" id="fPromo" novalidate>
+      <label for="pNome">Seu nome</label>
+      <input id="pNome" autocomplete="name" required maxlength="120" value="${esc(s.nome || "")}">
+      <label for="pEmail">Seu e-mail</label>
+      <input id="pEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="${esc(s.email || "")}">
+      <p class="ajuda">Os códigos chegam neste e-mail. Confira se está certinho.</p>
+      <p class="erro" id="pErro" role="alert"></p>
+      <button class="btn ouro bloco" id="pPix" type="submit" data-metodo="pix">Pagar com Pix</button>
+      <button class="btn sec bloco" id="pCartao" type="submit" data-metodo="cartao" style="margin-top:10px">Pagar com cartão</button>
+      <p class="seguro">Pix na hora, aqui mesmo · Cartão pelo Mercado Pago</p>
+    </form>
+    <div class="btns"><a class="btn sec" href="${location.pathname}">Voltar para a galeria</a></div>`);
+  scrollTo({ top: $("#estado").offsetTop - 20, behavior: "smooth" });
+  $("#fPromo").addEventListener("submit", (e) => {
+    e.preventDefault();
+    pagarPacote((e.submitter && e.submitter.dataset.metodo) || "pix");
+  });
+}
+
+async function pagarPacote(metodo) {
+  const nome = $("#pNome").value.trim(), email = $("#pEmail").value.trim(), erro = $("#pErro");
+  erro.textContent = "";
+  if (nome.length < 2) { erro.textContent = "Informe seu nome."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro.textContent = "Confira o seu e-mail."; return; }
+  const btn = metodo === "pix" ? $("#pPix") : $("#pCartao"), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = metodo === "pix" ? "Gerando o Pix..." : "Abrindo pagamento...";
+  try {
+    try { localStorage.setItem("comprador", JSON.stringify({ nome, email })); } catch {}
+    const r = await fetch(api("/functions/v1/criar-checkout"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
+      body: JSON.stringify({ pacote: true, evento: slug, nome, email, ...(metodo === "pix" ? { metodo: "pix" } : {}) }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (metodo !== "pix") {
+      if (!r.ok || !d.url) throw new Error(d.erro || "Não foi possível abrir o pagamento.");
+      location.href = d.url;
+      return;
+    }
+    if (!r.ok || !d.pix) throw new Error(d.erro || "Não foi possível gerar o Pix.");
+    const dados = { ...d, pacote: true, nome, email };
+    try { sessionStorage.setItem(chavePix(d.pedido), JSON.stringify(dados)); } catch {}
+    history.replaceState(null, "", `${location.pathname}?pedido=${d.pedido}`);
+    mostrarPix(dados);
+  } catch (err) {
+    erro.textContent = err.message;
+    btn.disabled = false; btn.textContent = txt;
+  }
 }
 
 // ---------- Código de resgate (vendido no baile) ----------
@@ -709,10 +795,12 @@ async function resgatar(nome, email) {
     const { ok, d } = await chamarResgate({ acao: "resgatar", codigo, video_id: v.id, nome, email });
     if (!ok || !d.link) throw new Error(d.erro || "Não foi possível resgatar agora.");
     try { localStorage.removeItem(chaveCodigo); } catch {}
+    const restam = lerPacote().filter((x) => x !== codigo);
+    guardarPacote(restam);
     codigoAtivo = "";
     avisoCodigo("");
     fechar();
-    modoEstado(`<img class="miniatura" src="${capaUrl(v.id, 300)}" alt=""><h3>Vídeo <em>liberado!</em></h3><p>O vídeo nº ${esc(v.codigo)} foi resgatado com o código ${esc(verCodigo(codigo))}. Enviamos o link para ${esc(email)}, mas você já pode baixar agora.</p><div class="btns"><a class="btn ouro" href="${d.link}">Baixar meu vídeo</a></div><p class="nota">O link vale por 30 dias. Não chegou o e-mail? Confira o spam.</p>`);
+    modoEstado(`<img class="miniatura" src="${capaUrl(v.id, 300)}" alt=""><h3>Vídeo <em>liberado!</em></h3><p>O vídeo nº ${esc(v.codigo)} foi resgatado com o código ${esc(verCodigo(codigo))}. Enviamos o link para ${esc(email)}, mas você já pode baixar agora.</p><div class="btns"><a class="btn ouro" href="${d.link}">Baixar meu vídeo</a>${restam.length ? `<a class="btn sec" href="${location.pathname}">Escolher o próximo vídeo (${restam.length} ${restam.length === 1 ? "código" : "códigos"})</a>` : ""}</div><p class="nota">O link vale por 30 dias. Não chegou o e-mail? Confira o spam.</p>`);
     history.replaceState(null, "", location.pathname);
   } catch (err) {
     erro.textContent = err.message;
@@ -734,6 +822,7 @@ function avisoCodigo(html) {
 async function prepararCodigo() {
   let c = limparCodigo(params.get("codigo"));
   if (!c) { try { c = limparCodigo(localStorage.getItem(chaveCodigo)); } catch {} }
+  if (!c) c = lerPacote()[0] || "";
   if (c.length !== 8) return;
   const { d } = await chamarResgate({ acao: "conferir", codigo: c }).catch(() => ({ d: {} }));
   // código vendido para outro baile: leva para a galeria certa
@@ -748,7 +837,13 @@ async function prepararCodigo() {
     const semVideos = !videos.length;
     avisoCodigo(semVideos
       ? `<span>Seu código <b>${verCodigo(c)}</b> está pronto para usar. Os vídeos ainda estão sendo editados: volte por este mesmo QR code quando eles chegarem e escolha o seu.</span>`
-      : `<span>Você tem o código <b>${verCodigo(c)}</b>. Ache o seu vídeo, abra a prévia e resgate sem pagar nada.</span><span class="grow"></span><button type="button" data-sair>Não usar agora</button>`);
+      : lerPacote().length > 1
+        ? `<span>Você tem ${lerPacote().length} códigos da promoção (${lerPacote().map((x) => `<b>${verCodigo(x)}</b>`).join(", ")}). Ache o seu vídeo, abra a prévia e toque em Resgatar. Um código por vídeo.</span>`
+        : `<span>Você tem o código <b>${verCodigo(c)}</b>. Ache o seu vídeo, abra a prévia e resgate sem pagar nada.</span><span class="grow"></span><button type="button" data-sair>Não usar agora</button>`);
+  } else if ((d.motivo === "usado" || d.motivo === "invalido") && lerPacote().includes(c)) {
+    guardarPacote(lerPacote().filter((x) => x !== c)); // já usado: segue para o próximo código da promoção
+    try { localStorage.removeItem(chaveCodigo); } catch {}
+    if (lerPacote().length) return prepararCodigo();
   } else if (d.motivo === "usado" || d.motivo === "nao_ativado" || d.motivo === "invalido") {
     try { localStorage.removeItem(chaveCodigo); } catch {}
     avisoCodigo(`<span>${esc(d.erro || "Código inválido.")}</span><span class="grow"></span><a class="btn sec" href="${CONFIG.whatsapp}" target="_blank" rel="noopener">Falar no WhatsApp</a>`);
@@ -816,7 +911,7 @@ $("#fAvise").addEventListener("submit", async (e) => {
 // ---------- Telas de estado ----------
 function modoEstado(html) {
   $("#hero").classList.add("compacto");
-  $("#passos").hidden = true; $("#bar").hidden = true; $("#lista").hidden = true;
+  $("#passos").hidden = true; $("#bar").hidden = true; $("#lista").hidden = true; $("#promo").hidden = true;
   const el = $("#estado");
   el.hidden = false;
   el.innerHTML = `<div class="estado">${html}</div>`;
@@ -842,6 +937,20 @@ async function acompanharPedido(pedidoId) {
       const r = await fetch(api(`/functions/v1/status-pedido?${q}`), { headers: { apikey: CONFIG.chavePublica } });
       const d = await r.json();
       if (!r.ok) throw new Error(d.erro || "Pedido não encontrado");
+      if (d.status === "pago" && d.pacote) {
+        if (!d.codigos || !d.codigos.length) throw new Error("códigos ainda não gerados");
+        guardarPacote(d.codigos.filter((c) => !c.usado).map((c) => limparCodigo(c.codigo)));
+        const livres = d.codigos.filter((c) => !c.usado).length;
+        modoEstado(`
+          <div class="k">Promoção · ${esc(d.codigos.length)} vídeos</div>
+          <h3>Pagamento <em>confirmado!</em></h3>
+          <p>Estes são os seus códigos. Cada um libera um vídeo completo do ${esc(d.evento || "baile")}.</p>
+          <div class="pacote-codigos">${d.codigos.map((c, i) => `<div class="${c.usado ? "usado" : ""}"><span>Vídeo ${i + 1}</span><b>${esc(c.codigo)}</b><span>${c.usado ? "usado" : "disponível"}</span></div>`).join("")}</div>
+          <p class="nota">${d.email_enviado ? `Também enviamos os códigos para <b>${esc(d.email)}</b>.` : `Em instantes você também recebe os códigos em <b>${esc(d.email)}</b>.`}</p>
+          ${livres ? `<p style="margin-top:14px">Agora é só achar o seu vídeo, abrir a prévia e tocar em <b>Resgatar</b>. Depois faça o mesmo com o próximo.</p>
+          <div class="btns"><a class="btn ouro" href="${location.pathname}">Escolher meus vídeos</a></div>` : `<div class="btns"><a class="btn sec" href="${location.pathname}">Ver a galeria</a></div>`}`);
+        return;
+      }
       if (d.status === "pago") {
         const validade = d.expira_em ? new Date(d.expira_em).toLocaleDateString("pt-BR") : "";
         modoEstado(`
@@ -996,7 +1105,8 @@ if (baixar && /^[0-9a-f]{64}$/.test(baixar)) {
 } else {
   carregarGaleria().then(() => {
     if (!evento) return;
-    prepararAvise(); prepararCodigo();
+    prepararAvise(); prepararCodigo(); mostrarPromo();
+    if (params.get("promo") && temPromo() && videos.length && !SO_AVISE) abrirPromo();
     const v = (params.get("v") || "").replace(/\D/g, "").slice(0, 4);
     if (v && !SO_AVISE) { pedirVideo = v.padStart(2, "0"); abrirPedido(true); }
   });

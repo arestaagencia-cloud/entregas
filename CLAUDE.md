@@ -498,6 +498,16 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 - **bailes.arestagencia.com.br (pedido em 14/12/2026):** mesma página pública, gerada por `gerar_bailes.py` em `../bailes-site`
   (repo `arestaagencia-cloud/bailes`, GitHub Pages na raiz, CNAME) com `<base href="https://entregas.arestagencia.com.br/bailes/">`;
   galerias, logos e QR dos cartões continuam em entregas. DNS: CNAME `bailes` → `arestaagencia-cloud.github.io` no registro.br.
+- **Promoção "N vídeos por R$ X" (14/12/2026, primeiro no Tardezinha: 2 por R$ 50):** liga por baile em `eventos.promo_qtd`
+  + `eventos.promo_preco_centavos` (SQL; nulos = sem promoção). A galeria mostra a faixa "Promoção" (`#promo`, `mostrarPromo()`)
+  e "Quero a promoção" abre o formulário (`abrirPromo()`; link direto `<galeria>/?promo=1`). `criar-checkout` com `pacote: true,
+  evento` cria pedido `origem: pacote` (sem vídeo, `qtd_codigos`), Pix na página ou cartão. Pago → `gerar_codigos_pacote(pedido)`
+  (SQL, idempotente) cria N códigos NOVOS (não usa o estoque de cartões) já `vendido`, `pacote_id` = pedido, valor dividido
+  (R$ 25 cada), método pix/cartão, `vendido_por: site (promoção)`; e-mail "Seus N códigos" com link `?codigo=` de cada um.
+  A tela de confirmação mostra os códigos e guarda a lista no navegador (`pacote-<slug>`): a galeria entra em modo resgate com
+  o 1º e, depois de cada resgate, oferece "Escolher o próximo vídeo". Métricas: o pedido do pacote fica fora (`painel-bailes`
+  ignora `origem = pacote`) e a venda conta pelos códigos. Estorno do pacote cancela os códigos ainda não usados.
+  Desligar: `update eventos set promo_qtd = null, promo_preco_centavos = null where slug = '...'`.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
