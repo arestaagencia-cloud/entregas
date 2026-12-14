@@ -44,6 +44,11 @@
   .abas button{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;color:var(--muted);font-weight:600}
   .abas button.on{color:var(--ink);border-bottom-color:var(--gold)}
   .abas .caminho{margin-left:auto;align-self:center;font-size:12px}
+  .espaco{margin-left:6px;font-variant-numeric:tabular-nums}
+  .espaco.pouco{color:var(--gold)}.espaco.sem{color:var(--erro);font-weight:600}
+  .aviso-pasta{margin:12px 24px 0;padding:12px 14px;border:1px solid var(--erro);border-radius:10px;background:#2a1212;color:var(--ink);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .aviso-pasta.amarelo{border-color:var(--gold);background:#2a210b}
+  .aviso-pasta b{font-weight:600}
 
   main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px;align-items:start}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -160,10 +165,11 @@
   <nav class="abas" role="tablist">
     <button class="on" data-aba="videos" role="tab">Vídeos</button>
     <button data-aba="aparencia" role="tab">Aparência</button>
-    <span class="caminho muted">Pasta dos bailes: <span id="txtPasta"></span> <button class="leve" id="btPasta">Trocar</button></span>
+    <span class="caminho muted">Pasta dos bailes: <span id="txtPasta"></span><span class="espaco" id="txtEspaco"></span> <button class="leve" id="btPasta">Trocar</button></span>
   </nav>
 </header>
 
+<div class="aviso-pasta" id="avisoPasta" hidden role="alert"></div>
 <main>
   <section>
     <!-- VÍDEOS -->
@@ -346,9 +352,42 @@ const nn = n => String(n).padStart(2,"0");
 const mini = a => `/api/miniatura?baile=${enc(E.baile)}&arquivo=${enc(a)}`;
 
 // ---------- início ----------
+// ---------- disco dos bailes (SSD externo) ----------
+const GBf = b => (b/1024**3).toLocaleString("pt-BR",{maximumFractionDigits:b<10*1024**3?1:0})+" GB";
+let LIM = {pouco: 30*1024**3, sem: 6*1024**3}, PASTA_OFF = false;
+function mostrarEspaco(sit){
+  const t = $("#txtEspaco"), a = $("#avisoPasta");
+  const onde = sit.externo ? `SSD "${sit.volume}"` : "disco do Mac";
+  if(sit.desconectado){
+    t.className="espaco sem"; t.textContent=" · desconectado";
+    a.className="aviso-pasta"; a.hidden=false;
+    a.innerHTML=`<span><b>O ${esc(onde)} não está conectado.</b> Conecte o SSD para ver e editar os bailes. Nada é gravado no Mac enquanto isso.</span><button class="leve" id="btPasta2">Escolher outra pasta</button>`;
+    $("#btPasta2").onclick=()=>$("#btPasta").click();
+    return;
+  }
+  const l = sit.livre;
+  t.className = "espaco" + (l!=null && l<LIM.sem ? " sem" : l!=null && l<LIM.pouco ? " pouco" : "");
+  t.textContent = l!=null ? ` · ${GBf(l)} livres no ${onde}` : "";
+  const avisos = [];
+  if(l!=null && l<LIM.sem) avisos.push(`<b>O ${esc(onde)} está quase cheio (${GBf(l)} livres).</b> A edição não começa com menos de ${GBf(LIM.sem)}.`);
+  else if(l!=null && l<LIM.pouco) avisos.push(`<b>Pouco espaço no ${esc(onde)}:</b> ${GBf(l)} livres.`);
+  if(!sit.externo) avisos.push(`Os bailes estão no <b>disco do Mac</b>. Para não encher o Mac durante o evento, use "Trocar" e escolha uma pasta no SSD externo.`);
+  else if(sit.mac_livre!=null && sit.mac_livre<LIM.pouco) avisos.push(`O <b>disco do Mac</b> está com ${GBf(sit.mac_livre)} livres: o Google Drive para computador usa esse disco para enviar os vídeos.`);
+  a.hidden = !avisos.length;
+  a.className = "aviso-pasta" + (l!=null && l<LIM.sem ? "" : " amarelo");
+  a.innerHTML = avisos.map(x=>`<span>${x}</span>`).join("");
+}
+setInterval(async()=>{ // percebe o SSD sendo desconectado ou reconectado e o espaço acabando
+  try{const sit=await api("/api/espaco"); mostrarEspaco(sit);
+      if(sit.desconectado!==PASTA_OFF) iniciar().catch(()=>{});}catch(e){}
+},20000);
+
 async function iniciar(){
   const d = await api("/api/inicio");
-  $("#txtPasta").textContent = d.pasta_bailes.replace(/^\/Users\/[^/]+/,"~");
+  $("#txtPasta").textContent = d.pasta_bailes.replace(/^\/Users\/[^/]+/,"~").replace(/^\/Volumes\//,"SSD: ");
+  if(d.pouco) LIM={pouco:d.pouco, sem:d.sem};
+  PASTA_OFF = !!(d.pasta && d.pasta.desconectado);
+  if(d.pasta) mostrarEspaco(d.pasta);
   const p = $("#pillHw");
   if(!d.ffmpeg){p.className="pill aviso";p.textContent="FFmpeg não encontrado"}
   else if(d.videotoolbox){p.className="pill ok";p.textContent="Usando o chip do Mac"}

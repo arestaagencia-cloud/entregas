@@ -413,6 +413,22 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   Medido no servidor de testes (4K HEVC 10 bits sintético com ruído, 4 s): rápido 13 s, alta 21 s (29 s com filtro),
   máxima 88 s. No Mac o "rápido" usa o chip de vídeo, então a diferença para Alta é maior (estimado 2 a 3x).
   Refazer vídeos já prontos = selecionar + "Refazer os que já estão prontos"; a cópia substitui o arquivo no Drive.
+- **Pasta dos bailes no SSD externo (14/12/2026, pedido da Aresta: o disco do Mac enchia em todo baile):** a pasta dos bailes
+  continua em "Pasta dos bailes: Trocar" (`config.json` → `pasta_bailes`), mas agora o editor sabe quando ela está num disco
+  externo (`/Volumes/<nome>`, `volume()`). Se o SSD não estiver conectado: NÃO volta sozinho para o disco do Mac e NÃO cria
+  pasta (antes o `makedirs` criava uma "/Volumes/<SSD>" falsa no disco interno); `pasta_bailes()` lança `PastaDesconectada`,
+  `/api/inicio` devolve `pasta.desconectado` e a tela mostra a faixa vermelha "O SSD ... não está conectado" com "Escolher
+  outra pasta". Ao lado do caminho aparece o espaço livre (`/api/espaco`, a cada 20 s, percebe SSD tirado/recolocado);
+  faixa amarela com menos de 30 GB livres (`POUCO_ESPACO`), com os bailes no disco do Mac, ou com o disco do Mac abaixo
+  de 30 GB (o Google Drive para computador usa esse disco); com menos de 6 GB (`SEM_ESPACO`) a edição não começa.
+  Recomendado: no Google Drive para computador, Preferências > engrenagem > "Diretório de arquivos armazenados em cache
+  local" apontando para o SSD. Em 14/12/2026 o Mac estava com 96% do disco ocupado (17 GB livres), 45 arquivos do
+  Tardezinha não tinham sido copiados para a pasta do Drive e 3 chegaram vazios na nuvem (P36, F59, F60).
+- **Arquivo vazio não vai à venda (14/12/2026):** `sincronizar-drive` v5 confere o tamanho real no Drive (pede 1 byte em
+  `drive.usercontent.google.com/download?...&confirm=t` com `Range: bytes=0-0`; 206 traz o total em Content-Range, 416 =
+  arquivo vazio) de todo número que ainda não está à venda com os mesmos arquivos. Menos de 200 KB = vazio: não publica e
+  some do `no_drive` (o Editor reenvia sozinho). Sem resposta = `sem_confirmar`, tenta na próxima rodada. Vídeo com
+  `ativo = false` nunca é reativado pela função (bloqueios manuais como Tardezinha 31 a 34 continuam valendo).
 - **Tela do iPad (27/11/2026):** iPad ao lado do telão para a pessoa achar o próprio vídeo. Página `Resources/ipad.html`
   servida pelo editor em `http://<ip do Mac>:8765/ipad` (servidor agora escuta em 0.0.0.0; rede local, ex.: hotspot do
   iPhone com Mac e iPad conectados, sem precisar de internet). Botão "Tela do iPad" no editor mostra o endereço + QR

@@ -265,11 +265,54 @@ def tem_bailes(pasta):
         return False
 
 
+def volume(caminho):
+    """Nome do disco externo (SSD) se o caminho está em /Volumes/<nome>, senão None (disco do Mac)."""
+    partes = os.path.normpath(caminho or "").split(os.sep)
+    return partes[2] if len(partes) > 2 and partes[1] == "Volumes" else None
+
+
+def desconectado(caminho):
+    """True se a pasta está num SSD/HD externo que não está conectado agora."""
+    v = volume(caminho)
+    return bool(v) and not os.path.ismount(os.path.join("/Volumes", v))
+
+
+def espaco(caminho):
+    """Espaço livre (bytes) no disco onde fica o caminho; None se não der para medir."""
+    try:
+        alvo = caminho
+        while alvo and not os.path.exists(alvo):
+            alvo = os.path.dirname(alvo)
+        return shutil.disk_usage(alvo or "/").free
+    except OSError:
+        return None
+
+
+GB = 1024 ** 3
+POUCO_ESPACO = 30 * GB      # aviso amarelo
+SEM_ESPACO = 6 * GB         # não começa a editar (um final 4K em Alta pode passar de 1 GB com os temporários)
+
+
+class PastaDesconectada(RuntimeError):
+    pass
+
+
+def situacao_pasta(caminho):
+    v = volume(caminho)
+    sit = {"caminho": caminho, "volume": v, "externo": bool(v), "desconectado": desconectado(caminho),
+           "livre": None, "mac_livre": espaco(HOME)}
+    if not sit["desconectado"]:
+        sit["livre"] = espaco(caminho)
+    return sit
+
+
 def config():
     c = ler_json(CONF, {})
     doc = os.path.join(HOME, "Documents", "Bailes")
-    # pasta padrão: Documentos/Bailes. Também corrige quem ficou em Filmes/Bailes vazia (versão anterior sem acesso)
-    if not c.get("pasta_bailes") or (not tem_bailes(c["pasta_bailes"]) and c["pasta_bailes"] != doc and tem_bailes(doc)):
+    # pasta padrão: Documentos/Bailes. Também corrige quem ficou em Filmes/Bailes vazia (versão anterior sem acesso).
+    # Pasta num SSD externo NUNCA é trocada sozinha: se o SSD não estiver conectado, o editor avisa e espera.
+    if not c.get("pasta_bailes") or (not volume(c["pasta_bailes"]) and not tem_bailes(c["pasta_bailes"])
+                                     and c["pasta_bailes"] != doc and tem_bailes(doc)):
         c["pasta_bailes"] = doc if (os.path.isdir(doc) or not os.path.isdir(os.path.join(HOME, "Movies", "Bailes"))) \
             else os.path.join(HOME, "Movies", "Bailes")
     return c
@@ -281,6 +324,9 @@ def salvar_config(c):
 
 def pasta_bailes():
     p = config()["pasta_bailes"]
+    if desconectado(p):
+        # sem isto o makedirs criaria uma pasta falsa "/Volumes/<SSD>" no disco do Mac e encheria o disco interno
+        raise PastaDesconectada('O SSD "%s" não está conectado. Conecte o SSD ou troque a pasta dos bailes.' % volume(p))
     os.makedirs(p, exist_ok=True)
     return p
 
@@ -760,6 +806,9 @@ def processar(j):
     j["duracao"] = inf["duracao"]
     j["num"] = numeracao(baile).get(j["arquivo"], j["num"])
     fazer = [s for s in j["saidas"] if j["refazer"] or not os.path.isfile(saida(baile, j["num"], s))]
+    livre = espaco(p["finais"])
+    if fazer and livre is not None and livre < SEM_ESPACO:
+        raise RuntimeError("Pouco espaço no disco dos bailes (%.1f GB livres). Libere espaço e tente de novo." % (livre / GB))
     if fazer:
         nomes = {"final": "final", "previa": "prévia"}
         j["estado"], j["etapa"], j["pct"] = "editando", "Editando " + " + ".join(nomes[s] for s in fazer), 0.0
@@ -1211,11 +1260,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.responder(200, {"ok": True})
             if u.path == "/api/inicio":
                 c = config()
-                bailes = listar_bailes()
+                sit = situacao_pasta(c["pasta_bailes"])
+                bailes = [] if sit["desconectado"] else listar_bailes()
                 atual = c.get("baile_atual") if c.get("baile_atual") in bailes else (bailes[0] if bailes else "")
-                return self.responder(200, {"pasta_bailes": c["pasta_bailes"], "bailes": bailes, "baile_atual": atual,
-                                            "ffmpeg": bool(FFMPEG and FFPROBE), "videotoolbox": VT,
-                                            "mac": EH_MAC})
+                return self.responder(200, {"pasta_bailes": c["pasta_bailes"], "pasta": sit, "bailes": bailes,
+                                            "baile_atual": atual, "ffmpeg": bool(FFMPEG and FFPROBE), "videotoolbox": VT,
+                                            "mac": EH_MAC, "pouco": POUCO_ESPACO, "sem": SEM_ESPACO})
+            if u.path == "/api/espaco":
+                return self.responder(200, situacao_pasta(config()["pasta_bailes"]))
             if u.path == "/api/baile":
                 return self.responder(200, estado_baile(q.get("nome", "")))
             if u.path == "/api/fila":
@@ -1304,7 +1356,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.responder(200, {"nome": nome})
             if u.path == "/api/trocar-pasta-bailes":
                 c = config()
-                novo = escolher_pasta("Escolha a pasta onde ficam os bailes", c["pasta_bailes"])
+                ini = c["pasta_bailes"] if not desconectado(c["pasta_bailes"]) else "/Volumes"
+                novo = escolher_pasta("Escolha a pasta onde ficam os bailes (no SSD externo, de preferência)", ini)
                 if novo:
                     c["pasta_bailes"] = novo
                     c["baile_atual"] = ""
