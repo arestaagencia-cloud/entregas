@@ -724,7 +724,7 @@ const INT = { slug: null, ev: null, lista: [] };
 const foneBR = (d) => { d = String(d || ""); const n = d.startsWith("55") ? d.slice(2) : d; return n.length >= 10 ? `(${n.slice(0, 2)}) ${n.slice(2, n.length - 4)}-${n.slice(-4)}` : d; };
 function msgInteressado(a) {
   const link = `${String(INT.ev.url_galeria || HUB_PUBLICO).replace(/\/+$/, "")}/`;
-  return `Oi, ${String(a.nome).split(" ")[0]}! Os vídeos do ${INT.ev.nome} chegaram: ${link}\n\nAche o seu pelo número, assista à prévia e garanta o seu vídeo completo. Se você comprou um código no baile, é só tocar em "Tenho um código".`;
+  return `Oi, ${String(a.nome).split(" ")[0]}! Como você está?\n\nVi que você demonstrou interesse em um vídeo do baile ${INT.ev.nome}. Passando para avisar que os vídeos já estão disponíveis no link: ${link}\n\nSe tiver qualquer dúvida, é só me chamar aqui, tá bom? Obrigado! \u2764\ufe0f`;
 }
 async function abrirInteressados(slug) {
   INT.slug = slug;
