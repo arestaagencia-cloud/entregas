@@ -2,7 +2,7 @@
 
 Uso: python3 gerar_bailes.py
 - docs/bailes/index.html          ← bailes_publico_template.html (Hub PÚBLICO dos bailes: lista as galerias, campo de código)
-  e a mesma página em <bailes>/index.html (repositório bailes = bailes.arestagencia.com.br; --site, padrão ../bailes)
+  e a mesma página em <bailes>/index.html (repositório bailes = bailes.arestagencia.com.br; --site, padrão ../bailes-site)
 - <hub>/operacao/bailes/index.html ← bailes_template.html  (Hub de Bailes INTERNO: métricas e códigos, login Google)
   mora no repositório hub (hub.arestagencia.com.br/operacao/bailes/); <hub> = --hub (padrão ../hub).
   docs/bailes/painel/ fica só como redirecionamento para lá.
@@ -44,7 +44,7 @@ print(DOCS / "index.html")
 
 # bailes.arestagencia.com.br: a mesma página pública, no repositório "bailes" (padrão ../bailes; --site <pasta>).
 # O <base> faz logos, galerias e imagens continuarem vindo de entregas.arestagencia.com.br/bailes/.
-SITE_BAILES = Path(sys.argv[sys.argv.index("--site") + 1]) if "--site" in sys.argv else RAIZ.parent / "bailes"
+SITE_BAILES = Path(sys.argv[sys.argv.index("--site") + 1]) if "--site" in sys.argv else RAIZ.parent / "bailes-site"
 if SITE_BAILES.is_dir():
     (SITE_BAILES / "index.html").write_text(publico.replace("<head>", f'<head>\n<base href="{SITE}/bailes/">', 1))
     (SITE_BAILES / "CNAME").write_text("bailes.arestagencia.com.br\n")
