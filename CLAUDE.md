@@ -513,7 +513,7 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   a galeria pergunta à função SQL pública `promocao_por_link(evento, token)` (só devolve qtd e preço de UM token, não lista) e
   abre direto o formulário; `criar-checkout` recebe `promo` e grava `pedidos.promocao_id`. Token errado ou desativado =
   aviso "Esta promoção não está mais disponível". Sem token, só vale `eventos.promo_*` (hoje nulo em todos).
-  Tardezinha: 2 por R$ 50 = token `725d00f244`; 3 por R$ 70 = token `2bf50e3fd8` (R$ 23,34 + 23,33 + 23,33).
+  Tardezinha: 2 por R$ 50 e 3 por R$ 70 (R$ 23,34 + 23,33 + 23,33). Tokens só no Supabase (`select token, qtd, preco_centavos from promocoes`), nunca neste repositório (é público).
   Nova oferta: `insert into promocoes (evento_id, token, qtd, preco_centavos) select id, substr(md5(random()::text),1,10), 3, 7000 from eventos where slug='...'`;
   desligar um link: `update promocoes set ativo = false where token = '...'`.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
