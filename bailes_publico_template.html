@@ -255,7 +255,8 @@
   </div>
 </section>
 
-<div class="resgate">
+<!-- Campo de código: escondido na página; só aparece quando alguém chega pelo QR do cartão (?codigo=), para mostrar o resultado -->
+<div class="resgate" id="resgate" hidden>
   <form id="fCod" novalidate>
     <div class="txt"><b>Comprou um código no baile?</b><span>Digite para ir direto à galeria do seu baile.</span></div>
     <input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" aria-label="Seu código">
@@ -397,7 +398,7 @@ $("#fCod").addEventListener("submit", (e) => { e.preventDefault(); usarCodigo(li
 
 carregar();
 const inicial = limpar(new URLSearchParams(location.search).get("codigo"));
-if (inicial) { $("#cod").value = ver(inicial); history.replaceState(null, "", location.pathname); usarCodigo(inicial); }
+if (inicial) { $("#resgate").hidden = false; $("#cod").value = ver(inicial); history.replaceState(null, "", location.pathname); usarCodigo(inicial); }
 </script>
 </body>
 </html>
