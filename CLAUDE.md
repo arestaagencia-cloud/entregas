@@ -508,6 +508,14 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   o 1º e, depois de cada resgate, oferece "Escolher o próximo vídeo". Métricas: o pedido do pacote fica fora (`painel-bailes`
   ignora `origem = pacote`) e a venda conta pelos códigos. Estorno do pacote cancela os códigos ainda não usados.
   Desligar: `update eventos set promo_qtd = null, promo_preco_centavos = null where slug = '...'`.
+  **Links privados (14/12/2026, pedido da Aresta: a faixa pública saiu do ar no mesmo dia; promoção só para quem pede):**
+  tabela `promocoes` (evento_id, token, qtd, preco_centavos, ativo; RLS sem políticas). Link = `<galeria>/?promo=<token>`:
+  a galeria pergunta à função SQL pública `promocao_por_link(evento, token)` (só devolve qtd e preço de UM token, não lista) e
+  abre direto o formulário; `criar-checkout` recebe `promo` e grava `pedidos.promocao_id`. Token errado ou desativado =
+  aviso "Esta promoção não está mais disponível". Sem token, só vale `eventos.promo_*` (hoje nulo em todos).
+  Tardezinha: 2 por R$ 50 = token `725d00f244`; 3 por R$ 70 = token `2bf50e3fd8` (R$ 23,34 + 23,33 + 23,33).
+  Nova oferta: `insert into promocoes (evento_id, token, qtd, preco_centavos) select id, substr(md5(random()::text),1,10), 3, 7000 from eventos where slug='...'`;
+  desligar um link: `update promocoes set ativo = false where token = '...'`.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.

@@ -646,7 +646,7 @@ function mostrarPix(d) {
     try {
       const r = await fetch(api("/functions/v1/criar-checkout"), {
         method: "POST", headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
-        body: JSON.stringify(d.pacote ? { pacote: true, evento: slug, nome: d.nome, email: d.email } : { video_id: d.video_id, nome: d.nome, email: d.email }),
+        body: JSON.stringify(d.pacote ? { pacote: true, evento: slug, promo: d.promo || undefined, nome: d.nome, email: d.email } : { video_id: d.video_id, nome: d.nome, email: d.email }),
       });
       const x = await r.json().catch(() => ({}));
       if (!r.ok || !x.url) throw new Error(x.erro || "Não foi possível abrir o pagamento.");
@@ -671,7 +671,7 @@ function mostrarPix(d) {
       if (x.status === "pago") { clearInterval(pixTimer); try { sessionStorage.removeItem(chavePix(d.pedido)); } catch {} acompanharPedido(d.pedido); return; }
       if (x.status === "recusado" || resta <= 0) {
         clearInterval(pixTimer); try { sessionStorage.removeItem(chavePix(d.pedido)); } catch {}
-        modoEstado(`<h3>Este Pix <em>expirou</em></h3><p>Nenhum valor foi cobrado. É só gerar um novo na galeria.</p><div class="btns"><a class="btn ouro" href="${location.pathname}${d.pacote ? "?promo=1" : `?v=${encodeURIComponent(d.codigo)}`}">Gerar um novo Pix</a></div>`);
+        modoEstado(`<h3>Este Pix <em>expirou</em></h3><p>Nenhum valor foi cobrado. É só gerar um novo na galeria.</p><div class="btns"><a class="btn ouro" href="${location.pathname}${d.pacote ? `?promo=${encodeURIComponent(d.promo || "1")}` : `?v=${encodeURIComponent(d.codigo)}`}">Gerar um novo Pix</a></div>`);
       }
     } catch {} finally { ocupado = false; }
   }, 1000);
@@ -682,23 +682,37 @@ const chavePacote = `pacote-${slug}`;
 function lerPacote() { try { return JSON.parse(localStorage.getItem(chavePacote) || "[]").filter((c) => /^[A-Z0-9]{8}$/.test(c)); } catch { return []; } }
 function guardarPacote(lista) { try { lista.length ? localStorage.setItem(chavePacote, JSON.stringify(lista)) : localStorage.removeItem(chavePacote); } catch {} }
 
-function temPromo() { return !!(evento && evento.promo_qtd && evento.promo_preco_centavos); }
+// PROMO = promoção do link privado (?promo=<token>, tabela promocoes) ou, sem link, a aberta do evento (eventos.promo_*)
+let PROMO = null;
+function temPromo() { return !!PROMO; }
+async function carregarPromo() {
+  const token = (params.get("promo") || "").trim();
+  if (token && token !== "1") {
+    try {
+      const r = await fetch(api("/rest/v1/rpc/promocao_por_link"), { method: "POST", headers: { apikey: CONFIG.chavePublica, "Content-Type": "application/json" }, body: JSON.stringify({ p_evento: slug, p_token: token }) });
+      const d = r.ok ? await r.json() : null;
+      if (d && d.qtd) PROMO = { qtd: d.qtd, preco: d.preco_centavos, token };
+    } catch {}
+    return;
+  }
+  if (evento && evento.promo_qtd && evento.promo_preco_centavos) PROMO = { qtd: evento.promo_qtd, preco: evento.promo_preco_centavos, token: "" };
+}
 function mostrarPromo() {
   const el = $("#promo");
   if (!temPromo() || !videos.length || SO_AVISE) { el.hidden = true; return; }
-  const q = evento.promo_qtd, cada = Math.floor(evento.promo_preco_centavos / q);
+  const q = PROMO.qtd, cada = Math.floor(PROMO.preco / q);
   el.hidden = false;
-  el.innerHTML = `<div><div><div class="tag">Promoção</div><h3>${q} vídeos por ${reais(evento.promo_preco_centavos)}</h3><p>Sai ${reais(cada)} cada. Você recebe ${q} códigos e escolhe os vídeos quando quiser.</p></div><span class="grow"></span><button class="btn ouro" type="button" id="promoBtn">Quero a promoção</button></div>`;
+  el.innerHTML = `<div><div><div class="tag">Promoção</div><h3>${q} vídeos por ${reais(PROMO.preco)}</h3><p>Sai ${reais(cada)} cada. Você recebe ${q} códigos e escolhe os vídeos quando quiser.</p></div><span class="grow"></span><button class="btn ouro" type="button" id="promoBtn">Quero a promoção</button></div>`;
   $("#promoBtn").addEventListener("click", abrirPromo);
 }
 
 function abrirPromo() {
   if (!temPromo()) return;
-  const q = evento.promo_qtd;
+  const q = PROMO.qtd;
   let s = {}; try { s = JSON.parse(localStorage.getItem("comprador") || "{}"); } catch {}
   modoEstado(`
     <div class="k">Promoção</div>
-    <h3>${esc(q)} vídeos por <em>${reais(evento.promo_preco_centavos)}</em></h3>
+    <h3>${esc(q)} vídeos por <em>${reais(PROMO.preco)}</em></h3>
     <p>Você recebe ${esc(q)} códigos na hora, aqui e no seu e-mail. Depois é só abrir cada vídeo na galeria e tocar em <b>Resgatar</b>.</p>
     <form class="form" id="fPromo" novalidate>
       <label for="pNome">Seu nome</label>
@@ -731,7 +745,7 @@ async function pagarPacote(metodo) {
     const r = await fetch(api("/functions/v1/criar-checkout"), {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
-      body: JSON.stringify({ pacote: true, evento: slug, nome, email, ...(metodo === "pix" ? { metodo: "pix" } : {}) }),
+      body: JSON.stringify({ pacote: true, evento: slug, promo: PROMO.token || undefined, nome, email, ...(metodo === "pix" ? { metodo: "pix" } : {}) }),
     });
     const d = await r.json().catch(() => ({}));
     if (metodo !== "pix") {
@@ -740,7 +754,7 @@ async function pagarPacote(metodo) {
       return;
     }
     if (!r.ok || !d.pix) throw new Error(d.erro || "Não foi possível gerar o Pix.");
-    const dados = { ...d, pacote: true, nome, email };
+    const dados = { ...d, pacote: true, promo: PROMO.token, nome, email };
     try { sessionStorage.setItem(chavePix(d.pedido), JSON.stringify(dados)); } catch {}
     history.replaceState(null, "", `${location.pathname}?pedido=${d.pedido}`);
     mostrarPix(dados);
@@ -1103,10 +1117,13 @@ if (baixar && /^[0-9a-f]{64}$/.test(baixar)) {
   if (pix && new Date(pix.pix.expira_em).getTime() > Date.now()) mostrarPix(pix); // recarregou a página no meio do Pix
   else acompanharPedido(pedido);
 } else {
-  carregarGaleria().then(() => {
+  carregarGaleria().then(async () => {
     if (!evento) return;
-    prepararAvise(); prepararCodigo(); mostrarPromo();
-    if (params.get("promo") && temPromo() && videos.length && !SO_AVISE) abrirPromo();
+    prepararAvise(); prepararCodigo();
+    await carregarPromo();
+    if (PROMO && PROMO.token) { if (videos.length && !SO_AVISE) abrirPromo(); }
+    else { mostrarPromo(); if (params.get("promo") && temPromo() && videos.length && !SO_AVISE) abrirPromo(); }
+    if (params.get("promo") && !PROMO) avisoCodigo(`<span>Esta promoção não está mais disponível. Você ainda pode comprar cada vídeo separado ou falar com a gente.</span><span class="grow"></span><a class="btn sec" href="${CONFIG.whatsapp}" target="_blank" rel="noopener">Falar no WhatsApp</a>`);
     const v = (params.get("v") || "").replace(/\D/g, "").slice(0, 4);
     if (v && !SO_AVISE) { pedirVideo = v.padStart(2, "0"); abrirPedido(true); }
   });
