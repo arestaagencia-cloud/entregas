@@ -219,6 +219,8 @@
   .bailes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .baile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,border-color .2s}
   .baile:hover{transform:translateY(-3px);border-color:#3a3a3a}
+  .baile.fechado .mos{filter:grayscale(.55) brightness(.75)}
+  .baile.fechado .ver{color:var(--muted)}
   .capa{position:relative;aspect-ratio:4/3;background:var(--accent-dark);overflow:hidden}
   .capa .mos{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
   .capa .mos i{background:var(--accent-dark) center/cover no-repeat}
@@ -272,13 +274,13 @@
 <a class="wa-fab" href="https://wa.me/5561991283546?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20dos%20bailes." target="_blank" rel="noopener" aria-label="Falar com a ArestAgência no WhatsApp" title="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.6-2.3-1.2-3.2-2.7-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script>
-// Hub público dos bailes: lista os bailes com galeria aberta (mais recentes primeiro) e leva o código à galeria certa.
+// Hub público dos bailes: lista todos os bailes já cobertos (mais recentes primeiro; encerrados levam ao WhatsApp) e leva o código à galeria certa.
 const CONFIG = {
   supabaseUrl: "https://jlogxdjttufiiikiezfe.supabase.co",
   chavePublica: "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR",
   whatsapp: "https://wa.me/5561991283546",
 };
-const GALERIAS = {"dancecom": {"pasta": "dancecom", "logo": "/bailes/dancecom/logo-cliente.png"}, "tardezinha": {"pasta": "tardezinha", "logo": null}, "da-lhe-samba": {"pasta": "idalhesamba", "logo": "/bailes/idalhesamba/logo-cliente.png"}}; // de bailes.json (gerado por gerar_bailes.py): evento -> pasta e logo do parceiro
+const GALERIAS = {"dancecom": {"pasta": "dancecom", "logo": "/bailes/dancecom/logo-cliente.png"}, "tardezinha": {"pasta": "tardezinha", "logo": "/bailes/tardezinha/logo-cliente.png"}, "da-lhe-samba": {"pasta": "idalhesamba", "logo": "/bailes/idalhesamba/logo-cliente.png"}}; // de bailes.json (gerado por gerar_bailes.py): evento -> pasta e logo do parceiro
 
 const $ = (s) => document.querySelector(s);
 const api = (p) => `${CONFIG.supabaseUrl}${p}`;
@@ -294,7 +296,7 @@ function dataLonga(d) {
   const [a, m, dia] = d.split("-").map(Number);
   return new Date(a, m - 1, dia).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 }
-const linkBaile = (e) => e.url_galeria || (GALERIAS[e.slug] ? `/bailes/${GALERIAS[e.slug].pasta}/` : "#");
+const linkBaile = (e) => (e.url_galeria ? e.url_galeria.replace(/\/*$/, "/") : "") || (GALERIAS[e.slug] ? `/bailes/${GALERIAS[e.slug].pasta}/` : "#");
 
 let eventos = [], videos = [];
 
@@ -324,24 +326,33 @@ function montarMosaico() {
 }
 
 function card(e) {
-  const vs = videos.filter((v) => v.evento_id === e.id);
   const g = GALERIAS[e.slug] || {};
-  const capa = vs.length
-    ? `<div class="mos">${vs.slice(0, 6).map((v) => `<i style="background-image:url('${capaUrl(v.id, 300)}')"></i>`).join("")}</div>`
+  const n = e.videos || 0, fechado = !e.aberto;
+  const capa = e.capas.length
+    ? `<div class="mos">${e.capas.slice(0, 6).map((id) => `<i style="background-image:url('${capaUrl(id, 300)}')"></i>`).join("")}</div>`
     : `<div class="ph"></div>`;
-  return `<a class="baile" href="${esc(linkBaile(e))}">
+  const selo = fechado ? "Vendas encerradas" : n ? `${n} ${n === 1 ? "vídeo" : "vídeos"}` : "Vídeos em breve";
+  const href = fechado
+    ? `${CONFIG.whatsapp}?text=${encodeURIComponent(`Olá! Estive no baile ${e.nome} e queria o meu vídeo.`)}`
+    : linkBaile(e);
+  return `<a class="baile${fechado ? " fechado" : ""}" href="${esc(href)}"${fechado ? ' target="_blank" rel="noopener"' : ""}>
     <div class="capa">${capa}${g.logo ? `<img class="logo" src="${esc(g.logo)}" alt="">` : ""}
-      <span class="selo">${vs.length ? `${vs.length} ${vs.length === 1 ? "vídeo" : "vídeos"}` : "Vídeos em breve"}</span></div>
+      <span class="selo">${selo}</span></div>
     <div class="info"><span class="k">${esc(dataLonga(e.data))}${e.local ? ` · ${esc(e.local)}` : ""}</span><h3>${esc(e.nome)}</h3>
-      <span class="ver">Ver os vídeos →</span></div></a>`;
+      <span class="ver">${fechado ? "Quer o seu vídeo? Fale com a gente →" : "Ver os vídeos →"}</span></div></a>`;
 }
 
 async function carregar() {
   try {
-    eventos = await rest("eventos?aberto=eq.true&select=id,slug,nome,data,local,url_galeria&order=data.desc.nullslast");
-    videos = eventos.length ? await rest("videos?select=id,evento_id&order=ordem.asc,codigo.asc") : [];
+    // todos os bailes já cobertos (abertos e encerrados), mais recentes primeiro
+    const r = await fetch(api("/rest/v1/rpc/bailes_publicos"), { method: "POST", headers: { apikey: CONFIG.chavePublica, "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok) throw new Error(`Erro ${r.status}`);
+    eventos = await r.json();
+    // vídeos intercalados por baile, para o mosaico do topo
+    videos = [];
+    for (let i = 0; i < 24; i++) for (const e of eventos) if (e.capas[i]) videos.push({ id: e.capas[i], evento_id: e.id });
     montarMosaico();
-    if (!eventos.length) { $("#lista").innerHTML = `<div class="empty">Nenhum baile com vídeos no momento.</div>`; return; }
+    if (!eventos.length) { $("#lista").innerHTML = `<div class="empty">Nenhum baile por aqui ainda.</div>`; return; }
     // mais recentes primeiro, separados por ano
     const anos = [...new Set(eventos.map((e) => (e.data || "").slice(0, 4) || "Outros"))];
     $("#lista").innerHTML = anos.map((a) => {

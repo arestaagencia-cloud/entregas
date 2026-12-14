@@ -273,7 +273,9 @@ Igual ao painel `/bailes/painel/`: **Inter Tight em tudo** (títulos 700 em caix
 
 ## Hub de Bailes (desde 24/11/2026)
 Duas páginas, geradas por `python3 gerar_bailes.py`:
-- **Pública `/bailes/`** (`bailes_publico_template.html`): mosaico, bailes com galeria aberta (`eventos.aberto`) do mais
+- **Pública `/bailes/`** (`bailes_publico_template.html`): mosaico, TODOS os bailes já cobertos (desde 14/12/2026, pela
+  função SQL `bailes_publicos()`, security definer, ignora slugs com "teste"; encerrados aparecem com selo "Vendas encerradas"
+  e o card abre o WhatsApp com mensagem pronta) do mais
   recente ao mais antigo, separados por ano; cada card abre a galeria do baile (`eventos.url_galeria`), com o logo do
   parceiro (de `bailes.json`). Campo "Comprou um código no baile?" (e `?codigo=` do QR): confere o código e leva à
   galeria do baile para o qual ele foi vendido. **Sem nenhuma métrica.**
@@ -486,12 +488,16 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   galeria `/bailes/tardezinha/`, vídeo e código a R$ 30 (teste de preço). Drive: "Bailes Dança de Salão / Tardezinha -
   13/12/26" com Prévias `1Pbd5KUTtS_rGx0wueGfLeD88xKpgyPjb`, Finais `1piH7eBBFudljME3v_qNZLYYYRRs0gtj3`, Capas
   `1ZMslrDxBA9DN4vhlXJymn5GOv5i6kUvV`. Logo do parceiro ainda não chegou (entrar em `bailes.json` → `parceiro` quando vier).
+  Logo do parceiro: Lá na Dança (o local), branca, desde 14/12/2026.
   O repo `arestaagencia-cloud/videos` (redirecionamento de videos.arestagencia.com.br) foi apagado em dez/2026; nada
   dependia dele. Falta tirar o CNAME `videos` do DNS no registro.br.
 - **Dance.com (cadastrado em 12/12/2026, no próprio dia):** evento `dancecom`, galeria `/bailes/dancecom/`, R$ 30 (vídeo e
   código, igual ao Tardezinha), sem local cadastrado. Logo branco feito do JPG colorido que a Aresta mandou
   (`docs/bailes/dancecom/logo-cliente.png`). Drive "Bailes Dança de Salão / Dance.com - 12/12/26": Prévias
   `1fSeHIba6oT6Bz19EKz4zPNfV20CHv5dk`, Finais `1qUR7blSD5ZVk56xefnM9JM26G25t3UBC`, Capas `1pzoy7KqjIBVExDwFXEU07Q46iJBLdR7a`.
+- **bailes.arestagencia.com.br (pedido em 14/12/2026):** mesma página pública, gerada por `gerar_bailes.py` em `../bailes`
+  (repo `arestaagencia-cloud/bailes`, GitHub Pages na raiz, CNAME) com `<base href="https://entregas.arestagencia.com.br/bailes/">`;
+  galerias, logos e QR dos cartões continuam em entregas. DNS: CNAME `bailes` → `arestaagencia-cloud.github.io` no registro.br.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.

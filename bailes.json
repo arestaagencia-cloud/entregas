@@ -10,7 +10,11 @@
     },
     {
       "pasta": "tardezinha",
-      "evento": "tardezinha"
+      "evento": "tardezinha",
+      "parceiro": {
+        "nome": "Lá na Dança",
+        "logo": "logo-cliente.png"
+      }
     },
     {
       "pasta": "idalhesamba",
