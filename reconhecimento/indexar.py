@@ -22,7 +22,7 @@ def rest(caminho):
 def baixar(fid, dest):
     """Baixa o Final. Se o Google devolver uma página (limite de downloads etc.), registra o aviso e espera mais a cada tentativa."""
     url = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
-    for i, espera in enumerate([0, 20, 60, 150, 300]):
+    for i, espera in enumerate([0, 20, 60]):
         time.sleep(espera)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ArestAgencia-rostos"})
@@ -105,14 +105,20 @@ def main(evento):
             arqs[ativos[int(m.group(1))]] = f["id"]
     print(f"{evento}: {len(arqs)} vídeos à venda com Final no Drive", flush=True)
     r = Rosto()
-    E, C, ok = [], [], []
+    E, C, ok, seguidas = [], [], [], 0
     with tempfile.TemporaryDirectory() as tmp:
         for cod in sorted(arqs, key=int):
             t0 = time.time()
             dest = os.path.join(tmp, "v.mp4")
             if not baixar(arqs[cod], dest):
                 print(f"  {cod}: não consegui baixar, pulando", flush=True)
+                seguidas += 1
+                if seguidas >= 3:
+                    # o Drive está recusando este robô (limite de downloads): para já e tenta na próxima rodada
+                    print(f"ATENÇÃO: o Drive recusou 3 downloads seguidos; o banco de {evento} NÃO foi alterado.", flush=True)
+                    return
                 continue
+            seguidas = 0
             ok.append(cod)
             time.sleep(2)
             crops = []
