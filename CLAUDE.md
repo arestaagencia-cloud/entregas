@@ -308,6 +308,11 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   para fundo #0f0f0f, rótulo no fim da linha e dica ao passar o mouse). **Observações** em cada card (`blocoObs()`):
   texto livre salvo na tabela privada `eventos_obs` (evento_id, texto, atualizado_em/por; RLS sem políticas) pela ação
   `obs` da `codigos-admin`; `painel-bailes` devolve `obs` por baile. Nada disso vai para a página pública.
+- **Coberturas resumidas (15/12/2026, pedido da Aresta):** cada card de baile tem a MESMA capa do hub público (mosaico 3x2
+  das capas dos vídeos, de `bailes_publicos()`, + logo do parceiro no centro; `carregarCapas()`/`capaMos()`). Chave
+  "Dados detalhados" no título da seção (`#tglDados`, guardada no navegador em `bailes-detalhes`; padrão DESLIGADA = resumo):
+  resumo mostra capa, data · local, nome, os 4 números e Abrir galeria / Copiar link / Interessados; ligada mostra também
+  os detalhes, Vendas, Cortesias e Observações. O selo "Galeria aberta" saiu do topo do card e virou a linha "Galeria" nos detalhes.
 - **Números ao vivo:** função `painel-bailes` do Supabase (projeto `arestagencia-bailes`, id `jlogxdjttufiiikiezfe`).
   A página manda o token Google no cabeçalho `x-google-token`; a função só responde se essa conta abre a
   "Chave do Hub" no Drive (mesmo controle de acesso do HUB). Devolve totais e, por baile: vídeos publicados,

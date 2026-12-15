@@ -131,7 +131,22 @@
   /* cards de baile */
   .bailes{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
   .baile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  /* capa do card = a mesma do hub público dos bailes (mosaico das capas dos vídeos + logo do parceiro) */
+  .baile .capa{position:relative;aspect-ratio:4/3;background:#181614;overflow:hidden}
+  .baile .capa .mos{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .baile .capa .mos i{background:#181614 center/cover no-repeat}
+  .baile .capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,4,.15) 0%,rgba(4,4,4,.35) 55%,rgba(4,4,4,.85) 100%)}
+  .baile .capa .logo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2;max-width:46%;max-height:46%;object-fit:contain}
   .baile-h{padding:20px 20px 0;display:flex;align-items:flex-start;gap:14px}
+  /* Coberturas: resumo (padrão) x dados detalhados */
+  .tgl{display:inline-flex;align-items:center;gap:10px;background:none;border:0;color:var(--ink-2);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;min-height:44px}
+  .tgl .tr{position:relative;width:40px;height:22px;border-radius:999px;background:var(--line-2,#2a2a2a);transition:background .2s;flex:none}
+  .tgl .tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+  .tgl[aria-checked="true"] .tr{background:var(--gold)}
+  .tgl[aria-checked="true"] .tr::after{transform:translateX(18px)}
+  .tgl:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+  .bailes.resumo .det,.bailes.resumo details.mais,.bailes.resumo .obs-prev{display:none}
+  .bailes.resumo .baile-f{padding-top:18px}
   .baile-h .tx{flex:1;min-width:0}
   .baile-h .logo-ev{flex:none;max-width:110px;max-height:52px;width:auto;height:auto;object-fit:contain;opacity:.92}
   .baile-h .k{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
@@ -287,8 +302,8 @@
   <div id="avisos"></div>
 
   <section class="secao">
-    <div class="sec-h"><h3>Coberturas</h3><span id="nBailes"></span></div>
-    <div class="bailes" id="lista"></div>
+    <div class="sec-h"><div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><h3>Coberturas</h3><span id="nBailes"></span></div><button class="tgl" id="tglDados" type="button" role="switch" aria-checked="false"><span class="tr"></span>Dados detalhados</button></div>
+    <div class="bailes resumo" id="lista"></div>
   </section>
   <section class="secao">
     <div class="sec-h"><h3>Desempenho por baile</h3></div>
@@ -498,6 +513,28 @@ async function mosaico() {
   }
 }
 
+// Capas dos cards: as mesmas do hub público (função bailes_publicos(): até 6 capas por baile, mosaico 3x2)
+let CAPAS = null;
+const capaMos = (slug) => { const c = CAPAS && CAPAS[slug]; return c && c.length ? `<div class="mos">${c.slice(0, 6).map((id) => `<i style="background-image:url('${SUPA.url}/functions/v1/capa?v=${encodeURIComponent(id)}&w=300')"></i>`).join("")}</div>` : ""; };
+async function carregarCapas() {
+  if (CAPAS) return;
+  try {
+    const r = await fetch(`${SUPA.url}/rest/v1/rpc/bailes_publicos`, { method: "POST", headers: { apikey: SUPA.chave, "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok) return;
+    CAPAS = {}; for (const e of await r.json()) CAPAS[e.slug] = e.capas || [];
+  } catch { return; }
+  document.querySelectorAll("[data-capa]").forEach((el) => { if (!el.querySelector(".mos")) el.insertAdjacentHTML("afterbegin", capaMos(el.dataset.capa)); });
+}
+// Dados detalhados liga/desliga (guardado no navegador); padrão = resumo
+let DETALHES = false;
+try { DETALHES = localStorage.getItem("bailes-detalhes") === "1"; } catch {}
+function aplicarDetalhes() {
+  $("#lista").classList.toggle("resumo", !DETALHES);
+  $("#tglDados").setAttribute("aria-checked", DETALHES ? "true" : "false");
+}
+$("#tglDados").onclick = () => { DETALHES = !DETALHES; try { localStorage.setItem("bailes-detalhes", DETALHES ? "1" : "0"); } catch {} aplicarDetalhes(); };
+aplicarDetalhes();
+
 function desenhar() {
   $("#carregando").hidden = true; $("#topo").hidden = false; $("#app").hidden = false;
   mosaico();
@@ -519,6 +556,7 @@ function desenhar() {
   ritmo();
   resumoCodigos();
   $("#lista").innerHTML = B.length ? B.map(card).join("") : `<div class="vazio">Nenhum baile cadastrado ainda.</div>`;
+  carregarCapas();
 }
 
 function barras() {
@@ -638,10 +676,11 @@ function card(b) {
   const metodo = b.pix + b.cartao + (b.dinheiro || 0);
   const maxDia = Math.max(1, ...b.por_dia.map((d) => d.n));
   return `<article class="baile">
+    <div class="capa" data-capa="${esc(b.slug)}">${capaMos(b.slug)}${LOGOS[b.slug] ? `<img class="logo" src="${esc(LOGOS[b.slug])}" alt="${esc(b.nome)}" loading="lazy">` : ""}</div>
     <div class="baile-h"><div class="tx">
-      <div class="k">${dataBR(b.data)}${b.local ? ` · ${esc(b.local)}` : ""} <span class="st ${b.aberto ? "" : "fechado"}"><i></i>${b.aberto ? "Galeria aberta" : "Galeria fechada"}</span></div>
+      <div class="k">${dataBR(b.data)}${b.local ? ` · ${esc(b.local)}` : ""}</div>
       <h4>${esc(b.nome)}</h4>
-    </div>${LOGOS[b.slug] ? `<img class="logo-ev" src="${esc(LOGOS[b.slug])}" alt="${esc(b.nome)}" loading="lazy">` : ""}</div>
+    </div></div>
     <div class="nums">
       <div><span>Vídeos</span><b>${num(b.videos)}</b></div>
       <div><span>Vendas</span><b>${num(b.vendas)}</b></div>
@@ -649,6 +688,7 @@ function card(b) {
       <div><span>Vendidos</span><b>${conv}%</b></div>
     </div>
     <div class="det">
+      <div class="linha"><span>Galeria</span><b><span class="st ${b.aberto ? "" : "fechado"}"><i></i>${b.aberto ? "Aberta" : "Fechada"}</span></b></div>
       <div><div class="linha"><span>Vídeos vendidos</span><b>${num(b.videos_vendidos)} de ${num(b.videos)}</b></div><div class="prog"><i style="width:${conv}%"></i></div></div>
       ${metodo ? `<div><div class="linha"><span>Forma de pagamento</span><b>${pct(b.pix, metodo)}% Pix</b></div>
         <div class="mix"><i class="pix" style="width:${pct(b.pix, metodo)}%"></i><i class="car" style="width:${pct(b.cartao, metodo)}%"></i>${b.dinheiro ? `<i style="background:#3d3735;width:${pct(b.dinheiro, metodo)}%"></i>` : ""}</div>
