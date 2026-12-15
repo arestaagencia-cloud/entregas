@@ -716,6 +716,52 @@ def achar_chrome():
     return ""
 
 
+class ProcPid:
+    """Processo do Chrome aberto pelo "open" do Mac (não é filho do editor): mesmo jeito de usar que o Popen."""
+    def __init__(self, pid):
+        self.pid = pid
+
+    def poll(self):
+        try:
+            os.kill(self.pid, 0)
+            return None
+        except OSError:
+            return 0
+
+    def terminate(self):
+        try:
+            os.kill(self.pid, signal.SIGTERM)
+        except OSError:
+            pass
+
+    def kill(self):
+        try:
+            os.kill(self.pid, signal.SIGKILL)
+        except OSError:
+            pass
+
+    def wait(self, limite=None):
+        fim = time.time() + (limite or 30)
+        while time.time() < fim:
+            if self.poll() is not None:
+                return 0
+            time.sleep(0.2)
+        raise subprocess.TimeoutExpired("chrome", limite)
+
+
+def pid_chrome(perfil):
+    """PID do processo principal do Chrome do telão (o que tem o perfil do telão e não é Helper)."""
+    try:
+        r = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True, timeout=5)
+    except Exception:
+        return None
+    for linha in r.stdout.splitlines():
+        partes = linha.strip().split(None, 1)
+        if len(partes) == 2 and ("--user-data-dir=" + perfil) in partes[1] and "Helper" not in partes[1]:
+            return int(partes[0])
+    return None
+
+
 def telao_vivo():
     p = TELAO["proc"]
     rodando = p is not None and p.poll() is None
@@ -737,6 +783,17 @@ def fechar_telao():
                     except Exception:
                         pass
             TELAO[k] = None
+        # Chrome do telão que ficou aberto de uma tentativa anterior (ex.: preso atrás de um aviso do Mac)
+        if EH_MAC:
+            for _ in range(10):
+                pid = pid_chrome(os.path.join(CONF_DIR, "Telao"))
+                if not pid:
+                    break
+                try:
+                    os.kill(pid, signal.SIGTERM)
+                except OSError:
+                    break
+                time.sleep(0.5)
         TELAO.update(tela=None, status={}, visto=0.0, fechado_em=time.time())
 
 
@@ -752,14 +809,39 @@ def abrir_telao(tela_id, baile):
     url = "http://127.0.0.1:%d/telao?modo=tela&baile=%s" % (porta, quote(baile))
     perfil = os.path.join(CONF_DIR, "Telao")
     os.makedirs(perfil, exist_ok=True)
-    cmd = [chrome, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check", "--disable-sync",
-           "--autoplay-policy=no-user-gesture-required", "--disable-session-crashed-bubble",
-           "--hide-crash-restore-bubble", "--noerrdialogs", "--disable-translate", "--disable-features=Translate",
-           "--window-position=%d,%d" % (t["left"], t["top"]), "--window-size=%d,%d" % (t["w"], t["h"]),
-           "--kiosk", "--app=" + url]
+    flags = ["--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check", "--disable-sync",
+             "--use-mock-keychain", "--disable-search-engine-choice-screen", "--disable-default-apps",
+             "--autoplay-policy=no-user-gesture-required", "--disable-session-crashed-bubble",
+             "--hide-crash-restore-bubble", "--noerrdialogs", "--disable-translate", "--disable-features=Translate",
+             "--window-position=%d,%d" % (t["left"], t["top"]), "--window-size=%d,%d" % (t["w"], t["h"]),
+             "--kiosk", "--app=" + url]
+    app = chrome.split("/Contents/MacOS/")[0] if "/Contents/MacOS/" in chrome else ""
     with TRAVA_TELAO:
-        TELAO["proc"] = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                         stderr=subprocess.DEVNULL, start_new_session=True)
+        if EH_MAC and app.endswith(".app") and not os.environ.get("EDITOR_CHROME"):
+            # abre pelo caminho normal do Mac (LaunchServices), igual à janela do editor: rodar o binário do Chrome
+            # direto fazia o Mac mostrar um aviso e o telão não abria (15/12/2026). --use-mock-keychain: o perfil novo
+            # não pede acesso às Chaves. As mensagens do Chrome vão para "Editor de Bailes - telão.log".
+            logc = os.path.join(HOME, "Library", "Logs", "Editor de Bailes - telão.log")
+            with open(logc, "a") as f:
+                f.write("--- %s abrindo em %s ---\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), t["nome"]))
+            r = subprocess.run(["open", "-n", "-a", app, "--stdout", logc, "--stderr", logc, "--args"] + flags,
+                               capture_output=True, text=True, timeout=20)
+            if r.returncode != 0:
+                registrar("open do telão falhou: %s" % (r.stderr or r.stdout).strip())
+                raise RuntimeError("O Mac não deixou abrir o Chrome do telão: %s" % (r.stderr or r.stdout).strip()[:200])
+            pid = None
+            for _ in range(40):
+                pid = pid_chrome(perfil)
+                if pid:
+                    break
+                time.sleep(0.25)
+            if not pid:
+                registrar("telão: o Chrome não ficou aberto (veja Editor de Bailes - telão.log)")
+                raise RuntimeError("O Chrome do telão não ficou aberto. Se apareceu um aviso do Mac, permita e tente de novo.")
+            TELAO["proc"] = ProcPid(pid)
+        else:
+            TELAO["proc"] = subprocess.Popen([chrome] + flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL, start_new_session=True)
         # a tela não apaga nem o Mac dorme enquanto o telão estiver aberto
         if EH_MAC and shutil.which("caffeinate"):
             TELAO["cafe"] = subprocess.Popen(["caffeinate", "-dims", "-w", str(TELAO["proc"].pid)],

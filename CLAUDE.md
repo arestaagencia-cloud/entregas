@@ -483,6 +483,11 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   Avisos: só uma tela, tela do editor escolhida, telão sem responder, janela aberta na tela errada (8 s depois).
   Testado no Linux com telas simuladas (`EDITOR_TELAS_TESTE`, `EDITOR_CHROME`); a leitura das telas e o `--kiosk`
   na TV só dá para conferir no Mac com a TV ligada.
+  **Aviso do Mac na 1ª tentativa (15/12/2026):** rodar o binário do Chrome direto pelo servidor fazia o Mac mostrar um
+  aviso e o telão não abria. Agora abre pelo `open -n -a "Google Chrome" --args ...` (como a janela do editor) com
+  `--use-mock-keychain` (perfil novo sem pedir as Chaves); o PID vem de `pid_chrome()` (ps, perfil Telao, sem Helper) e
+  `ProcPid` faz o papel do Popen. Mensagens do Chrome em `~/Library/Logs/Editor de Bailes - telão.log`. Fechar/abrir
+  também mata Chrome do telão que ficou aberto de tentativa anterior.
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
