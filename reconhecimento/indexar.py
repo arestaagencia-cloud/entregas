@@ -1,0 +1,113 @@
+"""Monta o banco de rostos de um baile: lê os Finais no Drive (pasta pública), tira um quadro a cada 1,5 s,
+acha os rostos, descarta os de baixa qualidade e grava as assinaturas no Supabase (função rostos-gravar).
+Uso (no GitHub Actions): ID_TOKEN=<token Google> python indexar.py <slug-do-baile>"""
+import json, os, re, subprocess, sys, tempfile, time, urllib.request
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from atualizar_painel import listar_publico  # noqa: E402
+from rosto import Rosto  # noqa: E402
+
+SUPA = "https://jlogxdjttufiiikiezfe.supabase.co"
+CHAVE = "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR"
+PASSO, MARGEM, MIN_LADO = 1.5, 2.5, 36
+
+
+def rest(caminho):
+    req = urllib.request.Request(f"{SUPA}/rest/v1/{caminho}", headers={"apikey": CHAVE, "Authorization": f"Bearer {CHAVE}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())
+
+
+def baixar(fid, dest):
+    url = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
+    for i in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ArestAgencia-rostos"})
+            with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b)
+            if os.path.getsize(dest) > 200_000:
+                return True
+        except Exception as e:  # noqa: BLE001
+            print("  tentativa", i + 1, "falhou:", e, flush=True)
+        time.sleep(3 * (i + 1))
+    return False
+
+
+def quadros(arq):
+    info = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                    "stream=width,height:format=duration", "-of", "json", arq])
+    d = json.loads(info)
+    w, h = d["streams"][0]["width"], d["streams"][0]["height"]
+    dur = float(d["format"]["duration"])
+    W, H = (720, 1280) if h >= w else (1280, 720)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(MARGEM), "-t", str(max(1, dur - 2 * MARGEM)), "-i", arq,
+                          "-vf", f"fps=1/{PASSO},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+                         stdout=subprocess.PIPE)
+    while True:
+        buf = p.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3:
+            break
+        yield np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+    p.stdout.close()
+    p.wait()
+
+
+def gravar(evento, itens, substituir):
+    corpo = json.dumps({"evento": evento, "substituir": substituir, "itens": itens}).encode()
+    req = urllib.request.Request(f"{SUPA}/functions/v1/rostos-gravar", data=corpo, method="POST", headers={
+        "Authorization": f"Bearer {os.environ['ID_TOKEN']}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read())
+
+
+def main(evento):
+    ev = rest(f"eventos?slug=eq.{evento}&select=id,drive_finais")
+    if not ev or not ev[0].get("drive_finais"):
+        sys.exit(f"Baile {evento} sem pasta de Finais cadastrada")
+    ativos = {int(v["codigo"]): v["codigo"] for v in rest(f"videos?evento_id=eq.{ev[0]['id']}&ativo=eq.true&select=codigo")
+              if str(v["codigo"]).isdigit()}
+    arqs = {}
+    for f in listar_publico(ev[0]["drive_finais"]):
+        m = re.search(r"(\d+)\s*\.(mp4|mov|m4v)$", f["nome"], re.I)
+        if not f["pasta"] and f["nome"].upper().startswith("F") and m and int(m.group(1)) in ativos:
+            arqs[ativos[int(m.group(1))]] = f["id"]
+    print(f"{evento}: {len(arqs)} vídeos à venda com Final no Drive", flush=True)
+    r = Rosto()
+    E, C = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        for cod in sorted(arqs, key=int):
+            t0 = time.time()
+            dest = os.path.join(tmp, "v.mp4")
+            if not baixar(arqs[cod], dest):
+                print(f"  {cod}: não consegui baixar, pulando", flush=True)
+                continue
+            crops = []
+            for img in quadros(dest):
+                crops += [r.alinhar(img, f) for f in r.detectar(img) if f[2] >= MIN_LADO]
+            os.remove(dest)
+            v = r.vetores(crops)
+            E.append(v); C += [cod] * len(v)
+            print(f"  {cod}: {len(v)} rostos ({time.time() - t0:.0f} s)", flush=True)
+    if not C:
+        sys.exit("Nenhum rosto encontrado")
+    E = np.concatenate(E); C = np.array(C)
+    # rostos "coringa" (perfil, cabelo na frente, desfocados) batem fraco com muitos vídeos: saem do banco
+    S = E @ E.T
+    lim = max(6, round(0.18 * len(arqs)))
+    coringa = np.array([len(set(C[(S[i] >= 0.3) & (C != C[i])])) >= lim for i in range(len(E))])
+    E, C = E[~coringa], C[~coringa]
+    print(f"rostos: {len(C)} mantidos, {int(coringa.sum())} descartados (limite {lim} vídeos)", flush=True)
+    itens = [{"codigo": str(c), "e": [round(float(x), 5) for x in e]} for c, e in zip(C, E)]
+    for i in range(0, len(itens), 250):
+        print(gravar(evento, itens[i:i + 250], i == 0), flush=True)
+    sem = sorted(set(arqs) - set(C.tolist()), key=int)
+    print("vídeos sem nenhum rosto aproveitável:", sem or "nenhum")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
