@@ -910,7 +910,7 @@ $("#fAvise").addEventListener("submit", async (e) => {
   try {
     const r = await fetch(api("/functions/v1/avise-me"), {
       method: "POST", headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
-      body: JSON.stringify({ evento: slug, nome, whatsapp, email, origem: params.get("de") === "telao" ? "telao" : (SO_AVISE ? "pagina-avise" : "galeria") }),
+      body: JSON.stringify({ evento: slug, nome, whatsapp, email, origem: params.get("de") === "telao" ? "telao" : (SO_AVISE ? "pagina-avise" : "galeria"), v: params.get("de") === "telao" ? (params.get("v") || "") : "" }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.erro || "Não conseguimos salvar agora.");
