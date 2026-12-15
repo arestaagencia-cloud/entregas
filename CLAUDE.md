@@ -107,7 +107,8 @@ Formulários: compra/promo/resgate com aviso de uso dos dados + links; "Lembrar 
 (`guardarComprador()`; desmarcado apaga `comprador`); "Me avise" exige checkbox de autorização e manda `consentimento: true`
 (função `avise-me` recusa sem ele e grava `avisos.consentimento_em`). IP de `avisos` e `tentativas_codigo` some em 2 dias
 (pg_cron `lgpd-limpar-ips`). Reembolso: código não resgatado em até 7 dias (proporcional em pacote); vídeo entregue só por
-defeito. Retenção declarada: compras 5 anos, "Me avise" até 12 meses após o baile (ainda sem limpeza automática).
+defeito. Retenção declarada: compras 5 anos, "Me avise" até 12 meses após o baile (limpeza MANUAL, decisão da Aresta).
+E-mails de entrega e de códigos (`_shared/pagamento.ts`, publicado em mp-webhook, status-pedido e resgatar-codigo) têm rodapé com razão social, CNPJ e links Privacidade/Termos/Reembolso (`RODAPE_HTML`/`RODAPE_TEXTO`). Mudou o arquivo: publique de novo as três funções.
 
 ## Nunca
 
