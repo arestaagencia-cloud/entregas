@@ -361,6 +361,7 @@
   .fechado{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;z-index:100}
   .fechado.on{display:grid}
   @media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .te-aviso{margin-top:8px;font-size:13px;line-height:1.5;color:#f2c94c;border:1px solid rgba(242,201,76,.4);background:rgba(242,201,76,.07);border-radius:10px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -475,6 +476,7 @@
           <div class="rot">Vídeo de teste</div>
           <div class="nomearq" id="teNome">Nenhum ainda</div>
           <p id="teInfo">Use um vídeo do cartão para definir a aparência. Ele fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.</p>
+          <p id="teAviso" class="te-aviso" role="alert" hidden></p>
           <button class="btn" id="btTeste" type="button">Escolher vídeo de teste</button>
           <div class="seg-t"><label for="exT">Quadro no segundo</label><input class="campo-txt num" id="exT" type="number" min="0" step="1" value="8"></div>
         </div>
@@ -1099,6 +1101,10 @@ function desenharTeste(){
   $("#teInfo").textContent = t.erro_copia ? "Não consegui copiar: "+t.erro_copia :
     tem && i ? `${dur(i.duracao)} · ${tam(i.bytes)} · ${i.altura>i.largura?"vertical":"deitado"} · ${String(i.codec).toUpperCase()} ${i.bits} bit. Fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.`
     : "Use um vídeo do cartão para definir a aparência. Ele fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.";
+  // vídeo já editado (F./P.) traz as logos e a marca antigas gravadas na imagem: tudo o que mudar aparece por cima delas
+  const jaEditado = tem && /^[FP]\.\s/i.test(t.arquivo||"");
+  const av=$("#teAviso"); if(av){ av.hidden=!jaEditado;
+    av.innerHTML = jaEditado ? `<b>Este vídeo já foi editado</b> (${esc(/^P/i.test(t.arquivo)?"é uma prévia":"é um final")}): as logos e a marca antigas estão gravadas na imagem e vão aparecer junto com as novas. Troque por um vídeo bruto, direto do cartão.` : "" }
   $("#btTeste").textContent = tem ? "Trocar vídeo de teste" : "Escolher vídeo de teste";
   $("#btTeste").disabled = !!t.copiando;
   const am=t.amostra||{}, gerando=am.estado==="gerando";

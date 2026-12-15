@@ -172,9 +172,10 @@ def lut_combinado(aj, lut, n=65):
                     lr, lg, lb = amostrar(cube, r, g, bl)
                     r, g, bl = r + (lr - r) * k, g + (lg - g) * k, bl + (lb - bl) * k
                 linhas.append("%.5f %.5f %.5f" % (min(1.0, max(0.0, r)), min(1.0, max(0.0, g)), min(1.0, max(0.0, bl))))
-    with open(alvo + ".tmp", "w") as f:
+    tmp = "%s.%d-%d.tmp" % (alvo, os.getpid(), threading.get_ident())  # nome próprio: dois pedidos ao mesmo tempo não brigam
+    with open(tmp, "w") as f:
         f.write("\n".join(linhas) + "\n")
-    os.replace(alvo + ".tmp", alvo)
+    os.replace(tmp, alvo)
     return alvo
 
 
