@@ -610,6 +610,13 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   Tardezinha: 2 por R$ 50 e 3 por R$ 70 (R$ 23,34 + 23,33 + 23,33). Tokens só no Supabase (`select token, qtd, preco_centavos from promocoes`), nunca neste repositório (é público).
   Nova oferta: `insert into promocoes (evento_id, token, qtd, preco_centavos) select id, substr(md5(random()::text),1,10), 3, 7000 from eventos where slug='...'`;
   desligar um link: `update promocoes set ativo = false where token = '...'`.
+- **Link de uso único com nome (15/12/2026, pedido da Aresta: 1 código por R$ 20 para uma pessoa):** `promocoes` ganhou
+  `uso_unico`, `nome`, `usado_em`, `usado_pedido`; `qtd` agora aceita 1 (antes 2 a 10). Gatilho `trg_promo_uso_unico` em
+  `pedidos`: quando um pedido com `promocao_id` vira `pago`, a promoção de uso único fica `ativo = false` sozinha (Pix ou cartão).
+  `promocao_por_link` devolve também `nome`: a galeria mostra "Oferta para <nome>", já preenche o nome e, com qtd 1, fala no
+  singular (galeria, Pix, confirmação, e-mail "Seu código chegou" e título no Mercado Pago). Criar:
+  `insert into promocoes (evento_id, token, qtd, preco_centavos, uso_unico, nome) select id, 'nome-' || substr(md5(random()::text),1,6), 1, 2000, true, 'Nome' from eventos where slug='...'`.
+  Conferir se já foi usado: `select nome, ativo, usado_em from promocoes where uso_unico`. Tokens nunca no repositório.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
