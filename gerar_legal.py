@@ -52,6 +52,8 @@ qualquer assunto de privacidade: <a href="mailto:{E['email']}">{E['email']}</a>.
 <tr><td>Compra de código no baile</td><td>Nome e WhatsApp ou e-mail (opcionais), forma de pagamento</td><td>Enviar o código e o link da galeria</td><td>Execução de contrato (art. 7º, V)</td></tr>
 <tr><td>"Me avise" (quando os vídeos ainda não chegaram)</td><td>Nome, WhatsApp e/ou e-mail, número do vídeo que estava no telão (se você veio pelo QR do telão)</td><td>Avisar uma vez que os vídeos do baile foram publicados</td><td>Consentimento (art. 7º, I), que você pode retirar quando quiser</td></tr>
 <tr><td>Sua imagem nos vídeos do baile</td><td>Imagem e voz captadas durante o evento</td><td>Produzir, mostrar a prévia na galeria e no telão do evento e vender o vídeo de cada dança</td><td>Legítimo interesse (art. 7º, IX), com aviso no local do evento e direito de pedir a retirada a qualquer momento</td></tr>
+<tr><td>Busca por selfie ("Encontrar com selfie" na galeria)</td><td>A foto que você envia e as características do rosto calculadas a partir dela (dado biométrico, sensível)</td><td>Encontrar os vídeos do baile em que você aparece. A foto e as características dela são usadas só durante a busca e apagadas em seguida: não guardamos a sua selfie</td><td>Seu consentimento específico, dado ao marcar a autorização antes da busca (art. 11, I)</td></tr>
+<tr><td>Rostos que aparecem nos vídeos (para a busca por selfie)</td><td>Características dos rostos de quem dança nos vídeos do baile, calculadas a partir de quadros dos vídeos (sem guardar imagens). Não guardamos nome nem qualquer outro dado junto delas</td><td>Permitir que cada pessoa encontre os próprios vídeos com uma selfie</td><td>Tratamento informado por aviso no local do evento, com apagamento automático em 12 meses e direito de pedir a exclusão a qualquer momento (veja "Seus direitos")</td></tr>
 <tr><td>Proteção contra abuso</td><td>Endereço IP</td><td>Limitar tentativas de código e cadastros repetidos</td><td>Legítimo interesse (art. 7º, IX). Apagado em até 2 dias</td></tr>
 <tr><td>Registros de acesso</td><td>IP, data e hora de acesso guardados pelos nossos provedores</td><td>Segurança e cumprimento do Marco Civil da Internet (Lei 12.965/2014, art. 15)</td><td>Obrigação legal (art. 7º, II)</td></tr>
 </tbody></table></div>
@@ -66,6 +68,7 @@ guarda número de cartão, CPF ou dados bancários.</p>
 <li><b>Supabase</b> (banco de dados e funções do site; servidores nos Estados Unidos);</li>
 <li><b>Resend</b> (envio dos e-mails com o link do vídeo e o aviso; Estados Unidos);</li>
 <li><b>Google</b> (armazenamento dos vídeos no Google Drive e o player das prévias);</li>
+<li><b>Google Cloud</b> (servidor da busca por selfie, em São Paulo, Brasil; recebe a foto só durante a busca e não a guarda);</li>
 <li><b>GitHub</b> (hospedagem das páginas; Estados Unidos).</li>
 </ul>
 <p>Quando você toca em um botão do WhatsApp, a conversa acontece no WhatsApp, com as regras de privacidade dele.
@@ -97,6 +100,8 @@ configurações do seu navegador; as prévias podem deixar de tocar.</p>
 <li><b>Compras e resgates:</b> 5 anos após a compra, pelos prazos do Código de Defesa do Consumidor e das obrigações fiscais;</li>
 <li><b>Link de download:</b> vale por 30 dias após a compra (depois disso, peça um novo link pelo nosso contato);</li>
 <li><b>"Me avise":</b> até o aviso ser enviado e, no máximo, 12 meses após o baile, ou antes, se você pedir;</li>
+<li><b>Selfie da busca:</b> não é guardada; é descartada assim que a busca termina;</li>
+<li><b>Características dos rostos dos vídeos:</b> apagadas automaticamente 12 meses após o baile, ou antes, se você pedir;</li>
 <li><b>Endereço IP</b> usado contra abuso: até 2 dias;</li>
 <li><b>Registros de acesso:</b> pelo menos 6 meses, como exige o Marco Civil da Internet;</li>
 <li><b>Vídeos e prévias:</b> enquanto a galeria do baile estiver no ar, ou até você pedir a retirada.</li>
@@ -111,7 +116,8 @@ configurações do seu navegador; as prévias podem deixar de tocar.</p>
 <li>portabilidade;</li>
 <li>eliminação dos dados tratados com o seu consentimento e retirada desse consentimento;</li>
 <li>informação sobre com quem compartilhamos;</li>
-<li><b>retirada do seu vídeo e da sua imagem da galeria</b>.</li>
+<li><b>retirada do seu vídeo e da sua imagem da galeria</b>;</li>
+<li><b>exclusão do seu rosto da busca por selfie</b>: basta enviar uma foto sua pelo nosso contato e apagamos as características do seu rosto daquele baile.</li>
 </ul>
 <p>Para exercer qualquer direito, escreva para <a href="mailto:{E['email']}">{E['email']}</a> ou chame no
 <a href="{E['whats_link']}">WhatsApp {E['whats']}</a>. Respondemos em até 15 dias. Podemos pedir uma confirmação simples de

@@ -278,6 +278,30 @@
     .lb-nav{position:absolute;transform:none;top:calc(64px + min(88vw * 16 / 9, 62vh) / 2 - 32px)}
     .wa-fab{width:52px;height:52px}.wa-fab svg{width:28px;height:28px}
   }
+
+  /* busca por selfie (reconhecimento facial) */
+  .rosto-btn{padding:9px 16px;font-size:14px;white-space:nowrap}
+  .rosto-btn svg{width:18px;height:18px}
+  .rosto-btn .cu{display:none}
+  @media (max-width:760px){.rosto-btn{padding:9px 12px}.rosto-btn .lg{display:none}.rosto-btn .cu{display:inline}}
+  .rf{position:fixed;inset:0;z-index:70;background:rgba(4,4,4,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+  .rf.open{display:flex}
+  .rf-box{position:relative;width:min(100%,460px);max-height:92svh;overflow:auto;background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:28px 24px 24px;text-align:left}
+  .rf-box h3{font-weight:700;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin-right:36px}
+  .rf-box h3 em{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--gold)}
+  .rf-box p{font-size:14px;color:var(--ink-2);margin-top:12px;line-height:1.5}
+  .rf-box .chk{margin-top:16px}
+  .rf-box .btns{justify-content:stretch;flex-direction:column;gap:10px;margin-top:18px}
+  .rf-box .btn{width:100%}
+  .rf-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+  .rf-x:hover{background:var(--card-2)}
+  .rf-x svg{width:20px;height:20px}
+  .rf-busy{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0 6px;text-align:center}
+  .rf-busy p{margin:0}
+  .rf .legal{margin-top:16px}
+  .rosto-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:-4px 0 16px}
+  .rosto-topo p{font-size:14px;color:var(--ink-2)}
+  .month.talvez h2{color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -325,6 +349,7 @@
   <div class="wrap">
     <span class="lbl">Buscar</span>
     <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fBusca" type="search" inputmode="numeric" placeholder="Número do vídeo" aria-label="Buscar pelo número do vídeo" autocomplete="off"></label>
+    <button type="button" class="btn sec rosto-btn" id="rostoBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10.5" r="3"/><path d="M7.5 17a5 5 0 0 1 9 0"/></svg><span class="lg">Encontrar com selfie</span><span class="cu">Selfie</span></button>
     <span class="grow"></span>
     <span class="count" id="count"></span>
   </div>
@@ -378,6 +403,27 @@
   </div>
 </div>
 
+
+<div class="rf" id="rf" role="dialog" aria-modal="true" aria-labelledby="rfT">
+  <div class="rf-box">
+    <button type="button" class="rf-x" id="rfX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3 id="rfT">Encontre seus vídeos <em>com uma selfie</em></h3>
+    <div id="rfPasso">
+      <p>Para procurar você nos vídeos deste baile, vamos comparar o seu rosto com os rostos que aparecem nos vídeos. A sua foto é usada só nesta busca e apagada logo em seguida: não guardamos a sua selfie. As características dos rostos dos vídeos ficam guardadas por até 12 meses e depois são apagadas.</p>
+      <label class="chk"><input type="checkbox" id="rfOk"> Autorizo o uso da minha foto para esta busca.</label>
+      <div class="btns">
+        <button type="button" class="btn ouro" id="rfSelfie">Tirar uma selfie</button>
+        <button type="button" class="btn sec" id="rfFoto">Escolher uma foto</button>
+      </div>
+      <p class="erro" id="rfErro" role="alert"></p>
+      <p class="legal">Dica: rosto de frente, sem óculos escuros e com boa luz. Saiba mais na <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    </div>
+    <div class="rf-busy" id="rfBusy" hidden><div class="spinner"></div><p>Procurando você nos vídeos…<br><small>A primeira busca pode levar alguns segundos.</small></p></div>
+    <input type="file" id="rfIn1" accept="image/*" capture="user" hidden>
+    <input type="file" id="rfIn2" accept="image/*" hidden>
+  </div>
+</div>
+
 <a class="wa-fab" href="https://wa.me/5561991283546?text=Ol%C3%A1!%20Vim%20pela%20galeria%20de%20v%C3%ADdeos%20do%20baile." target="_blank" rel="noopener" aria-label="Falar com a ArestAgência no WhatsApp" title="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.6-2.3-1.2-3.2-2.7-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script>
@@ -388,6 +434,8 @@ const CONFIG = {
   eventoPadrao: "dancecom",
   modo: "galeria",              // "galeria" ou "avise" (página só com o formulário, /bailes/<pasta>/avise/)    // o baile desta página (gerado por gerar_bailes.py)
   whatsapp: "https://wa.me/5561991283546",
+  buscaRostos: "https://busca-rostos-jrvxuqqfga-rj.a.run.app/buscar",
+  rostoLiberado: false,          // busca por selfie para todos; enquanto false, só com ?rosto=1 (teste interno)
 };
 // ==========================
 
@@ -513,29 +561,114 @@ setInterval(async () => {
   } catch {}
 }, 20000);
 
+let rostoRes = null; // resultado da busca por selfie: { seus: [video], talvez: [video] }
+function cartao(v, i) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "card";
+  b.setAttribute("aria-label", `Ver prévia do vídeo ${v.codigo}`);
+  b.innerHTML = `<div class="thumb"><img src="${capaUrl(v.id, 500)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sem-capa',textContent:'Capa em breve'}))"><span class="badge">Nº ${esc(v.codigo)}</span><span class="play"><i></i></span></div>
+      <div class="meta"><b>Vídeo nº ${esc(v.codigo)}</b></div>`;
+  b.addEventListener("click", () => abrir(i));
+  return b;
+}
 function desenhar() {
+  const lista = $("#lista");
+  if (rostoRes) {
+    const { seus, talvez } = rostoRes;
+    visiveis = seus.concat(talvez);
+    $("#count").textContent = `${visiveis.length} ${visiveis.length === 1 ? "vídeo" : "vídeos"}`;
+    const nS = seus.length;
+    lista.innerHTML = (nS ? `<section class="month"><h2>Encontramos você <span>${nS} ${nS === 1 ? "vídeo" : "vídeos"}</span></h2>
+      <div class="rosto-topo"><p>Confira na prévia se é você mesmo.</p><button type="button" class="btn sec" data-todos>Ver todos os vídeos</button></div><div class="grid" id="grade"></div></section>`
+      : `<section class="month"><h2>Não temos certeza <span>confira abaixo</span></h2><div class="rosto-topo"><p>Não achamos um vídeo com certeza. Veja se você está em algum destes.</p><button type="button" class="btn sec" data-todos>Ver todos os vídeos</button></div></section>`)
+      + (talvez.length ? `<section class="month talvez"><h2>Pode ser você também <span>${talvez.length}</span></h2><div class="grid" id="grade2"></div></section>` : "");
+    seus.forEach((v, i) => $("#grade").appendChild(cartao(v, i)));
+    talvez.forEach((v, i) => $("#grade2").appendChild(cartao(v, nS + i)));
+    lista.querySelectorAll("[data-todos]").forEach((b) => b.addEventListener("click", () => { rostoRes = null; desenhar(); }));
+    return;
+  }
   const q = $("#fBusca").value.trim().replace(/\D/g, "");
   visiveis = q ? videos.filter((v) => String(v.codigo).replace(/^0+/, "").startsWith(q.replace(/^0+/, "")) || v.codigo === q) : videos;
   $("#count").textContent = `${visiveis.length} ${visiveis.length === 1 ? "vídeo" : "vídeos"}`;
-  const lista = $("#lista");
   if (!visiveis.length) {
     lista.innerHTML = `<div class="empty">Nenhum vídeo com esse número.</div>`;
     return;
   }
   lista.innerHTML = `<section class="month"><h2>Escolha o seu vídeo <span>${visiveis.length} ${visiveis.length === 1 ? "vídeo" : "vídeos"}</span></h2><div class="grid" id="grade"></div></section>`;
   const grade = $("#grade");
-  visiveis.forEach((v, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "card";
-    b.setAttribute("aria-label", `Ver prévia do vídeo ${v.codigo}`);
-    b.innerHTML = `<div class="thumb"><img src="${capaUrl(v.id, 500)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sem-capa',textContent:'Capa em breve'}))"><span class="badge">Nº ${esc(v.codigo)}</span><span class="play"><i></i></span></div>
-      <div class="meta"><b>Vídeo nº ${esc(v.codigo)}</b></div>`;
-    b.addEventListener("click", () => abrir(i));
-    grade.appendChild(b);
+  visiveis.forEach((v, i) => grade.appendChild(cartao(v, i)));
+  $("#rostoBtn").hidden = !(CONFIG.rostoLiberado || params.get("rosto") === "1") || SO_AVISE;
+}
+
+// ---------- Busca por selfie ----------
+// A foto é reduzida no próprio aparelho, enviada só para a busca e não é guardada em lugar nenhum.
+function reduzirFoto(arq) {
+  return new Promise((ok, falha) => {
+    const url = URL.createObjectURL(arq);
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.88));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); falha(new Error("foto")); };
+    im.src = url;
   });
 }
-$("#fBusca").addEventListener("input", () => videos.length && desenhar());
+function abrirRosto() {
+  $("#rfErro").textContent = ""; $("#rfPasso").hidden = false; $("#rfBusy").hidden = true;
+  $("#rf").classList.add("open"); document.body.style.overflow = "hidden";
+  $("#rfOk").focus();
+}
+function fecharRosto() {
+  $("#rf").classList.remove("open");
+  if (!$("#lb").classList.contains("open")) document.body.style.overflow = "";
+  $("#rostoBtn").focus();
+}
+function escolherFoto(inp) {
+  if (!$("#rfOk").checked) { $("#rfErro").textContent = "Marque a autorização para continuar."; $("#rfOk").focus(); return; }
+  $("#rfErro").textContent = "";
+  $(inp).click();
+}
+async function buscarRosto(ev) {
+  const arq = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!arq) return;
+  $("#rfPasso").hidden = true; $("#rfBusy").hidden = false;
+  try {
+    let imagem = await reduzirFoto(arq);
+    const r = await fetch(CONFIG.buscaRostos, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ evento: slug, imagem }) });
+    imagem = null;
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "busca");
+    if (!d.rosto) throw new Error("Não encontramos um rosto nessa foto. Tente uma selfie de frente, com boa luz.");
+    const mapa = (l) => l.map((x) => videos.find((v) => v.codigo === x.codigo)).filter(Boolean);
+    const seus = mapa(d.seus), talvez = mapa(d.talvez);
+    if (!seus.length && !talvez.length) throw new Error("Não achamos você nos vídeos deste baile. Tente outra foto ou procure pelo número do vídeo.");
+    rostoRes = { seus, talvez };
+    $("#fBusca").value = "";
+    fecharRosto();
+    desenhar();
+    $("#lista").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    $("#rfBusy").hidden = true; $("#rfPasso").hidden = false;
+    $("#rfErro").textContent = e.message && e.message.length > 12 ? e.message : "Não foi possível buscar agora. Tente de novo em instantes.";
+  }
+}
+$("#rostoBtn").addEventListener("click", abrirRosto);
+$("#rfX").addEventListener("click", fecharRosto);
+$("#rf").addEventListener("click", (e) => { if (e.target.id === "rf") fecharRosto(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#rf").classList.contains("open")) fecharRosto(); });
+$("#rfSelfie").addEventListener("click", () => escolherFoto("#rfIn1"));
+$("#rfFoto").addEventListener("click", () => escolherFoto("#rfIn2"));
+$("#rfIn1").addEventListener("change", buscarRosto);
+$("#rfIn2").addEventListener("change", buscarRosto);
+$("#fBusca").addEventListener("input", () => { if (!videos.length) return; rostoRes = null; desenhar(); });
 
 function abrirPedido(primeira) {
   if (!pedirVideo) return;
