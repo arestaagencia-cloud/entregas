@@ -599,6 +599,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   cada 20 s). Telão (site e app): lê a cada 30 s os `videos` ativos do baile no Supabase (chave pública; app acha o
   evento pelo `url_galeria`, site pelo slug) e mostra junto ao número "Já disponível" (verde; QR → `<galeria>/?v=NN`)
   ou "Em edição" (dourado; QR → `<galeria>/avise/?de=telao`); sem internet = "Em edição". Título e frase do QR acompanham.
+  **Copiar link do vídeo (15/12/2026, pedido da Aresta):** na janela do vídeo da galeria, ícone de link (só o desenho,
+  sem texto) ao lado do ×: copia `<galeria>/?v=NN` (`raizGaleria()`), que abre aquele vídeo direto. Vira ✓ dourado com
+  "Link copiado" por 2 s; sem acesso à área de transferência, mostra o link para copiar. Vale para todas as galerias
+  (todas usam `galeria_template.html`).
   No app, a pré-visualização é descarregada enquanto o telão roda. Galeria: nome longo quebra em linhas (`h1.longo`)
   e logo largo do parceiro tem largura máxima no topo.
 - **Tardezinha (cadastrado em 11/12/2026):** baile em 13/12/2026, 16h às 20h, no Lá na Dança. Evento `tardezinha`,

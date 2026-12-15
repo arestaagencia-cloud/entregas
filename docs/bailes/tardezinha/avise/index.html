@@ -234,7 +234,14 @@
   .aviso-cod button{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:36px}
   .lb-x{position:absolute;top:18px;right:22px;font-size:28px;color:#fff;opacity:.8;width:44px;height:44px;z-index:3}
   .lb-nav{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;color:#fff;opacity:.6;width:48px;height:64px;z-index:3}
-  .lb-nav:hover,.lb-x:hover{opacity:1}
+  .lb-link{position:absolute;top:18px;right:72px;color:#fff;opacity:.7;width:44px;height:44px;z-index:3;display:flex;align-items:center;justify-content:center}
+  .lb-link svg{width:22px;height:22px}
+  .lb-link .ok{display:none}
+  .lb-link.feito{opacity:1;color:var(--gold)}
+  .lb-link.feito .ic{display:none}.lb-link.feito .ok{display:block}
+  .lb-link .dica{position:absolute;top:100%;right:50%;transform:translateX(50%);white-space:nowrap;font-size:12px;background:var(--card,#141414);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 9px;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s}
+  .lb-link.feito .dica{opacity:1}
+  .lb-nav:hover,.lb-x:hover,.lb-link:hover{opacity:1}
   .lb-prev{left:8px}.lb-next{right:8px}
 
   footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px;padding:0 20px}
@@ -261,6 +268,7 @@
     .lb-info h3,.lb-info .k{text-align:center}
     .preco{justify-content:center}
     .lb-x{position:fixed;top:10px;right:10px;width:48px;height:48px}
+    .lb-link{position:fixed;top:10px;right:60px;width:48px;height:48px}
     .lb-nav{position:absolute;transform:none;top:calc(64px + min(88vw * 16 / 9, 62vh) / 2 - 32px)}
     .wa-fab{width:52px;height:52px}.wa-fab svg{width:28px;height:28px}
   }
@@ -325,6 +333,11 @@
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbT">
   <button class="lb-x" id="lbX" aria-label="Fechar">✕</button>
+  <button class="lb-link" id="lbLink" type="button" aria-label="Copiar o link deste vídeo" title="Copiar o link deste vídeo">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+    <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    <span class="dica" role="status">Link copiado</span>
+  </button>
   <button class="lb-nav lb-prev" id="lbP" aria-label="Vídeo anterior">‹</button>
   <button class="lb-nav lb-next" id="lbN" aria-label="Próximo vídeo">›</button>
   <div class="lb-box">
@@ -556,6 +569,17 @@ function fechar() {
   atual = -1;
 }
 $("#lbX").addEventListener("click", fechar);
+// Link direto para o vídeo aberto: <galeria>/?v=NN (a galeria abre esse vídeo sozinha)
+$("#lbLink").addEventListener("click", () => {
+  const v = visiveis[atual]; if (!v) return;
+  const url = `${location.origin}${raizGaleria()}?v=${encodeURIComponent(v.codigo)}`;
+  const b = $("#lbLink"), ok = () => { b.classList.add("feito"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("feito"), 1800); };
+  (navigator.clipboard && isSecureContext ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok).catch(() => {
+    const t = document.createElement("textarea"); t.value = url; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(t); t.select(); let feito = false; try { feito = document.execCommand("copy"); } catch {} t.remove();
+    feito ? ok() : prompt("Copie o link do vídeo:", url);
+  });
+});
 $("#lbP").addEventListener("click", () => atual > 0 && abrir(atual - 1));
 $("#lbN").addEventListener("click", () => atual < visiveis.length - 1 && abrir(atual + 1));
 $("#lb").addEventListener("click", (e) => { if (e.target.id === "lb") fechar(); });
