@@ -125,6 +125,12 @@
   .estado h3{font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:10px 0 12px}
   .estado h3 em{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--gold)}
   .estado p{color:var(--ink-2);font-size:15px;margin:0 0 14px}
+  .estado .oferta-nome{margin:2px 0 18px}
+  .estado .oferta-nome .k{color:var(--gold)}
+  .estado .oferta-nome h3{font-size:clamp(40px,7vw,58px);line-height:1;margin:12px 0 14px}
+  .estado .oferta-nome h3 em{font-size:1.08em}
+  .estado .oferta-nome .valor-of{font-size:18px;color:var(--ink-2)}
+  .estado .oferta-nome .valor-of b{color:var(--ink);font-weight:700}
   .estado .miniatura{width:150px;aspect-ratio:9/14;object-fit:cover;border-radius:12px;margin:0 auto 20px;background:var(--accent-dark)}
   .estado .nota{font-size:13px;color:var(--muted)}
 
@@ -712,8 +718,12 @@ function abrirPromo() {
   let s = {}; try { s = JSON.parse(localStorage.getItem("comprador") || "{}"); } catch {}
   if (nomeP && !s.nome) s.nome = nomeP;
   modoEstado(`
-    <div class="k">${nomeP ? `Oferta para ${esc(nomeP)}` : "Promoção"}</div>
-    <h3>${um ? `Seu vídeo por <em>${reais(PROMO.preco)}</em>` : `${esc(q)} vídeos por <em>${reais(PROMO.preco)}</em>`}</h3>
+    ${nomeP ? `<div class="oferta-nome">
+      <div class="k">Oferta especial</div>
+      <h3>Para <em>${esc(nomeP)}</em></h3>
+      <div class="valor-of">${um ? "Seu vídeo" : `${esc(q)} vídeos`} por <b>${reais(PROMO.preco)}</b></div>
+    </div>` : `<div class="k">Promoção</div>
+    <h3>${um ? `Seu vídeo por <em>${reais(PROMO.preco)}</em>` : `${esc(q)} vídeos por <em>${reais(PROMO.preco)}</em>`}</h3>`}
     <p>${um ? `Você recebe um código na hora, aqui e no seu e-mail. Depois é só abrir o seu vídeo na galeria e tocar em <b>Resgatar</b>.` : `Você recebe ${esc(q)} códigos na hora, aqui e no seu e-mail. Depois é só abrir cada vídeo na galeria e tocar em <b>Resgatar</b>.`}</p>
     <form class="form" id="fPromo" novalidate>
       <label for="pNome">Seu nome</label>
