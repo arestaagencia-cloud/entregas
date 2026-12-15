@@ -715,6 +715,11 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   chama a SQL pública `rostos_situacao()` (só contagens: vídeos ativos x vídeos no banco, por baile dos últimos 12 meses) e
   refaz o banco de todo baile desatualizado cujo último vídeo foi publicado há mais de 1 h (`indexar.py --auto` e
   `--gravar-tudo`). Baile novo entra sozinho (precisa de `drive_finais`); vídeos novos entram em até ~6 h.
+  **Cuidado com o Drive (15/12/2026):** três montagens em paralelo (~30 GB em 1 h) fizeram o Drive recusar os downloads
+  dos servidores do GitHub (devolve uma página no lugar do vídeo; do Supabase os mesmos arquivos baixam normalmente, então
+  clientes não são afetados). Por isso: montagens sempre em fila (grupo `reconhecimento-banco`), 2 s entre downloads, 3
+  recusas seguidas = para na hora, mais de 10% de falhas = não mexe no banco existente, e só entram em
+  `rostos_bailes.videos` os vídeos realmente baixados. Nunca dispare vários bailes ao mesmo tempo.
   Tardezinha: 1.961 rostos de 55 vídeos. Teste real com 3 selfies (gabarito da Aresta): todos os vídeos certos em
   "Encontramos você", nenhum errado ali. Atenção: selfie que ocupa a foto toda só é achada porque a foto é reduzida a
   640 px antes do YuNet (`Rosto.selfie`). O SFace (OpenCV) foi testado e descartado (errou a selfie de boné).
