@@ -628,7 +628,7 @@ function mostrarPix(d) {
   const desktop = matchMedia("(hover: hover) and (pointer: fine)").matches;
   modoEstado(`
     ${d.video_id ? `<img class="miniatura" style="width:92px;margin-bottom:12px" src="${capaUrl(d.video_id, 200)}" alt="">` : ""}
-    <div class="pix-k">${d.pacote ? `Promoção · ${esc(d.qtd)} vídeos` : `Vídeo nº ${esc(d.codigo)}`} · ${reais(d.valor_centavos)}</div>
+    <div class="pix-k">${d.pacote ? (Number(d.qtd) === 1 ? "Código de 1 vídeo" : `Promoção · ${esc(d.qtd)} vídeos`) : `Vídeo nº ${esc(d.codigo)}`} · ${reais(d.valor_centavos)}</div>
     <h3>Pague com <em>Pix</em></h3>
     <p>${desktop ? "Abra o app do seu banco e leia o QR Code, ou copie o código abaixo." : "Copie o código e cole no app do seu banco, na opção <b>Pix Copia e Cola</b>."}</p>
     <div class="btns"><button class="btn ouro" type="button" id="pxCopiar">Copiar código Pix</button></div>
@@ -691,7 +691,7 @@ async function carregarPromo() {
     try {
       const r = await fetch(api("/rest/v1/rpc/promocao_por_link"), { method: "POST", headers: { apikey: CONFIG.chavePublica, "Content-Type": "application/json" }, body: JSON.stringify({ p_evento: slug, p_token: token }) });
       const d = r.ok ? await r.json() : null;
-      if (d && d.qtd) PROMO = { qtd: d.qtd, preco: d.preco_centavos, token };
+      if (d && d.qtd) PROMO = { qtd: d.qtd, preco: d.preco_centavos, token, nome: d.nome || "" };
     } catch {}
     return;
   }
@@ -708,18 +708,19 @@ function mostrarPromo() {
 
 function abrirPromo() {
   if (!temPromo()) return;
-  const q = PROMO.qtd;
+  const q = PROMO.qtd, um = q === 1, nomeP = PROMO.nome || "";
   let s = {}; try { s = JSON.parse(localStorage.getItem("comprador") || "{}"); } catch {}
+  if (nomeP && !s.nome) s.nome = nomeP;
   modoEstado(`
-    <div class="k">Promoção</div>
-    <h3>${esc(q)} vídeos por <em>${reais(PROMO.preco)}</em></h3>
-    <p>Você recebe ${esc(q)} códigos na hora, aqui e no seu e-mail. Depois é só abrir cada vídeo na galeria e tocar em <b>Resgatar</b>.</p>
+    <div class="k">${nomeP ? `Oferta para ${esc(nomeP)}` : "Promoção"}</div>
+    <h3>${um ? `Seu vídeo por <em>${reais(PROMO.preco)}</em>` : `${esc(q)} vídeos por <em>${reais(PROMO.preco)}</em>`}</h3>
+    <p>${um ? `Você recebe um código na hora, aqui e no seu e-mail. Depois é só abrir o seu vídeo na galeria e tocar em <b>Resgatar</b>.` : `Você recebe ${esc(q)} códigos na hora, aqui e no seu e-mail. Depois é só abrir cada vídeo na galeria e tocar em <b>Resgatar</b>.`}</p>
     <form class="form" id="fPromo" novalidate>
       <label for="pNome">Seu nome</label>
       <input id="pNome" autocomplete="name" required maxlength="120" value="${esc(s.nome || "")}">
       <label for="pEmail">Seu e-mail</label>
       <input id="pEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="${esc(s.email || "")}">
-      <p class="ajuda">Os códigos chegam neste e-mail. Confira se está certinho.</p>
+      <p class="ajuda">${um ? "O código chega" : "Os códigos chegam"} neste e-mail. Confira se está certinho.</p>
       <p class="erro" id="pErro" role="alert"></p>
       <button class="btn ouro bloco" id="pPix" type="submit" data-metodo="pix">Pagar com Pix</button>
       <button class="btn sec bloco" id="pCartao" type="submit" data-metodo="cartao" style="margin-top:10px">Pagar com cartão</button>
@@ -954,15 +955,15 @@ async function acompanharPedido(pedidoId) {
       if (d.status === "pago" && d.pacote) {
         if (!d.codigos || !d.codigos.length) throw new Error("códigos ainda não gerados");
         guardarPacote(d.codigos.filter((c) => !c.usado).map((c) => limparCodigo(c.codigo)));
-        const livres = d.codigos.filter((c) => !c.usado).length;
+        const livres = d.codigos.filter((c) => !c.usado).length, um = d.codigos.length === 1;
         modoEstado(`
-          <div class="k">Promoção · ${esc(d.codigos.length)} vídeos</div>
+          <div class="k">${um ? "Código de 1 vídeo" : `Promoção · ${esc(d.codigos.length)} vídeos`}</div>
           <h3>Pagamento <em>confirmado!</em></h3>
-          <p>Estes são os seus códigos. Cada um libera um vídeo completo do ${esc(d.evento || "baile")}.</p>
+          <p>${um ? `Este é o seu código. Ele libera um vídeo completo do ${esc(d.evento || "baile")}.` : `Estes são os seus códigos. Cada um libera um vídeo completo do ${esc(d.evento || "baile")}.`}</p>
           <div class="pacote-codigos">${d.codigos.map((c, i) => `<div class="${c.usado ? "usado" : ""}"><span>Vídeo ${i + 1}</span><b>${esc(c.codigo)}</b><span>${c.usado ? "usado" : "disponível"}</span></div>`).join("")}</div>
-          <p class="nota">${d.email_enviado ? `Também enviamos os códigos para <b>${esc(d.email)}</b>.` : `Em instantes você também recebe os códigos em <b>${esc(d.email)}</b>.`}</p>
-          ${livres ? `<p style="margin-top:14px">Agora é só achar o seu vídeo, abrir a prévia e tocar em <b>Resgatar</b>. Depois faça o mesmo com o próximo.</p>
-          <div class="btns"><a class="btn ouro" href="${location.pathname}">Escolher meus vídeos</a></div>` : `<div class="btns"><a class="btn sec" href="${location.pathname}">Ver a galeria</a></div>`}`);
+          <p class="nota">${d.email_enviado ? `Também enviamos ${um ? "o código" : "os códigos"} para <b>${esc(d.email)}</b>.` : `Em instantes você também recebe ${um ? "o código" : "os códigos"} em <b>${esc(d.email)}</b>.`}</p>
+          ${livres ? `<p style="margin-top:14px">Agora é só achar o seu vídeo, abrir a prévia e tocar em <b>Resgatar</b>.${um ? "" : " Depois faça o mesmo com o próximo."}</p>
+          <div class="btns"><a class="btn ouro" href="${location.pathname}">${um ? "Escolher meu vídeo" : "Escolher meus vídeos"}</a></div>` : `<div class="btns"><a class="btn sec" href="${location.pathname}">Ver a galeria</a></div>`}`);
         return;
       }
       if (d.status === "pago") {
