@@ -480,7 +480,7 @@ function renderHero(){
 function renderInicio(){
   const lib=ABAS.filter(a=>pode(a.id));
   // atalho direto para o painel interno dos bailes (mesmo acesso da Operação), logo depois da Operação
-  if(pode('operacao'))lib.splice(1,0,{id:'bailes',nome:'Bailes',url:DATA.base+'operacao/bailes/',pronta:true});
+  if(pode('bailes'))lib.splice(1,0,{id:'bailes',nome:'Bailes',url:DATA.base+'operacao/bailes/',pronta:true});
   return `<section class="inicio" aria-label="Áreas do Hub"><div class="wrap"><div class="ac-grid" style="--n:${lib.length}">
     ${lib.map(a=>`<a class="ac" href="${a.url}" aria-label="${a.nome}${a.pronta?'':', em breve'}"><span aria-hidden="true">${a.nome}</span>${a.pronta?'':'<i class="tag breve">Em breve</i>'}</a>`).join('')}
   </div></div></section>`;

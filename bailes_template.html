@@ -99,6 +99,34 @@
   .barra .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
   .barra .vl small{color:var(--muted);margin-left:6px}
   .vazio{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+  .desemp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .painel-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .painel-h b{display:block;font-weight:600;font-size:15px}
+  .painel-h small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .desemp .barra{grid-template-columns:minmax(90px,150px) 1fr minmax(80px,auto)}
+  .ritmo{position:relative}
+  .ritmo svg{display:block;width:100%;height:auto;overflow:visible}
+  .ritmo .eixo{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .ritmo .grade{stroke:var(--line);stroke-width:1}
+  .ritmo .cruz{stroke:var(--line-3);stroke-width:1;stroke-dasharray:3 3}
+  .ritmo .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--ink-2)}
+  .ritmo .leg span{display:inline-flex;align-items:center;gap:6px}
+  .ritmo .leg i{width:14px;height:3px;border-radius:2px}
+  .ritmo .tt{position:absolute;pointer-events:none;background:#141414;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--ink-2);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .ritmo .tt b{display:block;color:var(--ink);margin-bottom:4px;font-weight:600}
+  .ritmo .tt span{display:flex;align-items:center;gap:6px;justify-content:space-between}
+  .ritmo .tt span em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:12px}
+  .ritmo .tt i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  @media (max-width:980px){.desemp{grid-template-columns:1fr}}
+  /* observações do baile */
+  details.obs .obs-in{padding:0 20px 18px}
+  details.obs textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;font-size:14px;line-height:1.5}
+  details.obs textarea:focus{outline:none;border-color:var(--gold)}
+  details.obs .obs-acoes{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  details.obs .obs-st{font-size:12px;color:var(--muted)}
+  details.obs summary em{font-style:normal;color:var(--muted);margin-left:6px}
+  details.obs[open] + .obs-prev{display:none}
+  .obs-prev{padding:0 20px 16px;font-size:13px;color:var(--ink-2);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
   /* cards de baile */
   .bailes{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
@@ -169,6 +197,8 @@
   @keyframes codS{from{opacity:0;transform:translateY(14px) scale(.985)}}
   @media (prefers-reduced-motion:reduce){.cod.open,.cod-in{animation:none}}
   .cod-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .inter-cab{display:flex;align-items:center;gap:18px;min-width:0}
+  .inter-cab img{flex:none;max-width:120px;max-height:56px;width:auto;height:auto;object-fit:contain;opacity:.95}
   .cod-top .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
   .cod-top h3{font-weight:700;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em;margin-top:4px}
   .cod-x{width:44px;height:44px;font-size:24px;color:#fff;opacity:.8;flex:none}
@@ -257,17 +287,24 @@
   <div id="avisos"></div>
 
   <section class="secao">
-    <div class="sec-h"><h3>Desempenho por baile</h3>
-      <div class="seg" id="metrica">
-        <button data-m="receita" class="on">Arrecadado</button><button data-m="vendas">Vendas</button><button data-m="conv">% vendidos</button>
-      </div>
-    </div>
-    <div class="painel"><div class="barras" id="barras"></div></div>
-  </section>
-
-  <section class="secao">
     <div class="sec-h"><h3>Coberturas</h3><span id="nBailes"></span></div>
     <div class="bailes" id="lista"></div>
+  </section>
+  <section class="secao">
+    <div class="sec-h"><h3>Desempenho por baile</h3></div>
+    <div class="desemp">
+      <div class="painel">
+        <div class="painel-h"><div><b>Comparativo</b><small>cada baile lado a lado</small></div>
+          <div class="seg" id="metrica">
+            <button data-m="receita" class="on">Arrecadado</button><button data-m="vendas">Vendas</button><button data-m="conv">% vendidos</button>
+          </div></div>
+        <div class="barras" id="barras"></div>
+      </div>
+      <div class="painel">
+        <div class="painel-h"><div><b>Ritmo das vendas</b><small>vendas acumuladas a cada dia depois do baile</small></div></div>
+        <div id="ritmo"></div>
+      </div>
+    </div>
   </section>
   <section class="secao">
     <div class="sec-h"><h3>Códigos de resgate</h3><span>valem para qualquer baile</span></div>
@@ -341,8 +378,9 @@
 
 <div class="cod" id="inter" role="dialog" aria-modal="true" aria-labelledby="interT">
   <div class="cod-in">
-    <div class="cod-top"><div><div class="k">Pediram para ser avisados</div><h3 id="interT"></h3></div><button class="cod-x" id="interX" type="button" aria-label="Fechar">✕</button></div>
+    <div class="cod-top"><div class="inter-cab"><img id="interLogo" alt="" hidden><div><div class="k">Pediram para ser avisados</div><h3 id="interT"></h3></div></div><button class="cod-x" id="interX" type="button" aria-label="Fechar">✕</button></div>
     <div class="cod-nums" id="interNums" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    <div class="tab-wrap" style="margin-top:12px"><table class="tab"><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Avisado</th></tr></thead><tbody id="interTab"></tbody></table></div>
     <div class="caixa" style="margin-top:12px">
       <h4>Avisar que os vídeos chegaram</h4>
       <p class="sub">Depois de publicar os vídeos: o e-mail sai para todos de uma vez; no WhatsApp, toque em "Enviar" em cada pessoa (a mensagem já vai pronta e a pessoa fica marcada como avisada).</p>
@@ -352,7 +390,6 @@
       </div>
       <p class="msg" id="interMsg" role="status"></p>
     </div>
-    <div class="tab-wrap" style="margin-top:12px"><table class="tab"><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Avisado</th></tr></thead><tbody id="interTab"></tbody></table></div>
   </div>
 </div>
 
@@ -411,7 +448,7 @@ async function carregar() {
   $("#atualizar").classList.add("rodando");
   try {
     const r = await fetch(CONF.api, { headers: { "x-google-token": G.tok } });
-    if (r.status === 401) { G.tok = null; SESS.set(null); bloquear("Esta conta não tem acesso ao Hub.\nUse a mesma conta do Hub."); throw Object.assign(new Error("auth"), { auth: true }); }
+    if (r.status === 401) { G.tok = null; SESS.set(null); bloquear("Esta conta não tem acesso ao painel de bailes."); throw Object.assign(new Error("auth"), { auth: true }); }
     if (!r.ok) throw new Error("Erro " + r.status);
     D = await r.json();
     desenhar();
@@ -479,6 +516,7 @@ function desenhar() {
   $("#nBailes").textContent = `${B.length} ${B.length === 1 ? "baile" : "bailes"}`;
   $("#gerado").textContent = `Números ao vivo · atualizado às ${new Date(D.gerado).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
   barras();
+  ritmo();
   resumoCodigos();
   $("#lista").innerHTML = B.length ? B.map(card).join("") : `<div class="vazio">Nenhum baile cadastrado ainda.</div>`;
 }
@@ -492,6 +530,91 @@ function barras() {
   $("#barras").innerHTML = B.map((b) => `<div class="barra"><span class="nm" title="${esc(b.nome)}">${esc(b.nome)}</span>
     <span class="trilho"><i class="fill" style="width:${(val(b) / (METRICA === "conv" ? 100 : max)) * 100}%"></i></span><span class="vl">${fmt(b)}</span></div>`).join("");
 }
+// Ritmo das vendas: vendas acumuladas por dia depois do baile (dia 0 = dia do baile), uma linha por baile.
+// Cores: paleta categórica validada no dataviz para o fundo escuro (#0f0f0f), na ordem; a cor segue o baile (ordem cronológica).
+const CORES_RITMO = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c"];
+function ritmo() {
+  const el = $("#ritmo");
+  const crono = D.bailes.slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
+  const cor = new Map(crono.map((b, i) => [b.slug, CORES_RITMO[i % CORES_RITMO.length]]));
+  const S = crono.filter((b) => b.data && b.vendas).slice(-6).map((b) => {
+    const d0 = Date.parse(b.data + "T12:00:00");
+    const porDia = {};
+    for (const d of b.por_dia) { const k = Math.max(0, Math.round((Date.parse(d.dia + "T12:00:00") - d0) / 86400000)); porDia[k] = (porDia[k] || 0) + d.n; }
+    return { b, porDia, ultimo: Math.max(0, ...Object.keys(porDia).map(Number)) };
+  });
+  if (!S.length) { el.innerHTML = `<div class="vazio">O gráfico aparece depois das primeiras vendas.</div>`; el.className = ""; return; }
+  const hoje = Date.now();
+  const N = Math.min(30, Math.max(7, ...S.map((x) => x.ultimo)));
+  for (const x of S) {   // acumulado só até hoje (bailes recentes ainda não chegaram ao fim do eixo)
+    const ate = Math.min(N, Math.floor((hoje - Date.parse(x.b.data + "T12:00:00")) / 86400000));
+    let ac = 0; x.pts = [];
+    for (let d = 0; d <= Math.max(0, ate); d++) { ac += x.porDia[d] || 0; x.pts.push(ac); }
+  }
+  const maxY = Math.max(1, ...S.map((x) => x.pts[x.pts.length - 1]));
+  const passo = maxY <= 10 ? 2 : maxY <= 25 ? 5 : maxY <= 60 ? 10 : maxY <= 150 ? 25 : 50;
+  const topo = Math.ceil(maxY / passo) * passo;
+  const W = 560, H = 260, m = { l: 34, r: 92, t: 10, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const X = (d) => m.l + (d / N) * iw, Y = (v) => m.t + ih - (v / topo) * ih;
+  let g = "";
+  for (let v = 0; v <= topo; v += passo) g += `<line class="grade" x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="eixo" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  const marcas = [0, ...[3, 7, 14, 21, 30].filter((d) => d <= N)];
+  for (const d of marcas) g += `<text class="eixo" x="${X(d)}" y="${H - 8}" text-anchor="middle">${d === 0 ? "baile" : `${d}º dia`}</text>`;
+  // rótulos diretos no fim de cada linha, afastados para não se sobreporem
+  const fins = S.map((x) => ({ x, y: Y(x.pts[x.pts.length - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 14) fins[i].y = fins[i - 1].y + 14;
+  const linhas = S.map((x) => {
+    const c = cor.get(x.b.slug), d = x.pts.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+    const f = fins.find((o) => o.x === x), ult = x.pts.length - 1;
+    return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${X(ult)}" cy="${Y(x.pts[ult])}" r="4" fill="${c}" stroke="#0f0f0f" stroke-width="2"/>
+      <text x="${X(ult) + 9}" y="${f.y + 4}" font-size="11" fill="var(--ink-2)">${esc(x.b.nome.length > 13 ? x.b.nome.slice(0, 12) + "…" : x.b.nome)} · ${x.pts[ult]}</text>`;
+  }).join("");
+  el.className = "ritmo";
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendas acumuladas por dia depois de cada baile">${g}<line class="cruz" id="rCruz" y1="${m.t}" y2="${m.t + ih}" x1="-10" x2="-10"/>${linhas}
+      <rect id="rAlvo" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>
+    <div class="leg">${S.map((x) => `<span><i style="background:${cor.get(x.b.slug)}"></i>${esc(x.b.nome)}</span>`).join("")}</div>
+    <div class="tt" id="rTip" hidden></div>`;
+  const svg = el.querySelector("svg"), tip = $("#rTip"), cruz = $("#rCruz");
+  const mover = (ev) => {
+    const r = svg.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W;
+    const d = Math.max(0, Math.min(N, Math.round(((px - m.l) / iw) * N)));
+    cruz.setAttribute("x1", X(d)); cruz.setAttribute("x2", X(d));
+    tip.innerHTML = `<b>${d === 0 ? "Dia do baile" : `${d}º dia depois do baile`}</b>` + S.map((x) => `<span><span><i style="background:${cor.get(x.b.slug)}"></i>${esc(x.b.nome)}</span><em>${d < x.pts.length ? x.pts[d] : "—"}</em></span>`).join("");
+    tip.hidden = false;
+    const tx = ((X(d) / W) * r.width) + 14, larg = tip.offsetWidth;
+    tip.style.left = `${tx + larg > r.width ? tx - larg - 28 : tx}px`; tip.style.top = `${((ev.clientY - r.top)) - 10}px`;
+  };
+  svg.addEventListener("pointermove", mover);
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cruz.setAttribute("x1", -10); cruz.setAttribute("x2", -10); });
+}
+
+// ---------- observações de cada baile (tabela privada eventos_obs, via codigos-admin) ----------
+function blocoObs(b) {
+  const t = (b.obs && b.obs.texto) || "";
+  const quando = b.obs && b.obs.em ? `Salvo em ${new Date(b.obs.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "Ainda sem anotações";
+  return `<details class="mais obs" data-obs="${esc(b.slug)}"><summary>Observações${t ? "" : "<em>· adicionar</em>"}</summary>
+    <div class="obs-in">
+      <textarea aria-label="Observações do baile ${esc(b.nome)}" placeholder="Como foi a captação? Condições do local, luz, equipe, posição do telão, o que funcionou e o que mudar no próximo...">${esc(t)}</textarea>
+      <div class="obs-acoes"><button class="btn ouro" type="button" data-salvar-obs="${esc(b.slug)}">Salvar observações</button><span class="obs-st" role="status">${quando}</span></div>
+    </div></details>${t ? `<div class="obs-prev">${esc(t)}</div>` : ""}`;
+}
+document.addEventListener("click", async (e) => {
+  const bt = e.target.closest("[data-salvar-obs]"); if (!bt) return;
+  const slug = bt.dataset.salvarObs, box = bt.closest("details.obs"), st = box.querySelector(".obs-st"), texto = box.querySelector("textarea").value;
+  bt.disabled = true; st.textContent = "Salvando...";
+  try {
+    const r = await chamarCod({ acao: "obs", evento: slug, texto });
+    const b = D.bailes.find((x) => x.slug === slug); if (b) b.obs = { texto, em: r.em, por: r.por };
+    st.textContent = `Salvo em ${new Date(r.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+    let prev = box.nextElementSibling && box.nextElementSibling.classList.contains("obs-prev") ? box.nextElementSibling : null;
+    if (texto.trim()) { if (!prev) { prev = document.createElement("div"); prev.className = "obs-prev"; box.after(prev); } prev.textContent = texto; }
+    else if (prev) prev.remove();
+    const em = box.querySelector("summary em"); if (em && texto.trim()) em.remove();
+  } catch (err) { st.textContent = `Não salvou: ${err.message}`; }
+  finally { bt.disabled = false; }
+});
+
 $("#metrica").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
   METRICA = b.dataset.m; $("#metrica").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); barras(); });
 
@@ -546,7 +669,8 @@ function card(b) {
       <button class="btn sec" type="button" data-inter="${esc(b.slug)}">Interessados${b.avisos && b.avisos.total ? ` (${num(b.avisos.total)})` : ""}</button>
     </div>
     ${tabelaVendas(vendas, `Vendas (${vendas.length})`)}
-    ${tabelaVendas(cortes, `Cortesias (${cortes.length}) · não contam como venda`)}
+    ${tabelaVendas(cortes, `Cortesias (${cortes.length})`)}
+    ${blocoObs(b)}
   </article>`;
 }
 
@@ -746,6 +870,7 @@ async function abrirInteressados(slug) {
   INT.slug = slug;
   const b = D.bailes.find((x) => x.slug === slug);
   $("#interT").textContent = b ? b.nome : slug;
+  const lg = $("#interLogo"); if (LOGOS[slug]) { lg.src = LOGOS[slug]; lg.alt = b ? b.nome : ""; lg.hidden = false; } else lg.hidden = true;
   $("#interTab").innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px">Carregando...</td></tr>`;
   $("#interMsg").textContent = ""; $("#interNums").innerHTML = "";
   $("#inter").classList.add("open"); document.body.style.overflow = "hidden";

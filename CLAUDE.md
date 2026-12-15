@@ -298,6 +298,16 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   "Cortesias (N) · não contam como venda" (`tabelaVendas()`); os números em "Vendidos" abrem o FINAL no Drive
   (`linkVideo()`, id vindo de `ultimas[].final`). Janelas "Códigos de resgate" e "Interessados" viraram pop-up
   (`.cod` com fundo escurecido e a página visível atrás; clicar fora, Esc ou × fecha).
+- **Ajustes de 15/12/2026, 2ª rodada (pedido da Aresta):** painel interno de bailes só para **aresta.amon@gmail.com**
+  (`LIBERADOS` em `painel-bailes` e `codigos-admin`; além da Chave do Hub). O card "Bailes" do início do Hub depende da
+  área `bailes` na tabela `acessos` (projeto gestão; a função `acesso` agora aceita `bailes`). Para liberar outra pessoa:
+  e-mail em `LIBERADOS` nas duas funções + linha `acessos (email,'bailes','editar')`. Lista "Cortesias (N)". Pop-up
+  Interessados: logo do parceiro no topo e "Avisar que os vídeos chegaram" depois da lista. "Desempenho por baile" foi
+  para depois de "Coberturas", em duas colunas: Comparativo (barras) e **Ritmo das vendas** (`ritmo()`: vendas acumuladas
+  por dia depois do baile, uma linha por baile, até 6 bailes, eixo de 7 a 30 dias, cores categóricas validadas no dataviz
+  para fundo #0f0f0f, rótulo no fim da linha e dica ao passar o mouse). **Observações** em cada card (`blocoObs()`):
+  texto livre salvo na tabela privada `eventos_obs` (evento_id, texto, atualizado_em/por; RLS sem políticas) pela ação
+  `obs` da `codigos-admin`; `painel-bailes` devolve `obs` por baile. Nada disso vai para a página pública.
 - **Números ao vivo:** função `painel-bailes` do Supabase (projeto `arestagencia-bailes`, id `jlogxdjttufiiikiezfe`).
   A página manda o token Google no cabeçalho `x-google-token`; a função só responde se essa conta abre a
   "Chave do Hub" no Drive (mesmo controle de acesso do HUB). Devolve totais e, por baile: vídeos publicados,
