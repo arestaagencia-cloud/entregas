@@ -460,6 +460,8 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   e **upload em tempo real** (+ escolher a pasta do Drive). Depois de criar/continuar/abrir um baile (`E.sessao`), a etapa 1
   vira o **painel do baile** (nome, data, nº de vídeos, Trocar de baile, Novo baile, onde ficam os bailes, Google Drive e
   "Ir para a Aparência/Operação"). Trocar a pasta dos bailes volta para as boas-vindas (o baile atual fica na pasta antiga).
+  **Nomes (15/12/2026, pedido da Aresta):** "Editor Dançante" só no ícone/nome do app (Info.plist) e nos avisos de "abra o app";
+  dentro do app (título da janela e boas-vindas) continua "EDITOR DE BAILES".
   **Atenção ao instalar no Mac pelo device_commit_files:** o arquivo gravado perde o modo executável; rode
   `chmod 755 "…/Contents/MacOS/EditorDeBailes"` depois, senão o app não abre.
 - **Telão como etapa 4 do Editor Dançante (15/12/2026, pedido da Aresta: ao abrir o telão na tela principal, o público via
