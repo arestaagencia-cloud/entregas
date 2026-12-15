@@ -54,6 +54,9 @@ AJUSTES_PADRAO = {
     "cor_contraste": 0,       # -100..100
     "cor_saturacao": 0,       # -100..100
     "cor_temperatura": 0,     # -100 (mais frio) .. 100 (mais quente)
+    "logos_modo": "faixa",    # faixa: logos montadas, reduzidas e embaixo | quadro: PNG pronto 9:16 por cima do vídeo inteiro
+    "nome_data": True,        # nome dos arquivos com a data do baile (F. SIGLA AAAA-MM-DD - NN)
+    "aparencia_aprovada": 0,  # quando a aparência foi aprovada (etapa 2 do editor); 0 = ainda não
 }
 
 def nfc(s):
@@ -277,13 +280,14 @@ def desconectado(caminho):
     return bool(v) and not os.path.ismount(os.path.join("/Volumes", v))
 
 
-def espaco(caminho):
-    """Espaço livre (bytes) no disco onde fica o caminho; None se não der para medir."""
+def espaco(caminho, total=False):
+    """Espaço livre (bytes) no disco onde fica o caminho (ou o tamanho do disco); None se não der para medir."""
     try:
         alvo = caminho
         while alvo and not os.path.exists(alvo):
             alvo = os.path.dirname(alvo)
-        return shutil.disk_usage(alvo or "/").free
+        u = shutil.disk_usage(alvo or "/")
+        return u.total if total else u.free
     except OSError:
         return None
 
@@ -300,9 +304,9 @@ class PastaDesconectada(RuntimeError):
 def situacao_pasta(caminho):
     v = volume(caminho)
     sit = {"caminho": caminho, "volume": v, "externo": bool(v), "desconectado": desconectado(caminho),
-           "livre": None, "mac_livre": espaco(HOME)}
+           "livre": None, "total": None, "mac_livre": espaco(HOME), "mac_total": espaco(HOME, True)}
     if not sit["desconectado"]:
-        sit["livre"] = espaco(caminho)
+        sit["livre"], sit["total"] = espaco(caminho), espaco(caminho, True)
     return sit
 
 
@@ -320,6 +324,11 @@ def config():
 
 def salvar_config(c):
     gravar_json(CONF, c)
+
+
+def upload_ativo():
+    """Upload em tempo real para o Google Drive (liga/desliga na tela inicial; desligue em baile sem internet)."""
+    return config().get("upload_ativo", True) is not False
 
 
 def pasta_bailes():
@@ -410,6 +419,12 @@ def salvar_ajustes(baile, novos):
             a[k] = max(lo, min(hi, float(novos[k] or 0)))
     if "sigla" in novos:
         a["sigla"] = re.sub(r"[^A-Z0-9]", "", str(novos["sigla"] or "").upper())[:12]
+    if novos.get("logos_modo") in ("faixa", "quadro"):
+        a["logos_modo"] = novos["logos_modo"]
+    if "nome_data" in novos:
+        a["nome_data"] = bool(novos["nome_data"])
+    if "aparencia_aprovada" in novos:
+        a["aparencia_aprovada"] = time.time() if novos["aparencia_aprovada"] else 0
     if novos.get("telao_fonte") in ("brutos", "prontos"):
         a["telao_fonte"] = novos["telao_fonte"]
     gravar_json(os.path.join(p["rec"], "ajustes.json"), a)
@@ -507,8 +522,10 @@ def identidade(baile):
     m = re.match(r"^(\d{4}-\d{2}-\d{2})\s+(.*)$", baile or "")
     data, nome = (m.group(1), m.group(2)) if m else ("", baile or "")
     auto = sigla_auto(nome)
-    manual = re.sub(r"[^A-Z0-9]", "", (ler_json(os.path.join(pastas(baile)["rec"], "ajustes.json"), {}).get("sigla") or "").upper())[:12]
-    return {"data": data, "sigla": manual or auto, "sigla_auto": auto}
+    aj = ler_json(os.path.join(pastas(baile)["rec"], "ajustes.json"), {})
+    manual = re.sub(r"[^A-Z0-9]", "", (aj.get("sigla") or "").upper())[:12]
+    com_data = aj.get("nome_data", True) is not False
+    return {"data": data if com_data else "", "data_baile": data, "sigla": manual or auto, "sigla_auto": auto}
 
 
 def numero_arquivo(nome):
@@ -625,6 +642,19 @@ def versao_recursos(baile):
     return v
 
 
+def resumo_baile(baile):
+    """Para a tela inicial: data, nome, se a aparência já foi aprovada e quantos brutos/prontos."""
+    try:
+        aj = ler_json(os.path.join(pastas(baile)["rec"], "ajustes.json"), {})
+        idt = identidade(baile)
+        nome = re.sub(r"^\d{4}-\d{2}-\d{2}\s+", "", baile)
+        brutos = arquivos_brutos(baile)
+        return {"nome": nome, "data": idt["data_baile"], "aprovada": bool(aj.get("aparencia_aprovada")),
+                "brutos": len(brutos), "drive": bool(aj.get("destino_drive"))}
+    except Exception:
+        return {"nome": baile, "data": "", "aprovada": False, "brutos": 0, "drive": False}
+
+
 def criar_baile(nome, data):
     nome = re.sub(r"[/:]", "-", (nome or "").strip())
     if not nome:
@@ -653,8 +683,15 @@ def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p
     sf = ":flags=lanczos" if fino else ""
     f = "[%s]scale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[v%s];" % (
         origem, W, H, sf, W, H, nome)
-    f += "[%s]scale=%d:-1%s,format=rgba,colorchannelmixer=aa=%.3f[l%s];" % (idx_logo, lw, sf, aj["logo_opacidade"], nome)
-    f += "[v%s][l%s]overlay=(W-w)/2:H-h-%d[a%s]" % (nome, nome, mb, nome)
+    if aj.get("logos_modo") == "quadro":
+        # PNG pronto: é o quadro 9:16 inteiro, já com as logos no lugar. Só ajusta ao tamanho do vídeo (sem cortar nem
+        # mudar a posição; se não for 9:16, cabe inteiro e centralizado)
+        f += ("[%s]format=rgba,scale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2:color=black@0,"
+              "colorchannelmixer=aa=%.3f[l%s];") % (idx_logo, W, H, sf, W, H, aj["logo_opacidade"], nome)
+        f += "[v%s][l%s]overlay=0:0[a%s]" % (nome, nome, nome)
+    else:
+        f += "[%s]scale=%d:-1%s,format=rgba,colorchannelmixer=aa=%.3f[l%s];" % (idx_logo, lw, sf, aj["logo_opacidade"], nome)
+        f += "[v%s][l%s]overlay=(W-w)/2:H-h-%d[a%s]" % (nome, nome, mb, nome)
     if idx_previa is not None:
         fd = ",fade=t=in:st=%.3f:d=%.3f:alpha=1" % (aj["previa_inicio"], max(0.01, aj["previa_fade"])) if fade else ""
         f += ";[%s]scale=%d:%d,format=rgba,colorchannelmixer=aa=%.3f%s[p%s]" % (
@@ -841,7 +878,7 @@ def processar(j):
         for s, t in tmps.items():
             os.replace(t, saida(baile, j["num"], s))
     j["pct"] = 100.0
-    destino = aj.get("destino_drive") or ""
+    destino = (aj.get("destino_drive") or "") if upload_ativo() else ""
     if destino:
         if not os.path.isdir(destino):
             raise RuntimeError("A pasta do Drive não foi encontrada: " + destino)
@@ -1066,22 +1103,44 @@ def miniatura(baile, arquivo):
         return f.read()
 
 
-def quadro_base(baile, arquivo, t):
-    """Um quadro do bruto em 540x960 (guardado), base das miniaturas da galeria de filtros."""
+def fonte_video(baile, arquivo):
+    """Caminho do vídeo usado nos exemplos: um bruto de 1. Brutos ou, com arquivo "teste", o vídeo de teste."""
     p = preparar_recursos(baile)
+    if arquivo == "teste":
+        t = video_teste(baile)
+        if not t:
+            raise ValueError("Escolha um vídeo de teste")
+        return t
     alvo = [a for a in arquivos_brutos(baile) if nfc(a) == nfc(arquivo)]
     if not alvo:
         raise ValueError("Arquivo não encontrado")
-    bruto = os.path.join(p["brutos"], alvo[0])
+    return os.path.join(p["brutos"], alvo[0])
+
+
+def quadro_base(baile, arquivo, t):
+    """Um quadro do vídeo em 540x960 (guardado), base das miniaturas da galeria de filtros."""
+    bruto = fonte_video(baile, arquivo)
+    alvo = [os.path.basename(bruto)]
     st = os.stat(bruto)
     d = os.path.join(CONF_DIR, "quadros")
     os.makedirs(d, exist_ok=True)
-    out = os.path.join(d, hashlib.sha1(("%s|%s|%d|%s" % (baile, alvo[0], st.st_size, t)).encode()).hexdigest()[:16] + ".png")
+    out = os.path.join(d, hashlib.sha1(("%s|%s|%d|%s|1080" % (baile, alvo[0], st.st_size, t)).encode()).hexdigest()[:16] + ".png")
     if os.path.isfile(out):
         return out
+    with TRAVAS_QUADRO.setdefault(out, threading.Lock()):  # vários pedidos do mesmo quadro: decodifica uma vez só
+        if os.path.isfile(out):
+            return out
+        return gerar_quadro(bruto, baile, t, out)
+
+
+TRAVAS_QUADRO = {}
+
+
+def gerar_quadro(bruto, baile, t, out):
     inf = info_video(bruto)
     tt = max(0.0, min(float(t), max(0.0, inf["duracao"] - 0.5)))
-    vf = "%sscale=540:960:force_original_aspect_ratio=decrease,pad=540:960:(ow-iw)/2:(oh-ih)/2,setsar=1" % giro(inf, ajustes(baile))
+    # 1080x1920: base das miniaturas de filtro E dos quadros de exemplo (o 4K é lido uma vez só por segundo escolhido)
+    vf = "%sscale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1" % giro(inf, ajustes(baile))
     for hw in ((["-hwaccel", "videotoolbox"], []) if VT else ([],)):
         r = subprocess.run([FFMPEG, "-nostdin", "-loglevel", "error", "-y"] + list(hw) + ["-ss", "%.2f" % tt, "-i", bruto,
                             "-vf", vf, "-frames:v", "1", out + ".tmp.png"], capture_output=True, text=True, timeout=120)
@@ -1095,7 +1154,7 @@ def miniatura_lut(baile, arquivo, t, lut):
     """O mesmo quadro com um filtro (e os ajustes de cor atuais), em 270x480."""
     base = quadro_base(baile, arquivo, t)
     aj = ajustes(baile)
-    filtro = filtro_cor(aj, "0:v", "c", lut=lut, rapido=False) + ";[c]scale=270:480,format=yuvj420p[o]"
+    filtro = "[0:v]scale=270:480[m];" + filtro_cor(aj, "m", "c", lut=lut, rapido=False) + ";[c]format=yuvj420p[o]"
     r = subprocess.run([FFMPEG, "-nostdin", "-loglevel", "error", "-y", "-i", base, "-filter_complex", filtro,
                         "-map", "[o]", "-frames:v", "1", "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
                        capture_output=True, timeout=60)
@@ -1110,25 +1169,18 @@ def amostra(baile, arquivo, t, tipo, sem_cor=False):
     aj = ajustes(baile)
     if sem_cor:
         aj.update(lut="", cor_brilho=0, cor_contraste=0, cor_saturacao=0, cor_temperatura=0)
-    alvo = [a for a in arquivos_brutos(baile) if nfc(a) == nfc(arquivo)]
-    if not alvo:
-        raise ValueError("Arquivo não encontrado")
-    bruto = os.path.join(p["brutos"], alvo[0])
-    inf = info_video(bruto)
-    t = max(0.0, min(float(t), max(0.0, inf["duracao"] - 0.5)))
-    out = os.path.join(CONF_DIR, "amostra-%s%s.jpg" % (tipo, "-antes" if sem_cor else ""))
+    # parte do quadro já decodificado (1080x1920, já em pé): trocar ajuste ou ver antes/depois não relê o 4K
+    base = quadro_base(baile, arquivo, t)
+    inf = {"largura": 1080, "altura": 1920, "duracao": 0}
     os.makedirs(CONF_DIR, exist_ok=True)
-    ent = ["-ss", "%.2f" % t, "-i", bruto, "-i", os.path.join(p["rec"], "logos-baixo.png")]
+    out = os.path.join(tempfile.gettempdir(), "editor-amostra-%s.jpg" % uuid.uuid4().hex)  # um por pedido (vários ao mesmo tempo)
+    ent = ["-i", base, "-i", os.path.join(p["rec"], "logos-baixo.png")]
     if tipo == "previa":
         ent += ["-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")]
     filtro = montar_filtro(inf, aj, [tipo], fade=False, fmt="yuvj420p")
     erro = ""
     with TRAVA_IMG:
-        for hw in ((["-hwaccel", "videotoolbox"], []) if VT else ([],)):
-            try:
-                os.remove(out)
-            except OSError:
-                pass
+        for hw in ([],):  # a entrada é um PNG: não precisa do chip de vídeo
             r = subprocess.run([FFMPEG, "-nostdin", "-loglevel", "error", "-y"] + list(hw) + ent +
                                ["-filter_complex", filtro, "-map", "[o0]", "-frames:v", "1", "-q:v", "3", out],
                                capture_output=True, text=True, timeout=180)
@@ -1139,8 +1191,169 @@ def amostra(baile, arquivo, t, tipo, sem_cor=False):
     if erro:
         registrar("amostra falhou: " + erro)
         raise RuntimeError(erro)
-    with open(out, "rb") as f:
-        return f.read()
+    try:
+        with open(out, "rb") as f:
+            return f.read()
+    finally:
+        try:
+            os.remove(out)
+        except OSError:
+            pass
+
+
+# ---------------------------------------------------------------- vídeo de teste (etapa Aparência)
+# Fica em "Recursos do editor/Teste": nunca entra em 1. Brutos, não ganha número, não vai para o Drive nem para o telão.
+TESTE = {}          # baile -> {"estado", "pct", "erro", "inicio", "fim", "segundos", "proc", "ver", "copiando"}
+AMOSTRA_S = 10      # segundos da amostra real (cobre o início da marca da prévia)
+
+
+def pasta_teste(baile):
+    d = os.path.join(pastas(baile)["rec"], "Teste")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def video_teste(baile):
+    try:
+        d = os.path.join(pastas(baile)["rec"], "Teste")
+        for n in sorted(os.listdir(d)):
+            if n.lower().endswith(VIDEO_EXT) and not n.startswith((".", "Amostra ")):
+                return os.path.join(d, n)
+    except OSError:
+        pass
+    return None
+
+
+def amostra_teste(baile, tipo):
+    return os.path.join(pasta_teste(baile), "Amostra %s.mp4" % ("final" if tipo == "final" else "prévia"))
+
+
+def estado_teste(baile):
+    cam = video_teste(baile)
+    t = TESTE.get(baile, {})
+    out = {"arquivo": os.path.basename(cam) if cam else "", "copiando": t.get("copiando", False),
+           "erro_copia": t.get("erro_copia", ""), "amostra": None, "info": None}
+    if cam:
+        try:
+            inf = info_video(cam)
+            out["info"] = {"duracao": inf["duracao"], "largura": inf["largura"], "altura": inf["altura"],
+                           "bytes": os.path.getsize(cam), "codec": inf["codec"], "bits": inf["bits"]}
+        except Exception:
+            out["info"] = None
+    am = {k: t.get(k) for k in ("estado", "pct", "erro", "segundos", "ver", "qualidade")}
+    if not am.get("estado"):  # o app foi reaberto: o tempo da última amostra fica guardado
+        salvo = ler_json(os.path.join(pasta_teste(baile), "amostra.json"), {})
+        for k in ("segundos", "ver", "qualidade"):
+            am[k] = am.get(k) or salvo.get(k)
+    am["final"] = os.path.isfile(amostra_teste(baile, "final"))
+    am["previa"] = os.path.isfile(amostra_teste(baile, "previa"))
+    if am.get("estado") or am["final"] or am["previa"]:
+        out["amostra"] = am
+    return out
+
+
+def trocar_teste(baile, origem):
+    """Copia o vídeo escolhido para a pasta de teste do baile (em segundo plano: arquivos 4K são grandes)."""
+    if not origem or not os.path.isfile(origem) or not origem.lower().endswith(VIDEO_EXT):
+        raise ValueError("Escolha um arquivo de vídeo (.mp4, .mov)")
+    d = pasta_teste(baile)
+    t = TESTE.setdefault(baile, {})
+    if t.get("copiando") or t.get("estado") == "gerando":
+        raise RuntimeError("Espere terminar o que está em andamento")
+    t.update(copiando=True, erro_copia="")
+
+    def copiar():
+        try:
+            for n in os.listdir(d):  # só um vídeo de teste por baile (as amostras antigas também saem)
+                if n.lower().endswith(VIDEO_EXT):
+                    os.remove(os.path.join(d, n))
+            alvo = os.path.join(d, nfc(os.path.basename(origem)))
+            shutil.copyfile(origem, alvo + ".copiando")
+            os.replace(alvo + ".copiando", alvo)
+            t.update(estado=None, pct=0, erro="", segundos=None)
+        except Exception as e:
+            t["erro_copia"] = str(e)[:300]
+        finally:
+            t["copiando"] = False
+    threading.Thread(target=copiar, daemon=True).start()
+
+
+def gerar_amostra_teste(baile):
+    """Edita os primeiros AMOSTRA_S segundos do vídeo de teste como final e prévia, com a aparência atual.
+    O tempo gasto mostra quanto cada vídeo vai levar nesta qualidade."""
+    cam = video_teste(baile)
+    if not cam:
+        raise ValueError("Escolha um vídeo de teste")
+    t = TESTE.setdefault(baile, {})
+    if t.get("estado") == "gerando" or t.get("copiando"):
+        raise RuntimeError("Já está gerando")
+    p = preparar_recursos(baile)
+    aj = ajustes(baile)
+    inf = info_video(cam)
+    dur = min(float(AMOSTRA_S), inf["duracao"] or AMOSTRA_S)
+    saidas = ["final", "previa"]
+    filtro = montar_filtro(inf, aj, saidas)
+    tmps = {s: amostra_teste(baile, s)[:-4] + ".tmp.mp4" for s in saidas}
+    base = [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-progress", "pipe:1", "-nostats"]
+    ent = ["-t", "%.2f" % dur, "-i", cam, "-i", os.path.join(p["rec"], "logos-baixo.png"),
+           "-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")]
+    outs = []
+    for i, s in enumerate(saidas):
+        outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmps[s]]
+    t.update(estado="gerando", pct=0, erro="", inicio=time.time(), segundos=None, qualidade=aj.get("qualidade", "alta"))
+
+    def rodar():
+        j = {"pct": 0, "eta": None, "velocidade": None}
+        ok, erro = False, ""
+        for hw in ([["-hwaccel", "videotoolbox"], []] if VT else [[]]):
+            ok, erro = rodar_ffmpeg_teste(t, j, base + hw + ent + ["-filter_complex", filtro] + outs, dur)
+            if ok or t.get("cancelar"):
+                break
+        if ok:
+            for s, tmp in tmps.items():
+                os.replace(tmp, amostra_teste(baile, s))
+            t.update(estado="pronto", pct=100, segundos=round(time.time() - t["inicio"], 1), ver=int(time.time()))
+            gravar_json(os.path.join(pasta_teste(baile), "amostra.json"),
+                        {k: t.get(k) for k in ("segundos", "ver", "qualidade")})
+        else:
+            for tmp in tmps.values():
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+            t.update(estado="erro" if not t.get("cancelar") else None, erro=erro or "Erro no FFmpeg")
+        t["cancelar"] = False
+    threading.Thread(target=rodar, daemon=True).start()
+
+
+def rodar_ffmpeg_teste(t, j, cmd, dur):
+    """Como rodar_ffmpeg, mas sem ocupar a fila de edição (a amostra pode rodar junto)."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True)
+    t["proc"] = p
+    for linha in p.stdout:
+        if linha.startswith("out_time_us=") or linha.startswith("out_time_ms="):
+            try:
+                us = int(linha.strip().split("=", 1)[1])
+                t["pct"] = round(min(99.0, us / 1e6 / max(0.1, dur) * 100), 1)
+            except ValueError:
+                pass
+    err = p.stderr.read()
+    p.wait()
+    t["proc"] = None
+    if p.returncode == 0:
+        return True, ""
+    return False, ((err or "").strip().splitlines() or ["FFmpeg terminou com erro %d" % p.returncode])[-1][:300]
+
+
+def escolher_arquivo(prompt):
+    if not EH_MAC:
+        raise RuntimeError("Só funciona no Mac")
+    script = 'activate\nPOSIX path of (choose file with prompt "%s" of type {"public.movie"})' % prompt.replace('"', "'")
+    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+    if r.returncode != 0:
+        return ""
+    return r.stdout.strip()
 
 
 def escolher_pasta(prompt, inicial):
@@ -1178,7 +1391,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def video(self, q):
         baile = q.get("baile", "")
-        if q.get("tipo") == "final":
+        if q.get("tipo") in ("amostra-final", "amostra-previa"):
+            cam = amostra_teste(baile, q["tipo"][8:])
+        elif q.get("tipo") == "teste":
+            cam = video_teste(baile) or ""
+        elif q.get("tipo") == "final":
             cam = saida(baile, int(q.get("num", "0")), "final")
         else:
             alvo = [a for a in arquivos_brutos(baile) if nfc(a) == nfc(q.get("arquivo", ""))]
@@ -1265,7 +1482,12 @@ class Handler(BaseHTTPRequestHandler):
                 atual = c.get("baile_atual") if c.get("baile_atual") in bailes else (bailes[0] if bailes else "")
                 return self.responder(200, {"pasta_bailes": c["pasta_bailes"], "pasta": sit, "bailes": bailes,
                                             "baile_atual": atual, "ffmpeg": bool(FFMPEG and FFPROBE), "videotoolbox": VT,
-                                            "mac": EH_MAC, "pouco": POUCO_ESPACO, "sem": SEM_ESPACO})
+                                            "mac": EH_MAC, "pouco": POUCO_ESPACO, "sem": SEM_ESPACO,
+                                            "upload_ativo": upload_ativo(),
+                                            "padrao_mac": os.path.join(HOME, "Documents", "Bailes"),
+                                            "info_bailes": {b: resumo_baile(b) for b in bailes[:30]}})
+            if u.path == "/api/teste":
+                return self.responder(200, estado_teste(q.get("baile", "")))
             if u.path == "/api/espaco":
                 return self.responder(200, situacao_pasta(config()["pasta_bailes"]))
             if u.path == "/api/baile":
@@ -1354,9 +1576,40 @@ class Handler(BaseHTTPRequestHandler):
                 c["baile_atual"] = nome
                 salvar_config(c)
                 return self.responder(200, {"nome": nome})
+            if u.path == "/api/upload-ativo":
+                c = config()
+                c["upload_ativo"] = bool(d.get("ativo"))
+                salvar_config(c)
+                return self.responder(200, {"upload_ativo": upload_ativo()})
+            if u.path == "/api/teste/escolher":
+                baile = d.get("baile", "")
+                origem = d.get("caminho") if (d.get("caminho") and not EH_MAC) else escolher_arquivo(
+                    "Escolha o vídeo de teste (ele não ganha número e não vai para a galeria)")
+                if origem:
+                    trocar_teste(baile, origem)
+                return self.responder(200, estado_teste(baile))
+            if u.path == "/api/teste/amostra":
+                gerar_amostra_teste(d.get("baile", ""))
+                return self.responder(200, estado_teste(d.get("baile", "")))
+            if u.path == "/api/teste/cancelar":
+                t = TESTE.get(d.get("baile", ""), {})
+                if t.get("proc"):
+                    t["cancelar"] = True
+                    try:
+                        t["proc"].terminate()
+                    except Exception:
+                        pass
+                return self.responder(200, {"ok": True})
             if u.path == "/api/trocar-pasta-bailes":
                 c = config()
+                if d.get("onde") == "mac":
+                    c["pasta_bailes"] = os.path.join(HOME, "Documents", "Bailes")
+                    c["baile_atual"] = ""
+                    salvar_config(c)
+                    return self.responder(200, {"pasta_bailes": c["pasta_bailes"]})
                 ini = c["pasta_bailes"] if not desconectado(c["pasta_bailes"]) else "/Volumes"
+                if d.get("onde") == "ssd" and not volume(ini):
+                    ini = "/Volumes"
                 novo = escolher_pasta("Escolha a pasta onde ficam os bailes (no SSD externo, de preferência)", ini)
                 if novo:
                     c["pasta_bailes"] = novo

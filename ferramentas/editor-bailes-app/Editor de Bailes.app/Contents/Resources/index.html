@@ -5,297 +5,517 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Editor de Bailes</title>
 <link rel="icon" href="/recursos/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
-    --bg:#040404;--ink:#F8F4F2;--ink-2:#d9d2ce;--muted:#8f8784;--line:#232323;--card:#0f0f0f;--card-2:#161616;
-    --gold:#F6AD03;--ok:#57c47b;--erro:#e5605b;--azul:#6fa8ff;
-    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --bg:#040404;--ink:#F8F4F2;--ink-2:#d9d2ce;--muted:#8f8784;--line:#232323;--line-2:#3a3a3a;--line-3:#5a5a5a;
+    --card:#0f0f0f;--card-2:#161616;--gold:#F6AD03;--ok:#6fd0ad;--azul:#8fb8ff;--erro:#ff8b7b;
+    --sans:"Inter Tight",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --serif:"Instrument Serif",Georgia,serif;
     color-scheme:dark;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+  body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
   button,input,select{font:inherit;color:inherit}
-  button{cursor:pointer;border:1px solid var(--line);background:var(--card-2);border-radius:8px;padding:7px 12px;white-space:nowrap}
-  button:hover{border-color:#3a3a3a;background:#1d1d1d}
-  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  button.prim{background:var(--gold);border-color:var(--gold);color:#111;font-weight:600}
-  button.prim:hover{filter:brightness(1.07)}
-  button.prim:disabled{background:#3a3226;border-color:#3a3226;color:#8b7b5a;cursor:not-allowed;filter:none}
-  button.leve{background:none;border-color:transparent;color:var(--ink-2);padding:6px 8px}
-  button.leve:hover{background:var(--card-2)}
-  select{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-  .muted{color:var(--muted)}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  [hidden]{display:none!important}
   .num{font-variant-numeric:tabular-nums}
+  .muted{color:var(--muted)}
+  .btn{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:none;color:var(--ink);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+  .btn:hover{border-color:var(--line-3);background:#121212}
+  .btn.ouro{background:var(--gold);border-color:var(--gold);color:#040404;font-weight:700}
+  .btn.ouro:hover{filter:brightness(1.06);background:var(--gold)}
+  .btn.claro{background:var(--ink);border-color:var(--ink);color:#040404;font-weight:700}
+  .btn.claro:hover{background:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btn.p{height:36px;padding:0 14px;font-size:13px}
+  .leve{background:none;border:0;color:var(--ink-2);padding:6px 8px;border-radius:8px;font-size:13px}
+  .leve:hover{background:var(--card-2);color:var(--ink)}
+  select,.campo-txt{background:var(--card-2);border:1px solid var(--line-2);border-radius:10px;padding:9px 12px;color:var(--ink)}
+  svg{flex:none}
 
-  /* topo */
-  header{position:sticky;top:0;z-index:20;background:rgba(4,4,4,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .topo{display:flex;align-items:center;gap:14px;padding:12px 20px}
-  .marca{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.01em;margin-right:8px}
-  .marca img{width:26px;height:26px}
-  .marca span{color:var(--gold)}
-  .baile-sel{display:flex;align-items:center;gap:8px}
-  .baile-sel select{min-width:260px;font-weight:600}
-  .esp{flex:1}
-  .pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink-2)}
-  .pill.ok::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
-  .pill.aviso::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px}
-  .abas{display:flex;gap:4px;padding:0 20px}
-  .abas button{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;color:var(--muted);font-weight:600}
-  .abas button.on{color:var(--ink);border-bottom-color:var(--gold)}
-  .abas .caminho{margin-left:auto;align-self:center;font-size:12px}
-  .espaco{margin-left:6px;font-variant-numeric:tabular-nums}
-  .espaco.pouco{color:var(--gold)}.espaco.sem{color:var(--erro);font-weight:600}
-  .aviso-pasta{margin:12px 24px 0;padding:12px 14px;border:1px solid var(--erro);border-radius:10px;background:#2a1212;color:var(--ink);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-  .aviso-pasta.amarelo{border-color:var(--gold);background:#2a210b}
-  .aviso-pasta b{font-weight:600}
+  /* ---------- topo ---------- */
+  header{height:72px;display:flex;align-items:center;gap:24px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(4,4,4,.95);position:relative;z-index:20}
+  .marca{display:flex;align-items:center;gap:12px;flex:none}
+  .marca img{height:24px;width:auto}
+  .marca span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line-2);padding-left:12px}
+  .etapas{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px}
+  .etapas .traco{width:28px;height:1px;background:var(--line-2)}
+  .etapa{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font-size:14px;color:var(--muted);background:none;border:1px solid transparent;max-width:260px}
+  .etapa .bola{width:22px;height:22px;border-radius:50%;border:1px solid var(--line-3);display:grid;place-items:center;font-size:12px;flex:none}
+  .etapa .rot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .etapa.feita{color:var(--ink-2)}.etapa.feita .bola{background:var(--line-2);border-color:var(--line-2)}
+  .etapa.on{background:var(--card-2);border-color:var(--line-2);color:var(--ink);font-weight:600}
+  .etapa.on .bola{background:var(--gold);border-color:var(--gold);color:#040404;font-weight:700}
+  .etapa:disabled{cursor:default;opacity:.5}
+  .direita{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:8px}
+  @media (max-width:1360px){.etapas .traco{width:14px}.etapa{padding:8px 12px}.etapa.feita .rot{max-width:120px}}
+  .pilula{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:none;white-space:nowrap}
+  .pilula i{width:8px;height:8px;border-radius:50%;background:var(--line-3);flex:none}
+  .pilula.ok i{background:var(--ok)}.pilula.aviso i{background:var(--gold)}.pilula.mal i{background:var(--erro)}
+  button.pilula:hover{border-color:var(--line-2)}
 
-  main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px;align-items:start}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
-  .card h2{font-size:15px;font-weight:650}
-  .card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tela{height:calc(100vh - 72px);overflow:auto}
+  .eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--muted)}
+  h1.tit{font-size:34px;line-height:1;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-top:8px}
 
-  /* brutos */
-  .lista{max-height:calc(100vh - 290px);overflow:auto}
-  .linha{display:grid;grid-template-columns:28px 54px 66px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #191919;cursor:pointer}
-  .linha:hover{background:#131313}
-  .linha.sel{background:#1a1609}
-  .linha input{width:17px;height:17px;accent-color:var(--gold);cursor:pointer}
-  .thumb{width:54px;height:96px;border-radius:6px;background:#1a1a1a center/cover no-repeat;object-fit:cover}
-  .nn{font-size:22px;font-weight:700;color:var(--ink-2)}
-  .nome{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .det{font-size:12px;color:var(--muted);margin-top:2px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .chip{font-size:12px;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted)}
-  .chip.ok{border-color:#24452f;color:var(--ok);background:#0f1d14}
-  .chip.fila{border-color:#4a3a10;color:var(--gold);background:#1c1606}
-  .acoes{position:sticky;bottom:0;display:flex;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid var(--line);background:var(--card);border-radius:0 0 14px 14px;flex-wrap:wrap}
-  .acoes label{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--ink-2)}
-  .acoes input{accent-color:var(--gold);width:16px;height:16px}
-  .vazio{padding:40px 20px;text-align:center;color:var(--muted)}
+  /* ---------- 1. início ---------- */
+  #t1{display:flex;justify-content:center}
+  .ini{width:min(720px,92vw);padding:56px 0 48px;display:flex;flex-direction:column;align-items:center;gap:36px}
+  .boas{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .boas img{height:62px;width:auto}
+  .boas p{font-family:var(--serif);font-size:28px;color:var(--ink-2);line-height:1.1}
+  .comecar{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+  .comecar .btn.ouro{height:56px;padding:0 34px;font-size:16px}
+  .continuar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;color:var(--ink-2);font-size:14px}
+  .continuar b{color:var(--ink);font-weight:600}
+  .outros{display:flex;gap:8px;align-items:center}
+  .cfg{width:100%;display:flex;flex-direction:column;gap:14px}
+  .cfg h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opc{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .opc:hover{border-color:var(--line-2)}
+  .opc[aria-checked="true"]{border-color:var(--gold);background:#14110a}
+  .opc .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+  .opc .t .radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-3);display:grid;place-items:center}
+  .opc[aria-checked="true"] .radio{border-color:var(--gold)}
+  .opc[aria-checked="true"] .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .opc .d{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .opc .e{font-size:13px;color:var(--ink-2)}
+  .opc .e.pouco{color:var(--gold)}.opc .e.sem{color:var(--erro)}
+  .caixa{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .linha-sw{display:flex;align-items:center;gap:16px}
+  .linha-sw .tx{flex:1}
+  .linha-sw .tx b{display:block;font-size:15px;font-weight:600}
+  .linha-sw .tx span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--line-2);border:0;flex:none;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw[aria-checked="true"]{background:var(--ok)}
+  .sw[aria-checked="true"]::after{transform:translateX(22px)}
+  .drv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+  .drv code{font:12px ui-monospace,Menlo,monospace;background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+  .alerta{padding:12px 14px;border:1px solid var(--erro);border-radius:10px;background:#2a1212;font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .alerta.amarelo{border-color:var(--gold);background:#2a210b}
+  .alerta b{font-weight:600}
+  .rodape-ini{font-size:12px;color:var(--muted);display:flex;gap:14px;align-items:center}
+
+  /* ---------- 2. aparência ---------- */
+  #t2{display:flex;gap:24px;padding:24px 28px;overflow:hidden}
+  .prev{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+  .prev-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .seg{display:flex;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+  .seg button{height:36px;padding:0 16px;border-radius:999px;border:0;background:none;color:var(--ink-2);font-size:13px}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#040404;font-weight:600}
+  .seg button:disabled{opacity:.4;cursor:not-allowed}
+  .palco{flex:1;min-height:0;display:flex;gap:22px;align-items:center;background:radial-gradient(ellipse at 40% 40%,#1b1815,#0a0a0a 70%);border:1px solid var(--line);border-radius:12px;padding:20px 24px;overflow:hidden}
+  .quadros{display:flex;gap:18px;height:100%;align-items:center;flex:none}
+  .quadros figure{display:flex;flex-direction:column;gap:10px;align-items:center;height:100%;justify-content:center}
+  .tela916{position:relative;height:min(calc(100vh - 300px),560px,calc((100vw - 848px) * .889));aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .tela916 img,.tela916 video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  img:not([src]),img[src=""]{visibility:hidden}
+  .tela916 .car{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:13px;background:rgba(0,0,0,.45)}
+  .tela916 .selo{position:absolute;left:10px;top:10px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(4,4,4,.72)}
+  figcaption{font-size:13px;font-weight:600;white-space:nowrap}
+  figcaption span{font-weight:400;color:var(--muted)}
+  .lado>*{flex:none}
+  .lado{flex:1;min-width:240px;max-width:320px;display:flex;flex-direction:column;gap:14px;align-self:stretch;overflow:auto;justify-content:safe center;padding:2px}
+  .cx{padding:16px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .rot{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .cx .nomearq{font-size:15px;font-weight:600;word-break:break-all}
+  .cx p{font-size:13px;color:var(--ink-2);line-height:1.45}
+  .seg-t{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+  .seg-t input{width:70px}
+  .prog{height:5px;border-radius:3px;background:var(--line-2);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--gold);transition:width .5s}
+  .aprov{font-size:13px;padding:12px 14px;border-radius:10px;border:1px solid #24452f;background:#0f1d14;color:var(--ink-2)}
+  .aprov b{color:var(--ok)}
+
+  aside.ajustes{width:440px;flex:none;display:flex;flex-direction:column;min-height:0}
+  .acord{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+  details.ac{background:var(--card);border:1px solid var(--line);border-radius:10px}
+  details.ac[open]{border-color:var(--line-2)}
+  details.ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 18px;font-size:15px;font-weight:600}
+  details.ac>summary::-webkit-details-marker{display:none}
+  details.ac>summary .v{display:flex;align-items:center;gap:10px;font-weight:400;font-size:13px;color:var(--muted);min-width:0}
+  details.ac>summary .v span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+  details.ac>summary svg{transition:transform .2s}
+  details.ac[open]>summary svg{transform:rotate(90deg)}
+  .ac-in{padding:4px 18px 18px;display:flex;flex-direction:column;gap:14px}
+  .campo{display:flex;flex-direction:column;gap:8px}
+  .campo .cab{display:flex;justify-content:space-between;font-size:13px}
+  .campo .cab label{color:var(--ink-2)}
+  .campo .cab output{font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--ink)}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .nota{font-size:12px;color:var(--muted);line-height:1.45}
+  .botoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .xadrez{background:#2a2a2a;background-image:linear-gradient(45deg,#333 25%,transparent 25%),linear-gradient(-45deg,#333 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#333 75%),linear-gradient(-45deg,transparent 75%,#333 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;border-radius:8px;display:grid;place-items:center;padding:12px;min-height:90px}
+  .xadrez img{max-width:100%;max-height:120px}
+  .xadrez.alto img{max-height:220px}
+  .modo{font-size:12px;color:var(--ink-2);line-height:1.45}
+  .modo b{color:var(--gold);font-weight:600}
+  .comp{display:none;flex-direction:column;gap:12px;border:1px dashed var(--line-2);border-radius:10px;padding:12px}
+  .comp.on{display:flex}
+  .luts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .lut{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;color:var(--muted);font-size:11px;line-height:1.2;text-align:left}
+  .lut .mini{display:block;width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#111;outline:1px solid var(--line)}
+  .lut .mini img{width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0;transition:opacity .25s}
+  .lut .mini img.ok{opacity:1}
+  .lut:hover{color:var(--ink)}
+  .lut.on{color:var(--ink)}.lut.on .mini{outline:2px solid var(--gold);outline-offset:2px}
+  .lut small{display:block;font-size:10px;color:var(--gold)}
+  .sigla{text-transform:uppercase;letter-spacing:.06em;max-width:200px}
+  .exnome{font:12px ui-monospace,Menlo,monospace;background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--ink-2);word-break:break-all}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:var(--gold)}
+  .aprovar{margin-top:12px;height:56px;border-radius:999px;font-size:16px}
+
+  /* ---------- 3. operação ---------- */
+  #t3{display:flex;gap:24px;padding:24px 28px;overflow:hidden}
+  .op{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:0}
+  .op-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .kpis div{background:var(--card);padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+  .kpis span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .kpis b{font-size:32px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+  .kpis small{font-size:12px;color:var(--muted)}
+  .barra-op{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:none;color:var(--ink-2);font-size:13px}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#040404;font-weight:600}
+  .chip span{opacity:.7;font-variant-numeric:tabular-nums;margin-left:4px}
+  .acoes-op{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .grade-w{position:relative;flex:1;min-height:0;overflow:auto;padding:4px 4px 24px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px}
+  .vid{display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:0;color:var(--ink);text-align:left}
+  .vid .im{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden;outline:1px solid var(--line);background:#141414}
+  .vid .im img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .vid .nn{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(4,4,4,.72);font-variant-numeric:tabular-nums}
+  .vid .ck{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:6px;background:var(--gold);display:none;place-items:center}
+  .vid[aria-pressed="true"] .im{outline:2px solid var(--gold);outline-offset:2px}
+  .vid[aria-pressed="true"] .ck{display:grid}
+  .vid .pb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(4,4,4,.6)}
+  .vid .pb i{display:block;height:100%;background:var(--gold);transition:width .6s}
+  .vid .st{display:flex;align-items:center;gap:6px;font-size:12px}
+  .vid .st i{width:7px;height:7px;border-radius:50%;flex:none}
+  .s-sem{color:var(--ink-2)}.s-sem i{background:var(--line-3)}
+  .s-fila{color:var(--ink-2)}.s-fila i{background:var(--line-3);box-shadow:0 0 0 2px #5a5a5a55}
+  .s-edit{color:var(--gold)}.s-edit i{background:var(--gold)}
+  .s-sub{color:var(--azul)}.s-sub i{background:var(--azul)}
+  .s-venda{color:var(--ok)}.s-venda i{background:var(--ok)}
+  .s-pronto{color:var(--ink)}.s-pronto i{background:var(--ink-2)}
+  .s-erro{color:var(--erro)}.s-erro i{background:var(--erro)}
+  .vazio{padding:48px 20px;text-align:center;color:var(--muted);line-height:1.6}
   .vazio b{color:var(--ink-2)}
 
-  /* fila */
-  .fila{position:sticky;top:120px}
-  .fila .lista{max-height:calc(100vh - 260px)}
-  .job{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;padding:12px 16px;border-bottom:1px solid #191919;align-items:center}
-  .job .thumb{width:40px;height:71px}
-  .job .titulo{display:flex;gap:8px;align-items:baseline;min-width:0}
-  .job .titulo b{font-size:15px}
-  .job .titulo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2);font-size:13px}
-  .etapa{font-size:12px;margin-top:3px;display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}.etapa .st,.etapa .num{white-space:nowrap}
-  .etapa .st{font-weight:600}
-  .barra{height:5px;border-radius:5px;background:#222;margin-top:7px;overflow:hidden}
-  .barra i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .6s}
-  .job.concluido .barra i{background:var(--ok)}
-  .job.erro .barra i{background:var(--erro)}
-  .job .st.aguardando{color:var(--muted)}.job .st.editando,.job .st.preparando,.job .st.copiando{color:var(--gold)}
-  .job .st.concluido{color:var(--ok)}.job .st.erro{color:var(--erro)}.job .st.cancelado{color:var(--muted)}
-  .job .msg{font-size:12px;color:var(--erro);margin-top:4px;word-break:break-word}
-  .resumo{font-size:12px;color:var(--muted)}
-  .gal{font-size:12px;margin-top:5px;color:var(--gold)}
-  .gal.publicado{color:var(--ok)} .gal.sem_internet,.gal.demorando{color:var(--muted)}
-  .gal.falhou{color:#ff7a6b;font-weight:600} .gal small{display:block;color:var(--muted);font-weight:400;margin-top:2px;line-height:1.35}
-  .gal .tentar{display:block;margin-top:6px;font-size:12px;padding:5px 10px}
-  .pe{display:flex;gap:8px;padding:12px 16px;justify-content:space-between}
+  aside.lat{width:340px;flex:none;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+  .pain{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .pain h2{font-size:16px;font-weight:700}
+  .pain-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .job{padding:12px 0;border-top:1px solid var(--line)}
+  .job:first-of-type{margin-top:12px}
+  .job .l1{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:baseline}
+  .job .l1 b{font-weight:600}
+  .job .l2{font-size:12px;color:var(--muted);margin-top:3px}
+  .job .barra{height:4px;border-radius:2px;background:var(--line-2);margin-top:8px;overflow:hidden}
+  .job .barra i{display:block;height:100%;background:var(--gold);transition:width .6s}
+  .job .x{background:none;border:0;color:var(--muted);padding:2px 4px;border-radius:6px}
+  .job .x:hover{color:var(--ink);background:var(--card-2)}
+  .falha{background:#1f1210;border:1px solid #5a2a24;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+  .falha .t{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#ffb3a7}
+  .falha p{font-size:13px;color:var(--ink-2);line-height:1.45}
+  .disco{display:flex;flex-direction:column;gap:8px}
+  .disco .l{display:flex;justify-content:space-between;font-size:13px}
+  .disco .l span{color:var(--ink-2)}
+  .disco .b{height:6px;border-radius:3px;background:var(--line-2);overflow:hidden}
+  .disco .b i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+  .disco .b i.pouco{background:var(--gold)}.disco .b i.sem{background:var(--erro)}
+  .link-ap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink-2);background:none;text-align:left;width:100%}
+  .link-ap b{color:var(--ink);font-weight:600}
+  .link-ap:hover{border-color:var(--line-2)}
 
-  /* aparência */
-  .ap{display:grid;gap:20px}
-  .bloco{padding:16px;display:grid;gap:14px}
-  .duas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .luts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:16px}
-  .lut{display:flex;flex-direction:column;gap:6px;padding:6px;border:2px solid transparent;border-radius:12px;background:var(--card-2);cursor:pointer;text-align:center;font-size:12px;color:var(--muted);line-height:1.25}
-  .lut .mini{aspect-ratio:9/16;border-radius:8px;background:#000 center/cover no-repeat;position:relative;overflow:hidden}
-  .lut .mini img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s}
-  .lut .mini img.ok{opacity:1}
-  .lut:hover{color:#fff}
-  .lut.on{border-color:var(--gold);color:#fff}
-  .lut small{display:block;font-size:10px;color:var(--gold)}
-  .ajcor{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:6px 0 14px}
-  .ajcor .campo{grid-template-columns:110px 1fr 48px}
-  @media (max-width:1100px){.ajcor{grid-template-columns:1fr}}
-  .xadrez{background:#2a2a2a;background-image:linear-gradient(45deg,#333 25%,transparent 25%),linear-gradient(-45deg,#333 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#333 75%),linear-gradient(-45deg,transparent 75%,#333 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;border-radius:10px;display:grid;place-items:center;padding:14px;min-height:150px}
-  .xadrez img{max-width:100%;max-height:170px}
-  .campo{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center}
-  .campo label{color:var(--ink-2)}
-  .campo input[type=range]{accent-color:var(--gold);width:100%}
-  .campo output{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
-  .botoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .nota{font-size:12px;color:var(--muted)}
-  .exemplo{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:24px;justify-content:center}
-  .exemplo figure{display:grid;gap:8px}
-  .exemplo .tela{aspect-ratio:9/16;background:#111;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line)}
-  .exemplo .tela img{width:100%;height:100%;object-fit:cover;display:block}
-  .exemplo .tela .car{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;background:rgba(0,0,0,.4)}
-  .exemplo figcaption{font-size:12px;color:var(--muted);text-align:center}
-  .comp{display:none;gap:12px;border:1px dashed #3a3a3a;border-radius:10px;padding:12px}
-  .comp.on{display:grid}
-  .drive{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .drive code{background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-  /* diálogo */
-  dialog{margin:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:22px;width:min(420px,92vw)}
-  dialog::backdrop{background:rgba(0,0,0,.6)}
-  dialog h3{font-size:17px;margin-bottom:14px}
-  dialog .f{display:grid;gap:6px;margin-bottom:12px}
-  dialog input{background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
-  dialog .botoes{justify-content:flex-end;margin-top:8px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1d1d1d;border:1px solid #333;border-radius:10px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  /* diálogos e avisos */
+  dialog{margin:auto;border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:14px;padding:24px;width:min(460px,92vw)}
+  dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
+  dialog h3{font-size:20px;font-weight:700;margin-bottom:16px}
+  dialog .f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:13px;color:var(--ink-2)}
+  dialog .f input{background:var(--card-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--ink)}
+  dialog .botoes{justify-content:flex-end;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d1d1d;border:1px solid #333;border-radius:10px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none;z-index:80}
   .toast.on{opacity:1;transform:translateX(-50%)}
+  .desligado{position:fixed;top:0;left:0;right:0;z-index:90;background:#5a1d1b;color:#fff;text-align:center;padding:10px 16px;font-weight:600}
   .fechado{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;z-index:100}
   .fechado.on{display:grid}
-  @media (max-width:1000px){main{grid-template-columns:1fr}.fila{position:static}.duas{grid-template-columns:1fr}}
-  [hidden]{display:none!important}
+  @media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-  <div class="topo">
-    <div class="marca"><img src="/recursos/mark.png" alt="">Editor de <span>Bailes</span></div>
-    <div class="baile-sel">
-      <select id="selBaile" aria-label="Baile"></select>
-      <button id="btNovo">+ Novo baile</button>
-    </div>
-    <div class="esp"></div>
-    <button id="btTelao" title="Abre o telão numa janela nova: arraste para a TV">Abrir telão</button>
-    <button id="btIpad" title="O iPad ao lado do telão: as pessoas tocam no vídeo delas e ele passa na hora">Tela do iPad</button>
-    <span id="pillHw" class="pill"></span>
-    <button class="leve" id="btSair" title="Fecha o editor (cancela a fila)">Fechar editor</button>
-  </div>
-  <nav class="abas" role="tablist">
-    <button class="on" data-aba="videos" role="tab">Vídeos</button>
-    <button data-aba="aparencia" role="tab">Aparência</button>
-    <span class="caminho muted">Pasta dos bailes: <span id="txtPasta"></span><span class="espaco" id="txtEspaco"></span> <button class="leve" id="btPasta">Trocar</button></span>
+  <div class="marca"><img src="/recursos/aresta.png" alt="ArestAgência"><span>Editor</span></div>
+  <nav class="etapas" aria-label="Etapas">
+    <button class="etapa" id="e1" type="button"><span class="bola">1</span><span class="rot">Baile</span></button>
+    <span class="traco"></span>
+    <button class="etapa" id="e2" type="button"><span class="bola">2</span><span class="rot">Aparência</span></button>
+    <span class="traco"></span>
+    <button class="etapa" id="e3" type="button"><span class="bola">3</span><span class="rot">Operação</span></button>
   </nav>
+  <div class="direita">
+    <button class="pilula" id="pUpload" type="button" title="Liga ou desliga o upload em tempo real para o Google Drive"><i></i><span>Upload</span></button>
+    <span class="pilula" id="pDisco" title=""><i></i><span>Disco</span></span>
+    <button class="leve" id="btSair" type="button" title="Fecha o editor (cancela a fila)">Fechar</button>
+  </div>
 </header>
 
-<div class="aviso-pasta" id="avisoPasta" hidden role="alert"></div>
-<main>
-  <section>
-    <!-- VÍDEOS -->
-    <div id="abaVideos" class="card">
-      <div class="card-h">
-        <h2>Vídeos brutos</h2>
-        <span id="contagem" class="muted"></span>
-        <div class="esp"></div>
-        <button class="leve" data-sel="pendentes">Selecionar pendentes</button>
-        <button class="leve" data-sel="todos">Todos</button>
-        <button class="leve" data-sel="nenhum">Nenhum</button>
-        <button data-abrir="brutos">Abrir pasta</button>
+<!-- ======================= 1. BAILE ======================= -->
+<main class="tela" id="t1">
+  <div class="ini">
+    <div class="boas">
+      <img src="/recursos/aresta.png" alt="ArestAgência">
+      <div class="eyebrow">Editor de Bailes</div>
+      <p>Cada baile começa aqui.</p>
+    </div>
+
+    <div class="comecar">
+      <button class="btn ouro" id="btNovo" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="#040404" stroke-width="2" stroke-linecap="round"/></svg>Novo baile</button>
+      <div class="continuar" id="continuar" hidden>
+        <span>ou continuar <b id="contNome"></b> <span class="muted" id="contInfo"></span></span>
+        <button class="btn p" id="btContinuar" type="button">Continuar</button>
       </div>
-      <div class="lista" id="lista"></div>
-      <div class="acoes">
-        <label><input type="checkbox" id="opFinal" checked> Final</label>
-        <label><input type="checkbox" id="opPrevia" checked> Prévia</label>
-        <label title="Edita de novo e substitui os arquivos que já existem"><input type="checkbox" id="opRefazer"> Refazer os que já estão prontos</label>
-        <div class="esp"></div>
-        <button class="prim" id="btEditar" disabled>Editar</button>
+      <div class="outros" id="outros" hidden>
+        <label class="muted" for="selBaile" style="font-size:13px">Abrir outro baile</label>
+        <select id="selBaile"></select>
       </div>
     </div>
 
-    <!-- APARÊNCIA -->
-    <div id="abaAparencia" class="ap" hidden>
-      <div class="card">
-        <div class="card-h"><h2>Exemplo</h2><span class="muted">um quadro do vídeo com os ajustes atuais</span><div class="esp"></div>
-          <select id="exVideo" aria-label="Vídeo do exemplo"></select>
-          <label class="muted">no segundo <input id="exT" type="number" min="0" step="1" value="8" style="width:64px;background:var(--card-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px"></label>
-          <button id="btExemplo">Atualizar</button>
+    <section class="cfg" aria-labelledby="hOnde">
+      <h2 id="hOnde">Onde salvar os vídeos</h2>
+      <div class="opcoes" role="radiogroup" aria-labelledby="hOnde">
+        <button class="opc" id="oMac" role="radio" aria-checked="false" type="button">
+          <span class="t"><span class="radio"></span>Neste Mac</span>
+          <span class="d">Documentos/Bailes</span>
+          <span class="e" id="oMacE"></span>
+        </button>
+        <button class="opc" id="oSsd" role="radio" aria-checked="false" type="button">
+          <span class="t"><span class="radio"></span>SSD externo</span>
+          <span class="d" id="oSsdD">Escolha a pasta no SSD</span>
+          <span class="e" id="oSsdE"></span>
+        </button>
+      </div>
+      <div id="avisoPasta" class="alerta" hidden role="alert"></div>
+    </section>
+
+    <section class="cfg" aria-labelledby="hUp">
+      <h2 id="hUp">Google Drive</h2>
+      <div class="caixa">
+        <div class="linha-sw">
+          <div class="tx"><b>Upload em tempo real</b><span id="upTxt"></span></div>
+          <button class="sw" id="swUpload" role="switch" aria-checked="false" aria-labelledby="hUp" type="button"></button>
         </div>
-        <div class="bloco">
-          <div class="exemplo">
-            <figure><div class="tela"><img id="exF" alt="Exemplo do vídeo final"><div class="car" id="exFc">Sem vídeo bruto ainda</div></div><figcaption>Final (1080×1920)</figcaption></figure>
-            <figure><div class="tela"><img id="exP" alt="Exemplo da prévia"><div class="car" id="exPc">Sem vídeo bruto ainda</div></div><figcaption>Prévia (720×1280), com a marca já visível</figcaption></figure>
-          </div>
+        <div class="drv" id="drvIni" hidden>
+          <span>Pasta do <b id="drvBaile"></b> no Drive:</span><code id="drvTxt">não escolhida</code>
+          <button class="btn p" id="btDriveIni" type="button">Escolher</button>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <div class="card-h"><h2>Cor e filtro</h2><span class="muted">vale para a final e a prévia deste baile</span><div class="esp"></div>
-          <button class="leve" id="btAntes" aria-pressed="false">Ver sem cor</button></div>
-        <div class="bloco">
-          <div class="luts" id="luts" role="listbox" aria-label="Filtros"></div>
-          <div class="campo" id="campoInt"><label for="cInt">Intensidade do filtro</label><input type="range" id="cInt" data-k="lut_intensidade" min="0" max="100" step="5"><output></output></div>
-          <div class="ajcor">
-            <div class="campo"><label for="cBri">Brilho</label><input type="range" id="cBri" data-k="cor_brilho" min="-100" max="100" step="5"><output></output></div>
-            <div class="campo"><label for="cCon">Contraste</label><input type="range" id="cCon" data-k="cor_contraste" min="-100" max="100" step="5"><output></output></div>
-            <div class="campo"><label for="cSat">Saturação</label><input type="range" id="cSat" data-k="cor_saturacao" min="-100" max="100" step="5"><output></output></div>
-            <div class="campo"><label for="cTem">Temperatura</label><input type="range" id="cTem" data-k="cor_temperatura" min="-100" max="100" step="5"><output></output></div>
-          </div>
-          <div class="botoes">
-            <button class="leve" id="btZerarCor">Zerar ajustes</button>
-            <button class="leve" id="btAddLut">Adicionar filtro (.cube)</button>
-            <button class="leve" id="btPastaLuts">Abrir pasta de filtros</button>
-            <input type="file" id="fileLut" accept=".cube" hidden>
-          </div>
-          <div class="nota">Escolha o visual olhando o exemplo acima. Os filtros são para vídeo em Rec709, como a A7IV grava. Temperatura: para a esquerda esfria (tira o amarelo da luz do salão), para a direita esquenta. Com filtro, cada vídeo leva um pouco mais para editar.</div>
-        </div>
+    <div class="rodape-ini"><span id="pillHw"></span></div>
+  </div>
+</main>
+
+<!-- ======================= 2. APARÊNCIA ======================= -->
+<main class="tela" id="t2" hidden>
+  <section class="prev" aria-label="Pré-visualização">
+    <div class="prev-h">
+      <div>
+        <div class="eyebrow">Etapa 2 de 3 · <span id="apBaile"></span></div>
+        <h1 class="tit">Aparência do baile</h1>
       </div>
-
-      <div class="duas">
-        <div class="card">
-          <div class="card-h"><h2>Logos embaixo</h2></div>
-          <div class="bloco">
-            <div class="xadrez"><img id="imgLogos" alt="Logos embaixo do vídeo"></div>
-            <div class="botoes">
-              <button id="btParceiro">Montar com o logo do parceiro</button>
-              <button class="leve" id="btLogosPronto">Usar um PNG pronto</button>
-            </div>
-            <div class="comp" id="comp">
-              <div class="nota">Use a versão toda branca do logo do parceiro, em PNG com fundo transparente.</div>
-              <div class="xadrez"><canvas id="cv" style="max-width:100%;max-height:170px"></canvas></div>
-              <div class="campo"><label for="rParc">Tamanho do parceiro</label><input type="range" id="rParc" min="50" max="160" step="1"><output id="oParc"></output></div>
-              <div class="botoes"><button class="prim" id="btSalvarComp">Usar estas logos</button><button class="leve" id="btTrocarParc">Trocar o logo do parceiro</button><button class="leve" id="btCancComp">Cancelar</button></div>
-            </div>
-            <div class="campo"><label for="aLarg">Largura</label><input type="range" id="aLarg" data-k="logo_largura" min="10" max="80" step="1"><output></output></div>
-            <div class="campo"><label for="aOpac">Opacidade</label><input type="range" id="aOpac" data-k="logo_opacidade" min="0.2" max="1" step="0.05"><output></output></div>
-            <div class="campo"><label for="aMarg">Distância de baixo</label><input type="range" id="aMarg" data-k="logo_margem" min="0" max="20" step="0.5"><output></output></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>Marca da prévia</h2></div>
-          <div class="bloco">
-            <div class="xadrez"><img id="imgPrevia" alt="PNG da prévia"></div>
-            <div class="botoes"><button id="btPrevia">Trocar o PNG da prévia</button></div>
-            <div class="campo"><label for="pOpac">Opacidade</label><input type="range" id="pOpac" data-k="previa_opacidade" min="0.05" max="1" step="0.05"><output></output></div>
-            <div class="campo"><label for="pIni">Começa no segundo</label><input type="range" id="pIni" data-k="previa_inicio" min="0" max="20" step="0.5"><output></output></div>
-            <div class="campo"><label for="pFade">Fade de entrada</label><input type="range" id="pFade" data-k="previa_fade" min="0" max="5" step="0.1"><output></output></div>
-          </div>
-        </div>
+      <div class="seg" role="group" aria-label="O que mostrar">
+        <button type="button" data-modo="quadro" aria-pressed="true">Quadro</button>
+        <button type="button" data-modo="antes" aria-pressed="false">Antes e depois</button>
+        <button type="button" data-modo="video" aria-pressed="false" id="segVideo" disabled>Amostra 10 s</button>
       </div>
-
-      <div class="card">
-        <div class="card-h"><h2>Outros ajustes</h2></div>
-        <div class="bloco">
-          <div class="campo" style="grid-template-columns:150px 1fr"><label for="aSigla">Sigla do baile</label>
-            <input id="aSigla" maxlength="12" autocomplete="off" spellcheck="false" style="text-transform:uppercase;max-width:180px;background:#111;border:1px solid #333;border-radius:8px;padding:9px 12px;color:#fff;font:inherit;letter-spacing:.06em"></div>
-          <div class="nota">Nome dos arquivos: <code id="exNome"></code>. A sigla sai sozinha das iniciais do nome do baile; mude aqui se quiser outra. A data vem do nome da pasta do baile.</div>
-          <div class="campo" style="grid-template-columns:150px auto"><label for="aQual">Qualidade do Final</label>
-            <select id="aQual"><option value="alta">Alta (recomendada)</option><option value="maxima">Máxima (Final em 4K)</option><option value="rapido">Rápida (como antes)</option></select></div>
-          <div class="nota">Alta: Full HD com compressão bem mais leve, cerca de 2 a 3 vezes mais tempo de edição. Máxima: o Final sai em 4K, demora bem mais e o arquivo fica umas 3 vezes maior. Rápida: o modo antigo, mais comprimido. A Prévia não muda. Para trocar vídeos já editados: selecione, marque "Refazer os que já estão prontos" e edite de novo.</div>
-          <div class="campo" style="grid-template-columns:150px auto"><label for="aGirar">Vídeo deitado</label>
-            <select id="aGirar"><option value="direita">Girar para a direita</option><option value="esquerda">Girar para a esquerda</option><option value="nao">Não girar (fica com faixas pretas)</option></select></div>
-          <div class="nota">Os vídeos verticais da A7IV já vêm marcados e ficam em pé sozinhos. Isto só vale para um vídeo que chegar deitado.</div>
-          <div class="campo" style="grid-template-columns:150px 1fr"><label>Cópia para o Drive</label>
-            <div class="drive"><code id="txtDrive">Desligada</code><button id="btDrive">Escolher pasta</button><button class="leve" id="btDriveOff" hidden>Desligar</button></div></div>
-          <div class="nota">Opcional. Escolha a pasta do baile no Google Drive do Mac: ao terminar cada vídeo, o editor copia para as subpastas Prévias e Finais dela.</div>
+    </div>
+    <div class="palco">
+      <div class="quadros">
+        <figure>
+          <div class="tela916"><img id="exA" alt="Final com a aparência atual"><video id="vdA" muted loop playsinline hidden></video><div class="car" id="carA">Escolha um vídeo de teste</div><span class="selo">Teste · sem número</span></div>
+          <figcaption id="capA">Final <span id="capAq"></span></figcaption>
+        </figure>
+        <figure>
+          <div class="tela916"><img id="exB" alt="Prévia com a marca"><video id="vdB" muted loop playsinline hidden></video><div class="car" id="carB">Escolha um vídeo de teste</div></div>
+          <figcaption id="capB">Prévia <span>· 720 × 1280</span></figcaption>
+        </figure>
+      </div>
+      <div class="lado">
+        <div class="cx">
+          <div class="rot">Vídeo de teste</div>
+          <div class="nomearq" id="teNome">Nenhum ainda</div>
+          <p id="teInfo">Use um vídeo do cartão para definir a aparência. Ele fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.</p>
+          <button class="btn" id="btTeste" type="button">Escolher vídeo de teste</button>
+          <div class="seg-t"><label for="exT">Quadro no segundo</label><input class="campo-txt num" id="exT" type="number" min="0" step="1" value="8"></div>
         </div>
+        <button class="btn claro" id="btAmostra" type="button" disabled>Gerar amostra real (10 s)</button>
+        <div id="amStatus" class="cx" hidden></div>
+        <div class="aprov" id="apAprov" hidden></div>
       </div>
     </div>
   </section>
 
-  <aside class="card fila">
-    <div class="card-h"><h2>Fila de edição</h2><div class="esp"></div><span class="resumo" id="resumo"></span></div>
-    <div class="lista" id="fila"><div class="vazio">Nada na fila.<br>Marque os vídeos e clique em <b>Editar</b>.</div></div>
-    <div class="pe"><button class="leve" id="btLimpar">Limpar concluídos</button><button class="leve" id="btCancTudo">Cancelar tudo</button></div>
+  <aside class="ajustes" aria-label="Ajustes">
+    <div class="acord">
+      <details class="ac" open>
+        <summary>Logos <span class="v"><span id="vLogos"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="xadrez" id="xLogos"><img id="imgLogos" alt="Logos do vídeo"></div>
+          <div class="modo" id="modoLogos"></div>
+          <div class="botoes">
+            <button class="btn p" id="btParceiro" type="button">Montar com o logo do parceiro</button>
+            <button class="btn p" id="btLogosPronto" type="button">Usar um PNG pronto (9:16)</button>
+          </div>
+          <div class="comp" id="comp">
+            <div class="nota">Use a versão toda branca do logo do parceiro, em PNG com fundo transparente.</div>
+            <div class="xadrez"><canvas id="cv" style="max-width:100%;max-height:120px"></canvas></div>
+            <div class="campo"><div class="cab"><label for="rParc">Tamanho do parceiro</label><output id="oParc"></output></div><input type="range" id="rParc" min="50" max="160" step="1"></div>
+            <div class="botoes"><button class="btn p ouro" id="btSalvarComp" type="button">Usar estas logos</button><button class="leve" id="btTrocarParc" type="button">Trocar o logo do parceiro</button><button class="leve" id="btCancComp" type="button">Cancelar</button></div>
+          </div>
+          <div class="campo so-faixa"><div class="cab"><label for="aLarg">Largura</label><output></output></div><input type="range" id="aLarg" data-k="logo_largura" min="10" max="80" step="1"></div>
+          <div class="campo so-faixa"><div class="cab"><label for="aMarg">Distância de baixo</label><output></output></div><input type="range" id="aMarg" data-k="logo_margem" min="0" max="20" step="0.5"></div>
+          <div class="campo"><div class="cab"><label for="aOpac">Opacidade</label><output></output></div><input type="range" id="aOpac" data-k="logo_opacidade" min="0.2" max="1" step="0.05"></div>
+        </div>
+      </details>
+
+      <details class="ac" open>
+        <summary>Cor e filtro <span class="v"><span id="vCor"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="luts" id="luts" role="listbox" aria-label="Filtros"></div>
+          <div class="campo" id="campoInt"><div class="cab"><label for="cInt">Intensidade do filtro</label><output></output></div><input type="range" id="cInt" data-k="lut_intensidade" min="0" max="100" step="5"></div>
+          <div class="duas">
+            <div class="campo"><div class="cab"><label for="cBri">Brilho</label><output></output></div><input type="range" id="cBri" data-k="cor_brilho" min="-100" max="100" step="5"></div>
+            <div class="campo"><div class="cab"><label for="cCon">Contraste</label><output></output></div><input type="range" id="cCon" data-k="cor_contraste" min="-100" max="100" step="5"></div>
+            <div class="campo"><div class="cab"><label for="cSat">Saturação</label><output></output></div><input type="range" id="cSat" data-k="cor_saturacao" min="-100" max="100" step="5"></div>
+            <div class="campo"><div class="cab"><label for="cTem">Temperatura</label><output></output></div><input type="range" id="cTem" data-k="cor_temperatura" min="-100" max="100" step="5"></div>
+          </div>
+          <div class="botoes">
+            <button class="leve" id="btZerarCor" type="button">Zerar ajustes</button>
+            <button class="leve" id="btAddLut" type="button">Adicionar filtro (.cube)</button>
+            <button class="leve" id="btPastaLuts" type="button">Abrir pasta de filtros</button>
+            <input type="file" id="fileLut" accept=".cube" hidden>
+          </div>
+          <div class="nota">Os filtros são para vídeo em Rec709, como a A7IV grava. Temperatura: para a esquerda esfria (tira o amarelo da luz do salão), para a direita esquenta. Com filtro, cada vídeo leva um pouco mais para editar.</div>
+        </div>
+      </details>
+
+      <details class="ac">
+        <summary>Marca da prévia <span class="v"><span id="vPrevia"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="xadrez alto"><img id="imgPrevia" alt="PNG da prévia"></div>
+          <div class="botoes"><button class="btn p" id="btPrevia" type="button">Trocar o PNG da prévia</button></div>
+          <div class="campo"><div class="cab"><label for="pOpac">Opacidade</label><output></output></div><input type="range" id="pOpac" data-k="previa_opacidade" min="0.05" max="1" step="0.05"></div>
+          <div class="campo"><div class="cab"><label for="pIni">Começa no segundo</label><output></output></div><input type="range" id="pIni" data-k="previa_inicio" min="0" max="20" step="0.5"></div>
+          <div class="campo"><div class="cab"><label for="pFade">Fade de entrada</label><output></output></div><input type="range" id="pFade" data-k="previa_fade" min="0" max="5" step="0.1"></div>
+          <div class="nota">A amostra real de 10 s mostra a marca entrando no tempo escolhido.</div>
+        </div>
+      </details>
+
+      <details class="ac">
+        <summary>Qualidade do Final <span class="v"><span id="vQual"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <select id="aQual" aria-label="Qualidade do Final"><option value="alta">Alta (recomendada)</option><option value="maxima">Máxima (Final em 4K)</option><option value="rapido">Rápida (como antes)</option></select>
+          <div class="nota">Alta: Full HD com compressão bem mais leve, cerca de 2 a 3 vezes mais tempo de edição. Máxima: o Final sai em 4K, demora bem mais e o arquivo fica umas 3 vezes maior. Rápida: o modo antigo, mais comprimido. A Prévia não muda. Gere a amostra real para ver quanto cada vídeo vai levar.</div>
+        </div>
+      </details>
+
+      <details class="ac">
+        <summary>Nome dos arquivos <span class="v"><span id="vNome"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="campo"><div class="cab"><label for="aSigla">Sigla do baile</label></div><input class="campo-txt sigla" id="aSigla" maxlength="12" autocomplete="off" spellcheck="false"></div>
+          <label class="chk"><input type="checkbox" id="aData"> Incluir a data do baile</label>
+          <div class="exnome" id="exNome"></div>
+          <div class="nota">“F.” (final), “P.” (prévia) e o número no fim são fixos: é por eles que a galeria reconhece cada vídeo. A sigla sai sozinha das iniciais do nome do baile; mude aqui se quiser outra.</div>
+        </div>
+      </details>
+
+      <details class="ac">
+        <summary>Vídeo deitado <span class="v"><span id="vGirar"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <select id="aGirar" aria-label="Vídeo deitado"><option value="direita">Girar para a direita</option><option value="esquerda">Girar para a esquerda</option><option value="nao">Não girar (fica com faixas pretas)</option></select>
+          <div class="nota">Os vídeos verticais da A7IV já vêm marcados e ficam em pé sozinhos. Isto só vale para um vídeo que chegar deitado.</div>
+        </div>
+      </details>
+
+      <details class="ac">
+        <summary>Drive e galeria <span class="v"><span id="vDrive"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="campo"><div class="cab"><label>Pasta do baile no Google Drive</label></div>
+            <div class="botoes"><code class="exnome" id="txtDrive" style="flex:1;min-width:0">Desligada</code><button class="btn p" id="btDrive" type="button">Escolher pasta</button><button class="leve" id="btDriveOff" type="button" hidden>Tirar</button></div></div>
+          <div class="nota">Ao terminar cada vídeo, o editor copia para as subpastas Prévias e Finais dela, e a galeria publica sozinha. Só funciona com o upload em tempo real ligado.</div>
+          <div class="campo"><div class="cab"><label for="aGal">Link da galeria do baile</label></div><input class="campo-txt" id="aGal" placeholder="https://entregas.arestagencia.com.br/bailes/…" autocomplete="off" spellcheck="false"></div>
+          <div class="nota">Usado para mostrar na Operação quais vídeos já estão à venda (e no telão).</div>
+        </div>
+      </details>
+    </div>
+    <button class="btn ouro aprovar" id="btAprovar" type="button">Aprovar aparência e operar<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="#040404" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </aside>
+</main>
+
+<!-- ======================= 3. OPERAÇÃO ======================= -->
+<main class="tela" id="t3" hidden>
+  <section class="op" aria-label="Vídeos do baile">
+    <div class="op-h">
+      <div>
+        <div class="eyebrow">Etapa 3 de 3 · ao vivo</div>
+        <h1 class="tit" id="opBaile"></h1>
+      </div>
+      <div class="botoes">
+        <button class="btn" id="btIpad" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/></svg>Tela do iPad</button>
+        <button class="btn" id="btTelao" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/><path d="M5.5 14h5" stroke="#F8F4F2" stroke-width="1.3" stroke-linecap="round"/></svg>Abrir telão</button>
+        <button class="btn" data-abrir="brutos" type="button">Abrir 1. Brutos</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="barra-op">
+      <div class="chips" id="chips" role="group" aria-label="Filtrar vídeos"></div>
+      <div class="acoes-op">
+        <label class="chk"><input type="checkbox" id="opFinal" checked> Final</label>
+        <label class="chk"><input type="checkbox" id="opPrevia" checked> Prévia</label>
+        <label class="chk" title="Edita de novo e substitui os arquivos que já existem"><input type="checkbox" id="opRefazer"> Refazer prontos</label>
+        <button class="leve" id="btSelSem" type="button">Selecionar sem editar</button>
+        <button class="btn ouro p" id="btEditar" type="button" disabled>Editar</button>
+      </div>
+    </div>
+    <div class="grade-w"><div class="grade" id="grade"></div></div>
+  </section>
+
+  <aside class="lat" aria-label="Fila e avisos">
+    <div class="pain">
+      <div class="pain-h"><h2>Fila de edição</h2><span class="muted" style="font-size:12px" id="resumo"></span></div>
+      <div id="fila"></div>
+      <div class="botoes" style="margin-top:12px;justify-content:space-between"><button class="leve" id="btLimpar" type="button">Limpar concluídos</button><button class="leve" id="btCancTudo" type="button">Cancelar tudo</button></div>
+    </div>
+    <div id="falhas" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="pain" id="upPain">
+      <div class="linha-sw">
+        <div class="tx"><b style="font-size:14px">Upload em tempo real</b><span id="upTxt3"></span></div>
+        <button class="sw" id="swUpload3" role="switch" aria-checked="false" aria-label="Upload em tempo real" type="button"></button>
+      </div>
+      <button class="leve" id="btEnviarProntos" type="button" style="margin-top:8px" hidden>Enviar para o Drive os prontos</button>
+    </div>
+    <div class="pain disco" id="disco"></div>
+    <button class="link-ap" id="linkAp" type="button"><span id="linkApTxt"></span><span style="color:var(--ink)">Ajustar</span></button>
   </aside>
 </main>
 
 <dialog id="dlgNovo">
   <h3>Novo baile</h3>
-  <div class="f"><label for="nNome">Nome</label><input id="nNome" placeholder="I Dá-Lhe Samba"></div>
+  <div class="f"><label for="nNome">Nome</label><input id="nNome" placeholder="Tardezinha" autocomplete="off"></div>
   <div class="f"><label for="nData">Data</label><input id="nData" type="date"></div>
-  <div class="nota">Cria a pasta com 1. Brutos, 2. Prévias e 3. Finais.</div>
-  <div class="botoes"><button class="leve" id="nCanc">Cancelar</button><button class="prim" id="nOk">Criar</button></div>
+  <label class="chk" id="nDriveL" style="margin-bottom:6px"><input type="checkbox" id="nDrive" checked> Escolher agora a pasta do baile no Google Drive</label>
+  <div class="nota" id="nNota"></div>
+  <div class="botoes"><button class="leve" id="nCanc" type="button">Cancelar</button><button class="btn ouro p" id="nOk" type="button">Criar e ir para a Aparência</button></div>
 </dialog>
 <dialog id="dlgIpad" style="max-width:520px">
   <h3>Tela do iPad</h3>
@@ -308,19 +528,23 @@
   <div id="ipQr" style="background:#fff;border-radius:12px;padding:12px;width:220px;margin:0 auto 10px"></div>
   <div id="ipUrl" style="text-align:center;font:600 20px/1.3 ui-monospace,Menlo,monospace;margin-bottom:8px"></div>
   <div class="nota" id="ipNota">Dica: no iPad, ative o Acesso Guiado (Ajustes > Acessibilidade) para ele ficar preso nessa página. Se o Mac perguntar se aceita conexões de rede, clique em Permitir.</div>
-  <div class="botoes"><button class="leve" id="ipAtual">Atualizar endereço</button><button class="prim" id="ipOk">Fechar</button></div>
+  <div class="botoes" style="justify-content:flex-end;margin-top:12px"><button class="leve" id="ipAtual" type="button">Atualizar endereço</button><button class="btn ouro p" id="ipOk" type="button">Fechar</button></div>
 </dialog>
 <input type="file" id="fileLogos" accept="image/png" hidden>
 <input type="file" id="fileParc" accept="image/png" hidden>
 <input type="file" id="filePrevia" accept="image/png" hidden>
-<div class="toast" id="toast"></div>
-<div id="desligado" hidden style="position:fixed;top:0;left:0;right:0;z-index:60;background:#5a1d1b;color:#fff;text-align:center;padding:10px 16px;font-weight:600">O editor parou de responder. Feche esta janela e abra o app Editor de Bailes de novo.</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="desligado" id="desligado" hidden>O editor parou de responder. Feche esta janela e abra o app Editor de Bailes de novo.</div>
 <div class="fechado" id="fechado"><div><h2 style="font-size:20px;margin-bottom:8px">Editor fechado</h2><p class="muted">Pode fechar esta janela. Para abrir de novo, use o app Editor de Bailes.</p></div></div>
 
 <script src="/recursos/qrcode.min.js"></script>
 <script>
 const $ = s => document.querySelector(s);
-const E = {falhas:0, baile:"", dados:null, sel:new Set(), fila:[], aba:"videos", tSalvar:null, tEx:null, exVer:0};
+const $$ = s => [...document.querySelectorAll(s)];
+const E = {falhas:0, baile:"", dados:null, sel:new Set(), fila:[], tela:1, ini:null, teste:null, modo:"quadro",
+           filtro:"todos", publicados:null, tSalvar:null, tEx:null, exVer:0, luts:[], miniVer:0, miniCache:{}};
+const SUPA = {url:"https://jlogxdjttufiiikiezfe.supabase.co", chave:"sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR"};
+const ATIVOS = ["aguardando","preparando","editando","copiando"];
 
 async function api(caminho, corpo){
   const op = corpo === undefined ? {} : {method:"POST", headers:{"X-Editor":"1","Content-Type":"application/json"}, body:JSON.stringify(corpo)};
@@ -331,7 +555,7 @@ async function api(caminho, corpo){
   if(!r.ok) throw new Error(d.erro || "Erro");
   return d;
 }
-function lerArquivo(blob){ // lê o PNG aqui na janela antes de enviar
+function lerArquivo(blob){
   return new Promise((ok,falha)=>{
     const fr=new FileReader();
     fr.onload=()=>ok(String(fr.result).split(",")[1]||"");
@@ -339,335 +563,341 @@ function lerArquivo(blob){ // lê o PNG aqui na janela antes de enviar
     fr.readAsDataURL(blob);
   });
 }
-async function enviarPng(tipo, blob){
-  const dados = await lerArquivo(blob);
-  await api("/api/upload-json", {baile:E.baile, tipo, dados});
-}
+async function enviarPng(tipo, blob){ await api("/api/upload-json", {baile:E.baile, tipo, dados:await lerArquivo(blob)}) }
 const enc = encodeURIComponent;
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function esc(t){return String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2800)}
 function dur(s){s=Math.round(s||0);const m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")}
 function tam(b){return b>=1e9?(b/1e9).toLocaleString("pt-BR",{maximumFractionDigits:1})+" GB":Math.round(b/1e6)+" MB"}
 function resta(s){if(s==null)return"";if(s<60)return"falta menos de 1 min";const m=Math.round(s/60);return m<60?`faltam ${m} min`:`faltam ${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`}
 const nn = n => String(n).padStart(2,"0");
-const mini = a => `/api/miniatura?baile=${enc(E.baile)}&arquivo=${enc(a)}`;
-
-// ---------- início ----------
-// ---------- disco dos bailes (SSD externo) ----------
 const GBf = b => (b/1024**3).toLocaleString("pt-BR",{maximumFractionDigits:b<10*1024**3?1:0})+" GB";
-let LIM = {pouco: 30*1024**3, sem: 6*1024**3}, PASTA_OFF = false;
-function mostrarEspaco(sit){
-  const t = $("#txtEspaco"), a = $("#avisoPasta");
-  const onde = sit.externo ? `SSD "${sit.volume}"` : "disco do Mac";
-  if(sit.desconectado){
-    t.className="espaco sem"; t.textContent=" · desconectado";
-    a.className="aviso-pasta"; a.hidden=false;
-    a.innerHTML=`<span><b>O ${esc(onde)} não está conectado.</b> Conecte o SSD para ver e editar os bailes. Nada é gravado no Mac enquanto isso.</span><button class="leve" id="btPasta2">Escolher outra pasta</button>`;
-    $("#btPasta2").onclick=()=>$("#btPasta").click();
-    return;
+const nomeBaile = b => String(b||"").replace(/^\d{4}-\d{2}-\d{2}\s+/,"");
+const dataBR = d => d ? d.split("-").reverse().join("/") : "";
+let LIM = {pouco:30*1024**3, sem:6*1024**3};
+
+// ======================= navegação =======================
+function irPara(n){
+  if(n>1 && !E.baile){ toast("Crie ou escolha um baile primeiro"); return }
+  E.tela=n;
+  for(const i of [1,2,3]) $("#t"+i).hidden = i!==n;
+  desenharEtapas();
+  if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }) }
+  if(n===3){ desenharOp(); lerPublicados() }
+}
+function desenharEtapas(){
+  const ap = !!(E.dados && E.dados.ajustes.aparencia_aprovada);
+  const est = [[1,!!E.baile],[2,ap],[3,false]];
+  for(const [i,feita] of est){
+    const b=$("#e"+i); b.classList.toggle("on",E.tela===i); b.classList.toggle("feita",E.tela!==i&&feita);
+    b.disabled = i>1 && !E.baile;
+    b.querySelector(".bola").innerHTML = E.tela!==i&&feita ? `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#F8F4F2" stroke-width="1.8" stroke-linecap="round"/></svg>` : i;
   }
-  const l = sit.livre;
-  t.className = "espaco" + (l!=null && l<LIM.sem ? " sem" : l!=null && l<LIM.pouco ? " pouco" : "");
-  t.textContent = l!=null ? ` · ${GBf(l)} livres no ${onde}` : "";
-  const avisos = [];
-  if(l!=null && l<LIM.sem) avisos.push(`<b>O ${esc(onde)} está quase cheio (${GBf(l)} livres).</b> A edição não começa com menos de ${GBf(LIM.sem)}.`);
-  else if(l!=null && l<LIM.pouco) avisos.push(`<b>Pouco espaço no ${esc(onde)}:</b> ${GBf(l)} livres.`);
-  if(!sit.externo) avisos.push(`Os bailes estão no <b>disco do Mac</b>. Para não encher o Mac durante o evento, use "Trocar" e escolha uma pasta no SSD externo.`);
-  else if(sit.mac_livre!=null && sit.mac_livre<LIM.pouco) avisos.push(`O <b>disco do Mac</b> está com ${GBf(sit.mac_livre)} livres: o Google Drive para computador usa esse disco para enviar os vídeos.`);
-  a.hidden = !avisos.length;
-  a.className = "aviso-pasta" + (l!=null && l<LIM.sem ? "" : " amarelo");
-  a.innerHTML = avisos.map(x=>`<span>${x}</span>`).join("");
+  $("#e1 .rot").textContent = E.baile ? nomeBaile(E.baile) : "Baile";
 }
-setInterval(async()=>{ // percebe o SSD sendo desconectado ou reconectado e o espaço acabando
-  try{const sit=await api("/api/espaco"); mostrarEspaco(sit);
-      if(sit.desconectado!==PASTA_OFF) iniciar().catch(()=>{});}catch(e){}
-},20000);
+$("#e1").onclick=()=>irPara(1); $("#e2").onclick=()=>irPara(2); $("#e3").onclick=()=>irPara(3);
+$("#linkAp").onclick=()=>irPara(2);
 
+// ======================= 1. início =======================
 async function iniciar(){
-  const d = await api("/api/inicio");
-  $("#txtPasta").textContent = d.pasta_bailes.replace(/^\/Users\/[^/]+/,"~").replace(/^\/Volumes\//,"SSD: ");
+  const d = await api("/api/inicio"); E.ini=d;
   if(d.pouco) LIM={pouco:d.pouco, sem:d.sem};
-  PASTA_OFF = !!(d.pasta && d.pasta.desconectado);
-  if(d.pasta) mostrarEspaco(d.pasta);
-  const p = $("#pillHw");
-  if(!d.ffmpeg){p.className="pill aviso";p.textContent="FFmpeg não encontrado"}
-  else if(d.videotoolbox){p.className="pill ok";p.textContent="Usando o chip do Mac"}
-  else {p.className="pill aviso";p.textContent="Sem aceleração (mais lento)"}
-  const s = $("#selBaile");
-  s.innerHTML = d.bailes.length ? d.bailes.map(b=>`<option>${esc(b)}</option>`).join("") : `<option value="">Nenhum baile ainda</option>`;
-  if(d.baile_atual){s.value=d.baile_atual}
-  await trocarBaile(s.value);
+  const hw=$("#pillHw");
+  hw.textContent = !d.ffmpeg ? "FFmpeg não encontrado: a edição não funciona" : d.videotoolbox ? "Usando o chip do Mac para ler os vídeos" : "Sem aceleração do Mac (mais lento)";
+  desenharOnde(d.pasta);
+  desenharUpload();
+  // continuar o último baile + abrir outro
+  const atual = d.baile_atual || "";
+  const inf = d.info_bailes || {};
+  $("#continuar").hidden = !atual;
+  if(atual){ const i=inf[atual]||{}; $("#contNome").textContent=nomeBaile(atual);
+    $("#contInfo").textContent=`· ${dataBR(i.data)}${i.brutos?` · ${i.brutos} vídeo${i.brutos>1?"s":""}`:""}` }
+  const outros = d.bailes.filter(b=>b!==atual);
+  $("#outros").hidden = !outros.length;
+  $("#selBaile").innerHTML = `<option value="">Escolha…</option>` + outros.map(b=>`<option value="${esc(b)}">${esc(nomeBaile(b))} · ${esc(dataBR((inf[b]||{}).data))}</option>`).join("");
+  if(atual && atual!==E.baile) await abrirBaile(atual, false);
+  if(!atual){ E.baile=""; E.dados=null }
+  desenharEtapas(); desenharDriveIni();
 }
-function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function desenharOnde(sit){
+  if(!sit) return;
+  const ssd = sit.externo;
+  $("#oMac").setAttribute("aria-checked", !ssd); $("#oSsd").setAttribute("aria-checked", !!ssd);
+  const cls = l => l==null?"":(l<LIM.sem?" sem":l<LIM.pouco?" pouco":"");
+  if(!ssd){ $("#oMacE").className="e"+cls(sit.livre); $("#oMacE").textContent = sit.livre!=null?`${GBf(sit.livre)} livres`:""; $("#oSsdE").textContent=""; $("#oSsdD").textContent="Escolha a pasta no SSD" }
+  else { $("#oMacE").className="e"+cls(sit.mac_livre); $("#oMacE").textContent = sit.mac_livre!=null?`${GBf(sit.mac_livre)} livres no Mac`:"";
+    $("#oSsdD").textContent = sit.caminho.replace(/^\/Volumes\//,"");
+    $("#oSsdE").className="e"+(sit.desconectado?" sem":cls(sit.livre));
+    $("#oSsdE").textContent = sit.desconectado ? "Desconectado" : (sit.livre!=null?`${GBf(sit.livre)} livres`:"") }
+  // avisos
+  const a=$("#avisoPasta"), onde = ssd ? `SSD "${sit.volume}"` : "disco do Mac";
+  const av=[]; let verm=false;
+  if(sit.desconectado){ av.push(`<b>O ${esc(onde)} não está conectado.</b> Conecte o SSD para ver e editar os bailes. Nada é gravado no Mac enquanto isso.`); verm=true }
+  else {
+    const l=sit.livre;
+    if(l!=null&&l<LIM.sem){ av.push(`<b>O ${esc(onde)} está quase cheio (${GBf(l)} livres).</b> A edição não começa com menos de ${GBf(LIM.sem)}.`); verm=true }
+    else if(l!=null&&l<LIM.pouco) av.push(`<b>Pouco espaço no ${esc(onde)}:</b> ${GBf(l)} livres.`);
+    if(!ssd) av.push(`Os vídeos vão para o <b>disco do Mac</b>. Num baile grande, prefira o SSD externo.`);
+    else if(sit.mac_livre!=null&&sit.mac_livre<LIM.pouco) av.push(`O <b>disco do Mac</b> está com ${GBf(sit.mac_livre)} livres: o Google Drive para computador usa esse disco para enviar os vídeos.`);
+  }
+  a.hidden=!av.length; a.className="alerta"+(verm?"":" amarelo"); a.innerHTML=av.map(x=>`<span>${x}</span>`).join("");
+  // pílula do topo
+  const p=$("#pDisco"); const l=sit.livre;
+  p.className="pilula "+(sit.desconectado||(l!=null&&l<LIM.sem)?"mal":(l!=null&&l<LIM.pouco)||(ssd&&sit.mac_livre!=null&&sit.mac_livre<LIM.pouco)?"aviso":"ok");
+  p.querySelector("span").textContent = sit.desconectado ? "SSD desconectado" : `${ssd?"SSD":"Mac"}${l!=null?" · "+GBf(l)+" livres":""}`;
+  E.sit = sit; desenharDisco();
+}
+$("#oMac").onclick=async()=>{ if(E.ini&&!E.ini.pasta.externo) return;
+  if(!confirm("Usar a pasta Documentos/Bailes deste Mac? Os bailes que estão no SSD continuam lá.")) return;
+  try{await api("/api/trocar-pasta-bailes",{onde:"mac"}); E.baile=""; await iniciar()}catch(e){toast(e.message)} };
+$("#oSsd").onclick=async()=>{ try{await api("/api/trocar-pasta-bailes",{onde:"ssd"}); E.baile=""; await iniciar()}catch(e){toast(e.message)} };
+setInterval(async()=>{ try{ const s=await api("/api/espaco"); const mudou=E.sit&&s.desconectado!==E.sit.desconectado; desenharOnde(s); if(mudou) iniciar().catch(()=>{}) }catch(e){} },20000);
 
-async function trocarBaile(nome){
-  E.baile = nome; E.sel.clear();
-  if(nome) api("/api/baile-atual",{nome}).catch(()=>{});
+function desenharUpload(){
+  const on = !!(E.ini && E.ini.upload_ativo);
+  for(const s of ["#swUpload","#swUpload3"]) $(s).setAttribute("aria-checked", on);
+  const t = on ? "Ligado: cada vídeo editado vai para a pasta do baile no Drive e entra à venda na galeria."
+               : "Desligado: os vídeos ficam só no computador. Use em baile sem internet e envie depois.";
+  $("#upTxt").textContent=t; $("#upTxt3").textContent = on ? "Ligado: vídeos vão para o Drive e a galeria." : "Desligado: nada sobe agora.";
+  const p=$("#pUpload"); p.className="pilula "+(on?"ok":""); p.querySelector("span").textContent = on?"Upload ligado":"Upload desligado";
+  $("#btEnviarProntos").hidden = !on;
+  $("#drvIni").hidden = !on || !E.baile;
+}
+async function trocarUpload(){
+  const on = !(E.ini && E.ini.upload_ativo);
+  try{ const r=await api("/api/upload-ativo",{ativo:on}); E.ini.upload_ativo=r.upload_ativo; desenharUpload(); desenharOp();
+    toast(on?"Upload em tempo real ligado":"Upload em tempo real desligado") }catch(e){toast(e.message)}
+}
+$("#swUpload").onclick=trocarUpload; $("#swUpload3").onclick=trocarUpload; $("#pUpload").onclick=trocarUpload;
+function desenharDriveIni(){
+  desenharUpload();
+  if(!E.baile||!E.dados) return;
+  $("#drvBaile").textContent = nomeBaile(E.baile);
+  const d=E.dados.ajustes.destino_drive;
+  $("#drvTxt").textContent = d ? d.replace(/^\/Users\/[^/]+/,"~") : "não escolhida";
+  $("#btDriveIni").textContent = d ? "Trocar" : "Escolher";
+}
+$("#btDriveIni").onclick=escolherDrive;
+
+$("#btContinuar").onclick=()=>{ if(!E.baile) return; irPara(E.dados&&E.dados.ajustes.aparencia_aprovada?3:2) };
+$("#selBaile").onchange=async e=>{ const b=e.target.value; if(!b) return; await abrirBaile(b,true); await iniciar();
+  irPara(E.dados&&E.dados.ajustes.aparencia_aprovada?3:2) };
+$("#btNovo").onclick=()=>{
+  $("#nNome").value=""; $("#nData").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const up=!!(E.ini&&E.ini.upload_ativo); $("#nDriveL").hidden=!up; $("#nDrive").checked=up;
+  const s=E.sit||{}; $("#nNota").textContent = `Cria a pasta “AAAA-MM-DD Nome” ${s.externo?`no SSD "${s.volume}"`:"em Documentos/Bailes"}, com 1. Brutos, 2. Prévias e 3. Finais.`;
+  $("#dlgNovo").showModal(); $("#nNome").focus();
+};
+$("#nCanc").onclick=()=>$("#dlgNovo").close();
+$("#nOk").onclick=async()=>{
+  try{
+    const r=await api("/api/criar-baile",{nome:$("#nNome").value,data:$("#nData").value});
+    $("#dlgNovo").close(); await abrirBaile(r.nome,true); await iniciar();
+    if($("#nDrive").checked && !$("#nDriveL").hidden) await escolherDrive();
+    irPara(2); toast("Baile criado");
+  }catch(e){toast(e.message)}
+};
+$("#nNome").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nOk").click()});
+
+async function abrirBaile(nome, marcar){
+  E.baile=nome; E.sel.clear(); E.publicados=null; E.teste=null; E.miniCache={};
+  if(marcar) await api("/api/baile-atual",{nome}).catch(()=>{});
   await carregarBaile(true);
 }
 async function carregarBaile(primeira){
-  if(!E.baile){E.dados=null;desenharLista();return}
+  if(!E.baile){E.dados=null;return}
   try{ E.dados = await api(`/api/baile?nome=${enc(E.baile)}`) }catch(e){toast(e.message);return}
-  desenharLista();
   if(primeira) preencherAjustes();
-  else {
-    if(E.dados.versao_recursos!==E.verRec) atualizarImagens();
-    if(listaExemplo() && E.aba==="aparencia") atualizarExemplo(true);
-  }
+  else if(E.dados.versao_recursos!==E.verRec) atualizarImagens();
+  $("#apBaile").textContent=nomeBaile(E.baile); $("#opBaile").textContent=nomeBaile(E.baile);
+  desenharEtapas(); desenharAprov(); desenharOp();
 }
 
-// ---------- lista de brutos ----------
-function emFila(a){return E.fila.find(j=>j.baile===E.baile&&j.arquivo===a&&["aguardando","preparando","editando","copiando"].includes(j.estado))}
-function desenharLista(){
-  const L = $("#lista"), d = E.dados;
-  if(!d){L.innerHTML=`<div class="vazio">Crie um baile em <b>+ Novo baile</b>.</div>`;$("#contagem").textContent="";atualizarBotao();return}
-  const b = d.brutos;
-  const prontos = b.filter(x=>x.final&&x.previa).length;
-  $("#contagem").textContent = b.length ? `${b.length} vídeo${b.length>1?"s":""} · ${prontos} pronto${prontos!==1?"s":""} · ${b.length-prontos} pendente${b.length-prontos!==1?"s":""}` : "";
-  if(!b.length){L.innerHTML=`<div class="vazio">Nenhum vídeo em <b>1. Brutos</b>.<br>Copie os arquivos do cartão para essa pasta.<br><br><button data-abrir="brutos">Abrir 1. Brutos</button></div>`;atualizarBotao();return}
-  const ex = new Set([...L.querySelectorAll(".linha")].map(x=>x.dataset.a));
-  const mesmo = ex.size===b.length && b.every(x=>ex.has(x.arquivo));
-  if(!mesmo){
-    L.innerHTML = b.map(x=>`<div class="linha" data-a="${esc(x.arquivo)}">
-      <input type="checkbox" aria-label="Selecionar ${esc(x.arquivo)}">
-      <img class="thumb" loading="lazy" src="${mini(x.arquivo)}" alt="">
-      <div class="nn num">${nn(x.num)}</div>
-      <div><div class="nome">${esc(x.arquivo)}</div><div class="det num"></div></div>
-      <div class="chips"></div></div>`).join("");
-  }
-  for(const x of b){
-    const el = L.querySelector(`.linha[data-a="${CSS.escape(x.arquivo)}"]`); if(!el) continue;
-    const s = E.sel.has(x.arquivo);
-    el.classList.toggle("sel",s); el.querySelector("input").checked = s;
-    el.querySelector(".det").textContent = `${dur(x.duracao)} · ${tam(x.bytes)} · ${String(x.codec).toUpperCase()} ${x.bits} bit${x.deitado?" · deitado":""}`;
-    const j = emFila(x.arquivo);
-    el.querySelector(".chips").innerHTML = j ? `<span class="chip fila">Na fila</span>` :
-      `<span class="chip ${x.final?"ok":""}">${x.final?"✓ ":""}Final</span><span class="chip ${x.previa?"ok":""}">${x.previa?"✓ ":""}Prévia</span>`;
-  }
-  atualizarBotao();
-}
-$("#lista").addEventListener("click", e=>{
-  const l = e.target.closest(".linha"); if(!l) return;
-  const a = l.dataset.a;
-  E.sel.has(a) ? E.sel.delete(a) : E.sel.add(a);
-  desenharLista();
-});
-document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{
-  if(!E.dados) return;
-  const m=b.dataset.sel; E.sel.clear();
-  if(m==="todos") E.dados.brutos.forEach(x=>E.sel.add(x.arquivo));
-  if(m==="pendentes") E.dados.brutos.filter(x=>!(x.final&&x.previa)&&!emFila(x.arquivo)).forEach(x=>E.sel.add(x.arquivo));
-  desenharLista();
-});
-function atualizarBotao(){
-  const n=E.sel.size, b=$("#btEditar"), algum=$("#opFinal").checked||$("#opPrevia").checked;
-  b.disabled = !n || !algum;
-  b.textContent = n ? `Editar ${n} vídeo${n>1?"s":""}` : "Editar";
-}
-["#opFinal","#opPrevia"].forEach(s=>$(s).onchange=atualizarBotao);
-$("#btEditar").onclick = async ()=>{
-  const saidas=[]; if($("#opFinal").checked)saidas.push("final"); if($("#opPrevia").checked)saidas.push("previa");
-  const arquivos = E.dados.brutos.filter(x=>E.sel.has(x.arquivo)).map(x=>x.arquivo);
-  try{
-    const r = await api("/api/fila/adicionar",{baile:E.baile, arquivos, saidas, refazer:$("#opRefazer").checked});
-    toast(r.ids.length ? `${r.ids.length} vídeo${r.ids.length>1?"s":""} na fila` : "Esses vídeos já estão na fila");
-    E.sel.clear(); await lerFila(); desenharLista();
-  }catch(e){toast(e.message)}
-};
-document.addEventListener("click", e=>{
-  const b=e.target.closest("[data-abrir]"); if(b&&E.baile) api("/api/abrir",{baile:E.baile,pasta:b.dataset.abrir});
-});
-
-// ---------- fila ----------
-const NOMES = {aguardando:"Na fila", preparando:"Preparando", editando:"Editando", copiando:"Copiando", concluido:"Concluído", erro:"Erro", cancelado:"Cancelado"};
-async function lerFila(){
-  try{ const d = await api("/api/fila"); E.fila = d.fila; desenharFila(); E.falhas=0; $("#desligado").hidden=true }
-  catch(e){ if(++E.falhas>=3) $("#desligado").hidden=false }
-}
-function desenharFila(){
-  const F=$("#fila"), f=E.fila;
-  const ativos=f.filter(j=>["aguardando","preparando","editando","copiando"].includes(j.estado));
-  const feitos=f.filter(j=>j.estado==="concluido").length;
-  const atual=f.find(j=>["preparando","editando","copiando"].includes(j.estado));
-  let txt="";
-  const validos=f.filter(j=>j.estado!=="cancelado").length;
-  if(validos){
-    txt=`${feitos} de ${validos} pronto${validos>1?"s":""}`;
-    if(atual&&atual.eta!=null){
-      const espera = ativos.filter(j=>j.estado==="aguardando");
-      const taxa = atual.pct>3 ? (Date.now()/1000-atual.inicio)/(atual.pct/100*Math.max(1,atual.duracao)) : null;
-      const resto = atual.eta + (taxa ? espera.reduce((s,j)=>s+durDe(j),0)*taxa : 0);
-      txt += " · " + resta(resto);
-    }
-  }
-  $("#resumo").textContent=txt;
-  if(!f.length){F.innerHTML=`<div class="vazio">Nada na fila.<br>Marque os vídeos e clique em <b>Editar</b>.</div>`;return}
-  F.innerHTML = f.map(j=>{
-    const ativo=["preparando","editando","copiando"].includes(j.estado);
-    const pct = j.estado==="concluido"?100:(j.pct||0);
-    let info = "";
-    if(j.estado==="editando") info = `${Math.floor(pct)}%${j.eta!=null?" · "+resta(j.eta):""}${j.velocidade?" · "+String(j.velocidade).replace(".",",")+"x":""}`;
-    if(j.estado==="concluido"&&j.inicio&&j.fim) info = `em ${dur(j.fim-j.inicio)}`;
-    if(j.estado==="aguardando") info = j.saidas.map(s=>s==="final"?"final":"prévia").join(" + ");
-    const etapa = j.estado==="editando"||j.estado==="preparando"||j.estado==="copiando"||j.estado==="concluido" ? j.etapa : NOMES[j.estado];
-    return `<div class="job ${j.estado}">
-      <img class="thumb" src="/api/miniatura?baile=${enc(j.baile)}&arquivo=${enc(j.arquivo)}" alt="">
-      <div style="min-width:0">
-        <div class="titulo"><b class="num">Nº ${nn(j.num)}</b><span>${esc(j.arquivo)}${j.baile!==E.baile?" · "+esc(j.baile):""}</span></div>
-        <div class="etapa"><span class="st ${j.estado}">${esc(etapa)}</span><span class="muted num">${info}</span></div>
-        <div class="barra"><i style="width:${pct}%"></i></div>
-        ${j.erro?`<div class="msg">${esc(j.erro)}</div>`:""}
-        ${j.galeria?`<div class="gal ${j.galeria}">${{subindo:"Subindo para o Drive e publicando na galeria…",publicado:"✓ À venda na galeria",sem_internet:"Sem internet: publica quando a conexão voltar",demorando:"O Drive está demorando: o site confere de novo sozinho",reenviando:"Enviando de novo para o Drive…",falhou:"Não chegou à galeria"}[j.galeria]||""}${j.galeria_info&&j.galeria!=="publicado"?`<small>${esc(j.galeria_info)}</small>`:""}${["falhou","demorando","subindo"].includes(j.galeria)&&j.estado==="concluido"?`<button class="leve tentar" type="button" data-reenviar="${j.id}">Tentar de novo</button>`:""}</div>`:""}
-      </div>
-      <div>${ativo||j.estado==="aguardando"?`<button class="leve" data-canc="${j.id}" title="Cancelar" aria-label="Cancelar">✕</button>`:
-        j.estado==="concluido"?`<button class="leve" data-abrirjob="${esc(j.baile)}" title="Abrir a pasta dos finais">Abrir</button>`:""}</div>
-    </div>`}).join("");
-}
-function durDe(j){const b=E.dados&&j.baile===E.baile&&E.dados.brutos.find(x=>x.arquivo===j.arquivo);return b?b.duracao:120}
-$("#fila").addEventListener("click", async e=>{
-  const c=e.target.closest("[data-canc]"); if(c){await api("/api/fila/cancelar",{id:c.dataset.canc}); lerFila(); return}
-  const r=e.target.closest("[data-reenviar]"); if(r){r.disabled=true; r.textContent="Enviando de novo…"; try{await api("/api/fila/reenviar",{id:r.dataset.reenviar})}catch(er){alert(er.message)} lerFila(); return}
-  const a=e.target.closest("[data-abrirjob]"); if(a) api("/api/abrir",{baile:a.dataset.abrirjob,pasta:"finais"});
-});
-$("#btLimpar").onclick=async()=>{await api("/api/fila/limpar",{});lerFila()};
-$("#btCancTudo").onclick=async()=>{if(!E.fila.some(j=>["aguardando","preparando","editando","copiando"].includes(j.estado)))return;if(confirm("Cancelar todos os vídeos da fila?")){await api("/api/fila/cancelar",{id:"todos"});lerFila()}};
-
-let antesOcupada=false;
-setInterval(async()=>{
-  await lerFila();
-  const ocupada = E.fila.some(j=>["aguardando","preparando","editando","copiando"].includes(j.estado));
-  if(antesOcupada!==ocupada || ocupada) desenharLista();
-  antesOcupada=ocupada;
-},1000);
-setInterval(()=>{ if(!document.hidden) carregarBaile(false) },4000);
-
-// ---------- abas ----------
-document.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("[data-aba]").forEach(x=>x.classList.toggle("on",x===b));
-  E.aba=b.dataset.aba;
-  $("#abaVideos").hidden = E.aba!=="videos";
-  $("#abaAparencia").hidden = E.aba!=="aparencia";
-  if(E.aba==="aparencia") { listaExemplo(); atualizarExemplo(true); }
-});
-
-// ---------- baile ----------
-$("#selBaile").onchange = e=>trocarBaile(e.target.value);
-$("#btNovo").onclick=()=>{$("#nNome").value="";$("#nData").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$("#dlgNovo").showModal();$("#nNome").focus()};
-$("#nCanc").onclick=()=>$("#dlgNovo").close();
-$("#nOk").onclick=async()=>{
-  try{const r=await api("/api/criar-baile",{nome:$("#nNome").value,data:$("#nData").value});$("#dlgNovo").close();await iniciar();$("#selBaile").value=r.nome;await trocarBaile(r.nome);toast("Baile criado")}
-  catch(e){toast(e.message)}
-};
-async function mostrarIpad(){
-  let ips=[]; try{ips=(await (await fetch("/api/controle/endereco")).json()).ips||[]}catch{}
-  if(!ips.length){ $("#ipUrl").textContent="Sem rede"; $("#ipQr").innerHTML=""; $("#ipQr").style.display="none";
-    $("#ipNota").textContent="Este Mac não está em nenhuma rede. Conecte o Mac e o iPad no hotspot do iPhone e toque em Atualizar endereço."; return }
-  const url=`http://${ips[0]}:8765/ipad`;
-  $("#ipUrl").textContent=url.replace("http://",""); $("#ipQr").style.display="";
-  try{const q=qrcode(0,"M");q.addData(url);q.make();$("#ipQr").innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$("#ipQr").innerHTML=""}
-}
-$("#btIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
-$("#ipAtual").onclick=mostrarIpad; $("#ipOk").onclick=()=>$("#dlgIpad").close();
-$("#btTelao").onclick=()=>{const w=window.open(`/telao?baile=${enc(E.baile)}`,"telao","popup,width=1280,height=800");if(!w)location.href=`/telao?baile=${enc(E.baile)}`};
-$("#btPasta").onclick=async()=>{try{await api("/api/trocar-pasta-bailes",{});await iniciar()}catch(e){toast(e.message)}};
-$("#btSair").onclick=async()=>{
-  const ocup=E.fila.some(j=>["aguardando","preparando","editando","copiando"].includes(j.estado));
-  if(ocup&&!confirm("Ainda tem vídeo na fila. Fechar mesmo assim? A edição em andamento será cancelada."))return;
-  try{await api("/api/sair",{})}catch(e){}
-  $("#fechado").classList.add("on");
-};
-
-// ---------- aparência ----------
+// ======================= 2. aparência =======================
 const CAMPOS=["aLarg","aOpac","aMarg","pOpac","pIni","pFade"];
 function fmt(k,v){v=Number(v);
   if(k==="logo_largura")return v+"%";
   if(k==="logo_margem")return String(v).replace(".",",")+"%";
   if(k.endsWith("opacidade"))return Math.round(v*100)+"%";
   return String(v).replace(".",",")+" s";}
+const outputDe = i => i.closest(".campo").querySelector("output");
 function preencherAjustes(){
   if(!E.dados) return;
   const a=E.dados.ajustes;
-  for(const id of CAMPOS){const i=$("#"+id);i.value=a[i.dataset.k];i.nextElementSibling.value=fmt(i.dataset.k,i.value)}
+  for(const id of CAMPOS){const i=$("#"+id);i.value=a[i.dataset.k];outputDe(i).value=fmt(i.dataset.k,i.value)}
   $("#aGirar").value=a.girar; $("#aQual").value=a.qualidade||"alta";
-  desenharSigla();
-  desenharCor();
+  $("#aData").checked = a.nome_data!==false;
+  $("#aGal").value = a.url_galeria||"";
   $("#rParc").value=a.parceiro_tamanho||100; $("#oParc").value=$("#rParc").value+"%";
-  desenharDrive(a);
-  listaExemplo();
-  atualizarImagens();
+  desenharSigla(); desenharCor(); desenharDriveAp(); desenharModoLogos(); atualizarImagens(); resumos();
 }
-// lista de vídeos do exemplo: acompanha os brutos que chegam (antes só era montada ao abrir o baile)
-function listaExemplo(){
-  const sel=$("#exVideo"), antes=sel.value, b=(E.dados&&E.dados.brutos)||[];
-  const html=b.length?b.map(x=>`<option value="${esc(x.arquivo)}">Nº ${nn(x.num)} · ${esc(x.arquivo)}</option>`).join(""):`<option value="">Nenhum vídeo em 1. Brutos</option>`;
-  if(sel._html===html) return false;
-  sel._html=html; sel.innerHTML=html;
-  if(antes&&b.some(x=>x.arquivo===antes)) sel.value=antes;
-  return !antes&&b.length>0; // apareceu o primeiro vídeo
+function resumos(){
+  const a=(E.dados&&E.dados.ajustes)||{};
+  $("#vLogos").textContent = a.logos_modo==="quadro" ? "PNG pronto 9:16" : `Montadas · ${a.logo_largura}%`;
+  const lut=(E.luts.find(l=>l.arquivo===a.lut)||{}).nome;
+  $("#vCor").textContent = lut ? `${lut} · ${a.lut_intensidade}%` : ((a.cor_brilho||a.cor_contraste||a.cor_saturacao||a.cor_temperatura)?"Ajustada":"Sem filtro");
+  $("#vPrevia").textContent = `${Math.round(a.previa_opacidade*100)}% · aos ${String(a.previa_inicio).replace(".",",")} s`;
+  $("#vQual").textContent = {alta:"Alta",maxima:"Máxima (4K)",rapido:"Rápida"}[a.qualidade]||"Alta";
+  $("#vGirar").textContent = {direita:"Para a direita",esquerda:"Para a esquerda",nao:"Não girar"}[a.girar]||"";
+  $("#vDrive").textContent = a.destino_drive ? "Pasta escolhida" : "Sem pasta";
+  if($("#capAq")) $("#capAq").textContent = `· ${a.qualidade==="maxima"?"2160 × 3840":"1080 × 1920"} · ${$("#vQual").textContent}`;
+  const idt=(E.dados&&E.dados.identidade)||{};
+  $("#vNome").textContent = (a.sigla||idt.sigla_auto||"");
+  $("#linkApTxt").innerHTML = a.aparencia_aprovada ? `Aparência aprovada · <b>${esc($("#vQual").textContent)}${lut?" · "+esc(lut):""}</b>` : `Aparência <b>ainda não aprovada</b>`;
 }
-function atualizarImagens(){
-  E.verRec=E.dados.versao_recursos;
-  $("#imgLogos").src=`/api/imagem?baile=${enc(E.baile)}&tipo=logos&v=${E.verRec}`;
-  $("#imgPrevia").src=`/api/imagem?baile=${enc(E.baile)}&tipo=previa&v=${E.verRec}`;
+function desenharAprov(){
+  const a=(E.dados&&E.dados.ajustes)||{}, b=$("#apAprov");
+  const prontos=((E.dados&&E.dados.brutos)||[]).filter(x=>x.final).length;
+  b.hidden=!a.aparencia_aprovada;
+  if(a.aparencia_aprovada) b.innerHTML=`<b>Aparência aprovada.</b> ${prontos?`${prontos} vídeo${prontos>1?"s":""} já ${prontos>1?"estão prontos":"está pronto"} com ela. Se mudar algo agora, use “Refazer prontos” na Operação para aplicar neles.`:"Mudanças aqui valem para os próximos vídeos."}`;
+  $("#btAprovar").innerHTML = (a.aparencia_aprovada?"Voltar para a operação":"Aprovar aparência e operar")+`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="#040404" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
-function desenharDrive(a){
-  $("#txtDrive").textContent = a.destino_drive ? a.destino_drive.replace(/^\/Users\/[^/]+/,"~") : "Desligada";
-  $("#btDriveOff").hidden = !a.destino_drive;
-  $("#btDrive").textContent = a.destino_drive ? "Trocar" : "Escolher pasta";
-}
-for(const id of CAMPOS){
-  const i=$("#"+id);
-  i.oninput=()=>{i.nextElementSibling.value=fmt(i.dataset.k,i.value); salvarDepois()};
-}
+$("#btAprovar").onclick=async()=>{
+  try{ if(!E.dados.ajustes.aparencia_aprovada) E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{aparencia_aprovada:true}});
+    desenharAprov(); resumos(); irPara(3) }catch(e){toast(e.message)}
+};
+for(const id of CAMPOS){ const i=$("#"+id); i.oninput=()=>{outputDe(i).value=fmt(i.dataset.k,i.value); salvarDepois()} }
 $("#aGirar").onchange=salvarDepois; $("#aQual").onchange=salvarDepois;
+function salvarDepois(){
+  clearTimeout(E.tSalvar);
+  E.tSalvar=setTimeout(async()=>{
+    const aj={girar:$("#aGirar").value,qualidade:$("#aQual").value}; for(const id of CAMPOS){const i=$("#"+id);aj[i.dataset.k]=Number(i.value)}
+    try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:aj}); resumos(); atualizarExemplo()}catch(e){toast(e.message)}
+  },350);
+}
 function desenharSigla(){
   const idt=(E.dados&&E.dados.identidade)||{}, a=(E.dados&&E.dados.ajustes)||{}, i=$("#aSigla");
   if(document.activeElement!==i) i.value=a.sigla||"";
   i.placeholder=idt.sigla_auto||"";
   const sig=(i.value||idt.sigla_auto||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  $("#exNome").textContent=`F. ${sig} ${idt.data?idt.data+" ":""}- 01.mp4`;
+  const d = $("#aData").checked && idt.data_baile ? idt.data_baile+" " : "";
+  $("#exNome").textContent=`F. ${sig} ${d}- 01.mp4   ·   P. ${sig} ${d}- 01.mp4`;
 }
 $("#aSigla").oninput=desenharSigla;
 $("#aSigla").onchange=async()=>{
   const v=$("#aSigla").value.toUpperCase().replace(/[^A-Z0-9]/g,""); $("#aSigla").value=v;
-  try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{sigla:v}}); desenharSigla(); toast(v?`Sigla ${v} salva`:"Sigla automática")}catch(e){toast(e.message)}
+  try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{sigla:v}}); await carregarBaile(false); desenharSigla(); resumos(); toast(v?`Sigla ${v} salva`:"Sigla automática")}catch(e){toast(e.message)}
 };
-function salvarDepois(){
-  clearTimeout(E.tSalvar);
-  E.tSalvar=setTimeout(async()=>{
-    const aj={girar:$("#aGirar").value,qualidade:$("#aQual").value}; for(const id of CAMPOS){const i=$("#"+id);aj[i.dataset.k]=Number(i.value)}
-    try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:aj}); atualizarExemplo()}catch(e){toast(e.message)}
-  },350);
+$("#aData").onchange=async()=>{ desenharSigla();
+  try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{nome_data:$("#aData").checked}}); await carregarBaile(false); desenharSigla()}catch(e){toast(e.message)} };
+$("#aGal").onchange=async()=>{ try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{url_galeria:$("#aGal").value.trim()}}); E.publicados=null; lerPublicados(); toast("Link da galeria salvo")}catch(e){toast(e.message)} };
+function desenharDriveAp(){
+  const a=E.dados.ajustes;
+  $("#txtDrive").textContent = a.destino_drive ? a.destino_drive.replace(/^\/Users\/[^/]+/,"~") : "Nenhuma pasta";
+  $("#btDriveOff").hidden = !a.destino_drive;
+  $("#btDrive").textContent = a.destino_drive ? "Trocar" : "Escolher pasta";
+  desenharDriveIni(); resumos();
 }
-$("#btDrive").onclick=async()=>{try{const a=await api("/api/escolher-drive",{baile:E.baile});E.dados.ajustes=a;desenharDrive(a)}catch(e){toast(e.message)}};
-$("#btDriveOff").onclick=async()=>{const a=await api("/api/ajustes",{baile:E.baile,ajustes:{destino_drive:""}});E.dados.ajustes=a;desenharDrive(a)};
+async function escolherDrive(){ try{ E.dados.ajustes=await api("/api/escolher-drive",{baile:E.baile}); desenharDriveAp() }catch(e){toast(e.message)} }
+$("#btDrive").onclick=escolherDrive;
+$("#btDriveOff").onclick=async()=>{ E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{destino_drive:""}}); desenharDriveAp() };
 
-// exemplo
-$("#btExemplo").onclick=()=>{atualizarExemplo(true);miniaturasLut()};
-$("#exVideo").onchange=()=>{atualizarExemplo(true);miniaturasLut()};
+// ----- vídeo de teste e amostra real
+async function carregarTeste(){
+  if(!E.baile) return;
+  const antes = E.teste && E.teste.arquivo;
+  try{ E.teste = await api(`/api/teste?baile=${enc(E.baile)}`) }catch(e){ return }
+  desenharTeste();
+  if(E.teste.arquivo && E.teste.arquivo!==antes && !E.teste.copiando){ E.miniCache={}; atualizarExemplo(true); miniaturasLut() }
+}
+function desenharTeste(){
+  const t=E.teste||{}, tem=!!t.arquivo;
+  $("#teNome").textContent = t.copiando ? "Copiando…" : (t.arquivo || "Nenhum ainda");
+  const i=t.info;
+  $("#teInfo").textContent = t.erro_copia ? "Não consegui copiar: "+t.erro_copia :
+    tem && i ? `${dur(i.duracao)} · ${tam(i.bytes)} · ${i.altura>i.largura?"vertical":"deitado"} · ${String(i.codec).toUpperCase()} ${i.bits} bit. Fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.`
+    : "Use um vídeo do cartão para definir a aparência. Ele fica só em “Recursos do editor/Teste”: não ganha número, não vai para o Drive nem para o telão.";
+  $("#btTeste").textContent = tem ? "Trocar vídeo de teste" : "Escolher vídeo de teste";
+  $("#btTeste").disabled = !!t.copiando;
+  const am=t.amostra||{}, gerando=am.estado==="gerando";
+  $("#btAmostra").disabled = !tem || t.copiando;
+  $("#btAmostra").textContent = gerando ? "Cancelar amostra" : (am.final ? "Gerar a amostra de novo (10 s)" : "Gerar amostra real (10 s)");
+  const s=$("#amStatus");
+  if(gerando){ s.hidden=false; s.innerHTML=`<div class="rot">Amostra real</div><p>Editando 10 s como final e prévia, na qualidade ${esc({alta:"Alta",maxima:"Máxima",rapido:"Rápida"}[am.qualidade]||"")}…</p><div class="prog"><i style="width:${am.pct||0}%"></i></div>` }
+  else if(am.estado==="erro"){ s.hidden=false; s.innerHTML=`<div class="rot">Amostra real</div><p style="color:var(--erro)">Não consegui gerar: ${esc(am.erro)}</p>` }
+  else if(am.final&&am.segundos){ s.hidden=false;
+    const f=am.segundos/10; const um=f*60;
+    s.innerHTML=`<div class="rot">Amostra real</div><p>10 s levaram <b>${String(am.segundos).replace(".",",")} s</b> (${esc({alta:"Alta",maxima:"Máxima",rapido:"Rápida"}[am.qualidade]||"")}). Um vídeo de 1 min deve levar <b>~${um<90?Math.round(um)+" s":Math.round(um/60)+" min"}</b> para sair final e prévia.</p><button class="btn p" type="button" id="btVerAm">Assistir a amostra</button>`;
+    $("#btVerAm").onclick=()=>trocarModo("video");
+  } else if(am.final){ s.hidden=false; s.innerHTML=`<div class="rot">Amostra real</div><p>Amostra pronta.</p>` }
+  else s.hidden=true;
+  $("#segVideo").disabled = !am.final;
+  if(E.modo==="video" && am.ver && E.verAm!==am.ver) mostrarVideos();
+  if((gerando||t.copiando)) { clearTimeout(E.tTeste); E.tTeste=setTimeout(carregarTeste,1000) }
+  else if(E.antesGerando||E.antesCopiando){ // acabou: atualiza o quadro e as miniaturas
+    if(E.antesCopiando){ E.miniCache={}; atualizarExemplo(true); miniaturasLut() }
+    if(E.antesGerando && am.final) trocarModo("video");
+  }
+  E.antesGerando=gerando; E.antesCopiando=!!t.copiando;
+  if(!tem){ for(const c of ["#carA","#carB"]){ $(c).hidden=false; $(c).textContent = t.copiando?"Copiando o vídeo de teste…":"Escolha um vídeo de teste" } }
+}
+$("#btTeste").onclick=async()=>{ try{ E.teste=await api("/api/teste/escolher",{baile:E.baile}); desenharTeste(); carregarTeste() }catch(e){toast(e.message)} };
+$("#btAmostra").onclick=async()=>{
+  const am=(E.teste&&E.teste.amostra)||{};
+  try{
+    if(am.estado==="gerando"){ await api("/api/teste/cancelar",{baile:E.baile}); toast("Amostra cancelada") }
+    else E.teste=await api("/api/teste/amostra",{baile:E.baile});
+    desenharTeste(); carregarTeste();
+  }catch(e){toast(e.message)}
+};
+$$(".seg [data-modo]").forEach(b=>b.onclick=()=>trocarModo(b.dataset.modo));
+function trocarModo(m){
+  E.modo=m; $$(".seg [data-modo]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.modo===m));
+  const vid = m==="video";
+  for(const [img,vd] of [["#exA","#vdA"],["#exB","#vdB"]]){ $(img).hidden=vid; $(vd).hidden=!vid; if(!vid) $(vd).pause() }
+  if(vid) mostrarVideos();
+  else { $("#capA").innerHTML = m==="antes" ? `Antes <span>· sem cor</span>` : `Final <span id="capAq"></span>`;
+         $("#capB").innerHTML = m==="antes" ? `Depois <span>· com cor</span>` : `Prévia <span>· 720 × 1280</span>`;
+         resumos(); atualizarExemplo(true) }
+}
+function mostrarVideos(){
+  const am=(E.teste&&E.teste.amostra)||{}; if(!am.final) return;
+  E.verAm=am.ver;
+  $("#capA").innerHTML=`Final <span>· amostra de 10 s</span>`; $("#capB").innerHTML=`Prévia <span>· amostra de 10 s</span>`;
+  for(const [vd,car,t] of [["#vdA","#carA","amostra-final"],["#vdB","#carB","amostra-previa"]]){
+    const v=$(vd); v.src=`/api/video?baile=${enc(E.baile)}&tipo=${t}&v=${am.ver}`; $(car).hidden=true; v.play().catch(()=>{});
+  }
+}
+// quadro (com a aparência atual) a partir do vídeo de teste
+function atualizarExemplo(ja){
+  if(E.modo==="video") return;
+  clearTimeout(E.tEx);
+  E.tEx=setTimeout(()=>{
+    if(!E.teste||!E.teste.arquivo){ return }
+    const v=++E.exVer, t=$("#exT").value||8;
+    const pares = E.modo==="antes" ? [["#exA","#carA","final",true],["#exB","#carB","final",false]] : [["#exA","#carA","final",false],["#exB","#carB","previa",false]];
+    for(const [img,car,tipo,antes] of pares){
+      const c=$(car); c.hidden=false; c.textContent="Gerando…";
+      fetch(`/api/amostra?baile=${enc(E.baile)}&arquivo=teste&t=${t}&tipo=${tipo}${antes?"&antes=1":""}&v=${v}-${Date.now()}`)
+        .then(async r=>{ if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.erro||"erro")} return r.blob() })
+        .then(b=>{ if(v!==E.exVer)return; const u=URL.createObjectURL(b); const el=$(img); if(el._u)URL.revokeObjectURL(el._u); el._u=u; el.src=u; c.hidden=true })
+        .catch(e=>{ if(v!==E.exVer)return; c.textContent="Não consegui gerar o quadro: "+e.message });
+    }
+  }, ja?0:500);
+}
 $("#exT").onchange=()=>{atualizarExemplo(true);miniaturasLut()};
 
-// ---------- Cor e filtro (LUTs .cube + ajustes rápidos)
+// ----- cor e filtro
 const CAMPOS_COR=["cInt","cBri","cCon","cSat","cTem"];
 const fmtCor=(id,v)=>id==="cInt"?`${v}%`:(v>0?`+${v}`:`${v}`);
-E.luts=[]; E.miniVer=0; E.miniCache={};
 async function carregarLuts(){ try{ E.luts=(await (await fetch("/api/luts")).json()).luts||[] }catch{ E.luts=[] } desenharLuts() }
 function desenharLuts(){
   const a=(E.dados&&E.dados.ajustes)||{}, atual=a.lut||"";
   const itens=[{arquivo:"",nome:"Sem filtro"}].concat(E.luts);
-  $("#luts").innerHTML=itens.map(l=>`<button type="button" class="lut${l.arquivo===atual?" on":""}" role="option" aria-selected="${l.arquivo===atual}" data-lut="${esc(l.arquivo)}"><div class="mini"><img alt=""${E.miniCache[l.arquivo]?` class="ok" src="${E.miniCache[l.arquivo]}"`:""}></div><span>${esc(l.nome)}${l.origem==="seu"?"<small>seu filtro</small>":""}</span></button>`).join("");
+  $("#luts").innerHTML=itens.map(l=>`<button type="button" class="lut${l.arquivo===atual?" on":""}" role="option" aria-selected="${l.arquivo===atual}" data-lut="${esc(l.arquivo)}"><span class="mini"><img alt=""${E.miniCache[l.arquivo]?` class="ok" src="${E.miniCache[l.arquivo]}"`:""}></span><span>${esc(l.nome)}${l.origem==="seu"?"<small>seu filtro</small>":""}</span></button>`).join("");
   $("#campoInt").style.opacity=atual?1:.45; $("#cInt").disabled=!atual;
-  miniaturasLut();
+  resumos(); miniaturasLut();
 }
 function miniaturasLut(){
   clearTimeout(E.tMini);
   E.tMini=setTimeout(async()=>{
-    const arq=$("#exVideo").value, t=$("#exT").value||8, v=++E.miniVer;
-    if(!arq) return;
-    for(const b of document.querySelectorAll("#luts .lut")){        // uma de cada vez, para não pesar no Mac
+    if(!E.teste||!E.teste.arquivo||E.tela!==2) return;
+    const t=$("#exT").value||8, v=++E.miniVer;
+    for(const b of $$("#luts .lut")){
       if(v!==E.miniVer) return;
       const img=b.querySelector("img");
       try{
-        const r=await fetch(`/api/lut-amostra?baile=${enc(E.baile)}&arquivo=${enc(arq)}&t=${t}&lut=${enc(b.dataset.lut)}&v=${v}-${Date.now()}`);
+        const r=await fetch(`/api/lut-amostra?baile=${enc(E.baile)}&arquivo=teste&t=${t}&lut=${enc(b.dataset.lut)}&v=${v}-${Date.now()}`);
         if(!r.ok) continue;
         const u=URL.createObjectURL(await r.blob()), velho=E.miniCache[b.dataset.lut];
         E.miniCache[b.dataset.lut]=u; img.src=u; img.className="ok"; if(velho) setTimeout(()=>URL.revokeObjectURL(velho),2000);
@@ -677,81 +907,69 @@ function miniaturasLut(){
 }
 function desenharCor(){
   const a=(E.dados&&E.dados.ajustes)||{};
-  for(const id of CAMPOS_COR){const i=$("#"+id); i.value=a[i.dataset.k]??(id==="cInt"?100:0); i.nextElementSibling.value=fmtCor(id,i.value)}
+  for(const id of CAMPOS_COR){const i=$("#"+id); i.value=a[i.dataset.k]??(id==="cInt"?100:0); outputDe(i).value=fmtCor(id,i.value)}
   if(!E.luts.length) carregarLuts(); else desenharLuts();
 }
 async function salvarCor(aj){
-  try{ E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:aj}); E.semCor=false; $("#btAntes").textContent="Ver sem cor"; $("#btAntes").setAttribute("aria-pressed","false"); atualizarExemplo(true); miniaturasLut() }
-  catch(e){ toast(e.message) }
+  try{ E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:aj}); resumos(); atualizarExemplo(true); miniaturasLut() }catch(e){ toast(e.message) }
 }
 $("#luts").addEventListener("click",e=>{
   const b=e.target.closest(".lut"); if(!b) return;
-  document.querySelectorAll("#luts .lut").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});
+  $$("#luts .lut").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});
   $("#campoInt").style.opacity=b.dataset.lut?1:.45; $("#cInt").disabled=!b.dataset.lut;
   salvarCor({lut:b.dataset.lut});
 });
-for(const id of CAMPOS_COR){
-  const i=$("#"+id);
-  i.addEventListener("input",()=>{i.nextElementSibling.value=fmtCor(id,i.value)});
-  i.addEventListener("change",()=>salvarCor({[i.dataset.k]:Number(i.value)}));
-}
-$("#btZerarCor").onclick=()=>{ for(const id of CAMPOS_COR){const i=$("#"+id); i.value=id==="cInt"?100:0; i.nextElementSibling.value=fmtCor(id,i.value)}
+for(const id of CAMPOS_COR){ const i=$("#"+id);
+  i.addEventListener("input",()=>{outputDe(i).value=fmtCor(id,i.value)});
+  i.addEventListener("change",()=>salvarCor({[i.dataset.k]:Number(i.value)})); }
+$("#btZerarCor").onclick=()=>{ for(const id of CAMPOS_COR){const i=$("#"+id); i.value=id==="cInt"?100:0; outputDe(i).value=fmtCor(id,i.value)}
   salvarCor({lut_intensidade:100,cor_brilho:0,cor_contraste:0,cor_saturacao:0,cor_temperatura:0}) };
 $("#btAddLut").onclick=()=>$("#fileLut").click();
 $("#fileLut").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
-  try{
-    const r=await fetch(`/api/lut-upload?nome=${enc(f.name)}`,{method:"POST",headers:{"X-Editor":"1"},body:f});
+  try{ const r=await fetch(`/api/lut-upload?nome=${enc(f.name)}`,{method:"POST",headers:{"X-Editor":"1"},body:f});
     const d=await r.json(); if(!r.ok) throw new Error(d.erro||"Não consegui adicionar");
-    E.luts=d.luts; desenharLuts(); toast(`Filtro ${f.name.replace(/\.cube$/i,"")} adicionado`);
-  }catch(er){ toast(er.message) }
+    E.luts=d.luts; desenharLuts(); toast(`Filtro ${f.name.replace(/\.cube$/i,"")} adicionado`) }catch(er){ toast(er.message) }
 };
 $("#btPastaLuts").onclick=()=>api("/api/abrir",{baile:E.baile,pasta:"luts"}).catch(()=>{});
-// antes/depois no exemplo grande
-$("#btAntes").onclick=()=>{
-  E.semCor=!E.semCor; const b=$("#btAntes");
-  b.textContent=E.semCor?"Ver com cor":"Ver sem cor"; b.setAttribute("aria-pressed",E.semCor);
-  atualizarExemplo(true);
-};
-function atualizarExemplo(ja){
-  clearTimeout(E.tEx);
-  E.tEx=setTimeout(()=>{
-    const a=$("#exVideo").value;
-    if(!a){for(const c of ["#exFc","#exPc"]){$(c).hidden=false;$(c).textContent="Copie um vídeo para 1. Brutos para ver o exemplo"}return}
-    const v=++E.exVer, t=$("#exT").value||8;
-    for(const [img,car,tipo] of [["#exF","#exFc","final"],["#exP","#exPc","previa"]]){
-      const c=$(car); c.hidden=false; c.textContent="Gerando…";
-      fetch(`/api/amostra?baile=${enc(E.baile)}&arquivo=${enc(a)}&t=${t}&tipo=${tipo}${E.semCor?"&antes=1":""}&v=${v}-${Date.now()}`)
-        .then(async r=>{ if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.erro||"erro")} return r.blob() })
-        .then(b=>{ if(v!==E.exVer)return; const u=URL.createObjectURL(b); const el=$(img); if(el._u)URL.revokeObjectURL(el._u); el._u=u; el.src=u; c.hidden=true })
-        .catch(e=>{ if(v!==E.exVer)return; c.textContent="Não consegui gerar o exemplo: "+e.message });
-    }
-  }, ja?0:500);
-}
 
-// PNGs
+// ----- logos e prévia (PNGs)
+function atualizarImagens(){
+  E.verRec=E.dados.versao_recursos;
+  $("#imgLogos").src=`/api/imagem?baile=${enc(E.baile)}&tipo=logos&v=${E.verRec}`;
+  $("#imgPrevia").src=`/api/imagem?baile=${enc(E.baile)}&tipo=previa&v=${E.verRec}`;
+}
+function desenharModoLogos(){
+  const q = E.dados && E.dados.ajustes.logos_modo==="quadro";
+  $$(".so-faixa").forEach(x=>x.hidden=q);
+  $("#xLogos").classList.toggle("alto",q);
+  $("#modoLogos").innerHTML = q ? `<b>PNG pronto 9:16</b> por cima do vídeo inteiro, sem mudar escala nem posição.` : `<b>Logos montadas</b>, reduzidas e centralizadas embaixo do vídeo.`;
+}
 $("#btLogosPronto").onclick=()=>$("#fileLogos").click();
 $("#btPrevia").onclick=()=>$("#filePrevia").click();
-$("#fileLogos").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{await enviarPng("logos",f);await carregarBaile(false);atualizarImagens();atualizarExemplo(true);toast("Logos atualizadas")}catch(er){toast(er.message)}};
+$("#fileLogos").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{ const dim=await medir(f); await enviarPng("logos",f);
+    E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{logos_modo:"quadro"}});
+    await carregarBaile(false); atualizarImagens(); desenharModoLogos(); resumos(); atualizarExemplo(true);
+    const r=dim.w/dim.h; toast(Math.abs(r-9/16)<0.02 ? "PNG 9:16 aplicado no vídeo inteiro" : `Aplicado. Atenção: o PNG tem ${dim.w}×${dim.h}, não é 9:16; ele fica inteiro e centralizado.`)
+  }catch(er){toast(er.message)}};
+function medir(f){return new Promise(ok=>{const i=new Image();i.onload=()=>{ok({w:i.naturalWidth,h:i.naturalHeight});URL.revokeObjectURL(i.src)};i.onerror=()=>ok({w:9,h:16});i.src=URL.createObjectURL(f)})}
 $("#filePrevia").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{await enviarPng("previa",f);await carregarBaile(false);atualizarImagens();atualizarExemplo(true);toast("Marca da prévia atualizada")}catch(er){toast(er.message)}};
 
-// montar logos: Aresta × parceiro (feito aqui no navegador, com a mesma sombra das logos atuais)
+// montar logos: Aresta × parceiro
 const ARESTA=new Image(); ARESTA.src="/recursos/aresta.png";
 let PARC=null;
-$("#btParceiro").onclick=async()=>{
-  // reaproveita o logo do parceiro já enviado para este baile, se houver
+$("#btParceiro").onclick=()=>{
   const im=new Image();
   im.onload=()=>{PARC=im;$("#comp").classList.add("on");compor()};
   im.onerror=()=>$("#fileParc").click();
   im.src=`/api/imagem?baile=${enc(E.baile)}&tipo=parceiro&v=${Date.now()}`;
 };
-$("#fileParc").onchange=e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  const im=new Image();im.onload=()=>{PARC=im;PARC._arquivo=f;$("#comp").classList.add("on");compor()};im.src=URL.createObjectURL(f);
-};
+$("#fileParc").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const im=new Image();im.onload=()=>{PARC=im;PARC._arquivo=f;$("#comp").classList.add("on");compor()};im.src=URL.createObjectURL(f)};
 $("#rParc").oninput=()=>{$("#oParc").value=$("#rParc").value+"%";compor()};
 $("#btCancComp").onclick=()=>$("#comp").classList.remove("on");
-function recortar(img){ // tira a sobra transparente em volta do logo
+function recortar(img){
   const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
   const x=c.getContext("2d");x.drawImage(img,0,0);
   const d=x.getImageData(0,0,c.width,c.height).data;let t=c.height,b=0,l=c.width,r=0;
@@ -782,14 +1000,193 @@ $("#btSalvarComp").onclick=async()=>{
     const blob=await new Promise(r=>$("#cv").toBlob(r,"image/png"));
     if(PARC._arquivo) await enviarPng("parceiro",PARC._arquivo);
     await enviarPng("logos",blob);
-    await api("/api/ajustes",{baile:E.baile,ajustes:{parceiro_tamanho:Number($("#rParc").value)}});
+    E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{parceiro_tamanho:Number($("#rParc").value),logos_modo:"faixa"}});
     $("#comp").classList.remove("on");
-    await carregarBaile(false);atualizarImagens();atualizarExemplo(true);toast("Logos atualizadas");
+    await carregarBaile(false);atualizarImagens();desenharModoLogos();resumos();atualizarExemplo(true);toast("Logos atualizadas");
   }catch(e){toast(e.message)}
 };
 $("#btTrocarParc").onclick=()=>$("#fileParc").click();
 
-iniciar().catch(e=>toast(e.message));
+// ======================= 3. operação =======================
+function jobDe(arq){ // o job mais recente deste vídeo
+  let j=null; for(const x of E.fila) if(x.baile===E.baile&&x.arquivo===arq) j=x; return j;
+}
+function situacao(x){
+  const j=jobDe(x.arquivo), cod=nn(x.num);
+  const vendido = E.publicados && E.publicados.has(cod);
+  if(j){
+    if(j.estado==="erro") return {c:"erro",t:"Com problema",p:j.erro};
+    if(j.estado==="editando"||j.estado==="preparando") return {c:"edit",t:`Editando ${Math.floor(j.pct||0)}%`,pct:j.pct||0};
+    if(j.estado==="copiando") return {c:"sub",t:"Copiando"};
+    if(j.estado==="aguardando") return {c:"fila",t:"Na fila"};
+    if(j.galeria==="falhou") return {c:"erro",t:"Não chegou"};
+    if(j.galeria==="publicado"||vendido) return {c:"venda",t:"À venda"};
+    if(["subindo","reenviando","demorando"].includes(j.galeria)) return {c:"sub",t:"Subindo"};
+    if(j.galeria==="sem_internet") return {c:"sub",t:"Esperando internet"};
+  }
+  if(vendido) return {c:"venda",t:"À venda"};
+  if(x.final&&x.previa) return {c:"pronto",t:"Pronto"};
+  return {c:"sem",t:x.final||x.previa?"Incompleto":"Sem editar"};
+}
+const FILTROS=[["todos","Todos"],["sem","Sem editar"],["fila","Na fila"],["sub","Subindo"],["venda","À venda"],["pronto","Prontos"],["erro","Com problema"]];
+function desenharOp(){
+  if(E.tela!==3||!E.dados) return;
+  const b=E.dados.brutos||[];
+  const sits=b.map(x=>({x,s:situacao(x)}));
+  const cont=k=>sits.filter(o=>k==="todos"||o.s.c===k||(k==="fila"&&o.s.c==="edit")).length;
+  const ativos=E.fila.filter(j=>j.baile===E.baile&&ATIVOS.includes(j.estado)).length;
+  const sem=cont("sem"), sub=cont("sub"), venda=cont("venda"), pronto=cont("pronto"), erro=cont("erro");
+  const conhece = E.publicados!=null;
+  $("#kpis").innerHTML=[
+    ["Brutos",b.length,"do cartão"],
+    ["Na fila",ativos,sem?`${sem} sem editar`:"tudo editado"],
+    ["Subindo",sub,(E.ini&&E.ini.upload_ativo)?"para o Drive":"upload desligado","var(--azul)"],
+    [conhece?"À venda":"Prontos",conhece?venda:pronto+venda,conhece?(pronto?`+ ${pronto} prontos`:"na galeria"):"final e prévia","var(--ok)"],
+    ["Atenção",erro,erro?"veja ao lado":"nenhum problema",erro?"var(--erro)":""]
+  ].map(([k,v,s,c])=>`<div><span>${k}</span><b${c?` style="color:${c}"`:""}>${v}</b><small>${esc(s)}</small></div>`).join("");
+  $("#chips").innerHTML=FILTROS.filter(([k])=>k==="todos"||cont(k)).map(([k,t])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${E.filtro===k}">${t}<span>${cont(k)}</span></button>`).join("");
+  if(E.filtro!=="todos"&&!cont(E.filtro)) E.filtro="todos";
+  const vis=sits.filter(o=>E.filtro==="todos"||o.s.c===E.filtro||(E.filtro==="fila"&&o.s.c==="edit")).sort((a,c)=>c.x.num-a.x.num);
+  const G=$("#grade");
+  if(!b.length){ G.innerHTML=`<div class="vazio" style="grid-column:1/-1">Nenhum vídeo em <b>1. Brutos</b> ainda.<br>Copie os arquivos do cartão para essa pasta: eles aparecem aqui sozinhos, já numerados.</div>`; atualizarBotao(); return }
+  const chave=vis.map(o=>o.x.arquivo).join("|");
+  if(G._chave!==chave){
+    G._chave=chave;
+    G.innerHTML=vis.map(o=>`<button type="button" class="vid" data-a="${esc(o.x.arquivo)}" aria-pressed="false"><span class="im"><img loading="lazy" src="/api/miniatura?baile=${enc(E.baile)}&arquivo=${enc(o.x.arquivo)}" alt=""><span class="nn">Nº ${nn(o.x.num)}</span><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#040404" stroke-width="2" stroke-linecap="round"/></svg></span><span class="pb" hidden><i></i></span></span><span class="st"><i></i><span></span></span></button>`).join("");
+  }
+  for(const o of vis){
+    const el=G.querySelector(`.vid[data-a="${CSS.escape(o.x.arquivo)}"]`); if(!el) continue;
+    el.setAttribute("aria-pressed",E.sel.has(o.x.arquivo));
+    el.setAttribute("aria-label",`Nº ${nn(o.x.num)}, ${o.s.t}`);
+    const st=el.querySelector(".st"); st.className="st s-"+o.s.c; st.querySelector("span").textContent=o.s.t; st.title=o.s.p||"";
+    const pb=el.querySelector(".pb"); pb.hidden=o.s.c!=="edit"; if(o.s.c==="edit") pb.querySelector("i").style.width=(o.s.pct||0)+"%";
+  }
+  atualizarBotao(); desenharFalhas();
+}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;E.filtro=b.dataset.f;desenharOp()});
+$("#grade").addEventListener("click",e=>{const v=e.target.closest(".vid");if(!v)return;const a=v.dataset.a;E.sel.has(a)?E.sel.delete(a):E.sel.add(a);desenharOp()});
+$("#btSelSem").onclick=()=>{ if(!E.dados)return; E.sel.clear();
+  E.dados.brutos.filter(x=>situacao(x).c==="sem").forEach(x=>E.sel.add(x.arquivo)); desenharOp();
+  if(!E.sel.size) toast("Nenhum vídeo sem editar") };
+function atualizarBotao(){
+  const n=E.sel.size, b=$("#btEditar"), algum=$("#opFinal").checked||$("#opPrevia").checked;
+  b.disabled=!n||!algum; b.textContent = n?`Editar ${n} selecionado${n>1?"s":""}`:"Editar";
+}
+["#opFinal","#opPrevia"].forEach(s=>$(s).onchange=atualizarBotao);
+$("#btEditar").onclick=async()=>{
+  const saidas=[]; if($("#opFinal").checked)saidas.push("final"); if($("#opPrevia").checked)saidas.push("previa");
+  const arquivos=E.dados.brutos.filter(x=>E.sel.has(x.arquivo)).map(x=>x.arquivo);
+  try{ const r=await api("/api/fila/adicionar",{baile:E.baile,arquivos,saidas,refazer:$("#opRefazer").checked});
+    toast(r.ids.length?`${r.ids.length} vídeo${r.ids.length>1?"s":""} na fila`:"Esses vídeos já estão na fila");
+    E.sel.clear(); await lerFila() }catch(e){toast(e.message)}
+};
+$("#btEnviarProntos").onclick=async()=>{
+  if(!E.dados) return;
+  if(!E.dados.ajustes.destino_drive){ toast("Escolha a pasta do baile no Drive (Aparência > Drive e galeria)"); return }
+  const arq=E.dados.brutos.filter(x=>x.final&&x.previa&&situacao(x).c==="pronto").map(x=>x.arquivo);
+  if(!arq.length){ toast("Nenhum vídeo pronto esperando upload"); return }
+  try{ const r=await api("/api/fila/adicionar",{baile:E.baile,arquivos:arq,saidas:["final","previa"],refazer:false});
+    toast(`${r.ids.length} vídeo${r.ids.length>1?"s":""} indo para o Drive`); lerFila() }catch(e){toast(e.message)}
+};
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-abrir]"); if(b&&E.baile) api("/api/abrir",{baile:E.baile,pasta:b.dataset.abrir}) });
+
+// fila
+async function lerFila(){
+  try{ const d=await api("/api/fila"); E.fila=d.fila; desenharFila(); desenharOp(); E.falhas=0; $("#desligado").hidden=true }
+  catch(e){ if(++E.falhas>=3) $("#desligado").hidden=false }
+}
+function durDe(j){const b=E.dados&&j.baile===E.baile&&E.dados.brutos.find(x=>x.arquivo===j.arquivo);return b?b.duracao:120}
+function desenharFila(){
+  const F=$("#fila"), f=E.fila;
+  const ativos=f.filter(j=>ATIVOS.includes(j.estado));
+  const atual=f.find(j=>["preparando","editando","copiando"].includes(j.estado));
+  let txt="";
+  if(ativos.length){
+    txt=`${ativos.length} na fila`;
+    if(atual&&atual.eta!=null){
+      const espera=ativos.filter(j=>j.estado==="aguardando");
+      const taxa=atual.pct>3?(Date.now()/1000-atual.inicio)/(atual.pct/100*Math.max(1,atual.duracao)):null;
+      txt+=" · "+resta(atual.eta+(taxa?espera.reduce((s,j)=>s+durDe(j),0)*taxa:0));
+    }
+  } else if(f.some(j=>j.estado==="concluido")) txt="tudo pronto";
+  $("#resumo").textContent=txt;
+  const mostrar=[...f].sort((a,b)=>(ATIVOS.includes(b.estado)-ATIVOS.includes(a.estado))||(b.criado-a.criado)).slice(0,12);
+  if(!mostrar.length){ F.innerHTML=`<div class="vazio" style="padding:22px 0 6px">Nada na fila.<br>Selecione vídeos na grade e clique em <b>Editar</b>.</div>`; return }
+  F.innerHTML=mostrar.map(j=>{
+    const pct=j.estado==="concluido"?100:(j.pct||0);
+    let st="", cor="var(--ink-2)", sub="";
+    if(j.estado==="editando"){ st=`Editando ${Math.floor(pct)}%`; cor="var(--gold)"; sub=[j.etapa,j.eta!=null?resta(j.eta):"",j.velocidade?String(j.velocidade).replace(".",",")+"x":""].filter(Boolean).join(" · ") }
+    else if(j.estado==="preparando"){ st="Preparando"; cor="var(--gold)"; sub=j.etapa }
+    else if(j.estado==="copiando"){ st="Copiando"; cor="var(--azul)"; sub="para a pasta do Drive" }
+    else if(j.estado==="aguardando"){ st="Na fila"; sub=j.saidas.map(s=>s==="final"?"final":"prévia").join(" + ") }
+    else if(j.estado==="concluido"){ const g=j.galeria;
+      st = g==="publicado"?"À venda":g==="falhou"?"Não chegou":["subindo","reenviando","demorando"].includes(g)?"Subindo":g==="sem_internet"?"Sem internet":"Pronto";
+      cor = g==="publicado"?"var(--ok)":g==="falhou"?"var(--erro)":g?"var(--azul)":"var(--ink)";
+      sub = (j.galeria_info&&g!=="publicado") ? j.galeria_info : (j.inicio&&j.fim?`${j.etapa} em ${dur(j.fim-j.inicio)}`:j.etapa) }
+    else if(j.estado==="erro"){ st="Erro"; cor="var(--erro)"; sub=j.erro }
+    else { st="Cancelado"; cor="var(--muted)" }
+    const barra = ["editando","preparando"].includes(j.estado) ? `<div class="barra"><i style="width:${pct}%"></i></div>` : "";
+    const x = ATIVOS.includes(j.estado) ? `<button class="x" type="button" data-canc="${j.id}" aria-label="Cancelar Nº ${nn(j.num)}" title="Cancelar">✕</button>` : "";
+    return `<div class="job"><div class="l1"><b class="num">Nº ${nn(j.num)}${j.baile!==E.baile?` <span class="muted" style="font-weight:400">· ${esc(nomeBaile(j.baile))}</span>`:""}</b><span style="color:${cor};font-size:13px;display:flex;gap:6px;align-items:center">${esc(st)}${x}</span></div><div class="l2">${esc(sub||"")}</div>${barra}</div>`;
+  }).join("");
+}
+function desenharFalhas(){
+  const ruins=E.fila.filter(j=>j.baile===E.baile&&(j.estado==="erro"||(j.estado==="concluido"&&j.galeria==="falhou")));
+  $("#falhas").hidden=!ruins.length;
+  $("#falhas").innerHTML=ruins.slice(0,3).map(j=>`<div class="falha"><div class="t"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8L15 14H1L8 1.8z" fill="none" stroke="#ff8b7b" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6.5v3.5M8 12v.1" stroke="#ff8b7b" stroke-width="1.5" stroke-linecap="round"/></svg>Nº ${nn(j.num)} ${j.estado==="erro"?"deu erro na edição":"não chegou à galeria"}</div><p>${esc(j.estado==="erro"?j.erro:(j.galeria_info||"O Drive não subiu o arquivo."))}</p>${j.estado==="erro"?`<button class="btn p" type="button" data-refazer="${esc(j.arquivo)}">Editar de novo</button>`:`<button class="btn p" type="button" data-reenviar="${j.id}">Tentar de novo</button>`}</div>`).join("");
+}
+$("#fila").addEventListener("click",async e=>{const c=e.target.closest("[data-canc]");if(c){await api("/api/fila/cancelar",{id:c.dataset.canc});lerFila()}});
+$("#falhas").addEventListener("click",async e=>{
+  const r=e.target.closest("[data-reenviar]"); if(r){ r.disabled=true; r.textContent="Enviando de novo…"; try{await api("/api/fila/reenviar",{id:r.dataset.reenviar})}catch(er){toast(er.message)} lerFila(); return }
+  const f=e.target.closest("[data-refazer]"); if(f){ try{await api("/api/fila/adicionar",{baile:E.baile,arquivos:[f.dataset.refazer],saidas:["final","previa"],refazer:true}); toast("De volta à fila"); lerFila()}catch(er){toast(er.message)} }
+});
+$("#btLimpar").onclick=async()=>{await api("/api/fila/limpar",{});lerFila()};
+$("#btCancTudo").onclick=async()=>{if(!E.fila.some(j=>ATIVOS.includes(j.estado)))return;if(confirm("Cancelar todos os vídeos da fila?")){await api("/api/fila/cancelar",{id:"todos"});lerFila()}};
+function desenharDisco(){
+  const s=E.sit; if(!s) return;
+  const tot=(l,u)=>l==null?0:Math.max(3,Math.min(100,100-l/(u||1)*100));
+  const cls=l=>l==null?"":(l<LIM.sem?"sem":l<LIM.pouco?"pouco":"");
+  const linhas=[];
+  if(s.externo) linhas.push([`SSD ${s.volume}`, s.desconectado?null:s.livre, s.total, s.desconectado]);
+  linhas.push(["Disco do Mac", s.externo?s.mac_livre:s.livre, s.externo?s.mac_total:s.total, false]);
+  // barra = quanto do disco já está ocupado
+  $("#disco").innerHTML=linhas.map(([n,l,t,off])=>`<div class="l"><span>${esc(n)}</span><b style="font-weight:600;${off||cls(l)==="sem"?"color:var(--erro)":cls(l)==="pouco"?"color:var(--gold)":""}">${off?"desconectado":l!=null?GBf(l)+" livres":"?"}</b></div><div class="b"><i class="${cls(l)}" style="width:${l==null||!t?0:Math.max(2,Math.min(100,100-l/t*100))}%"></i></div>`).join("");
+}
+// vídeos já à venda na galeria (chave pública do site; sem internet fica como "Pronto")
+async function lerPublicados(){
+  const url=((E.dados&&E.dados.ajustes.url_galeria)||"").trim().replace(/\/+$/,"");
+  if(!url){ E.publicados=null; desenharOp(); return }
+  try{
+    const h={apikey:SUPA.chave};
+    const ev=await (await fetch(`${SUPA.url}/rest/v1/eventos?select=id&or=(url_galeria.eq.${enc(url)},url_galeria.eq.${enc(url+"/")})`,{headers:h})).json();
+    if(!ev.length){ E.publicados=null; return }
+    const vs=await (await fetch(`${SUPA.url}/rest/v1/videos?select=codigo&evento_id=eq.${ev[0].id}&ativo=eq.true`,{headers:h})).json();
+    E.publicados=new Set(vs.map(v=>v.codigo)); desenharOp();
+  }catch(e){}
+}
+setInterval(()=>{ if(E.tela===3&&!document.hidden) lerPublicados() },30000);
+
+// telão, iPad, sair
+async function mostrarIpad(){
+  let ips=[]; try{ips=(await (await fetch("/api/controle/endereco")).json()).ips||[]}catch{}
+  if(!ips.length){ $("#ipUrl").textContent="Sem rede"; $("#ipQr").innerHTML=""; $("#ipQr").style.display="none";
+    $("#ipNota").textContent="Este Mac não está em nenhuma rede. Conecte o Mac e o iPad no hotspot do iPhone e toque em Atualizar endereço."; return }
+  const url=`http://${ips[0]}:8765/ipad`;
+  $("#ipUrl").textContent=url.replace("http://",""); $("#ipQr").style.display="";
+  try{const q=qrcode(0,"M");q.addData(url);q.make();$("#ipQr").innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$("#ipQr").innerHTML=""}
+}
+$("#btIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
+$("#ipAtual").onclick=mostrarIpad; $("#ipOk").onclick=()=>$("#dlgIpad").close();
+$("#btTelao").onclick=()=>{const w=window.open(`/telao?baile=${enc(E.baile)}`,"telao","popup,width=1280,height=800");if(!w)location.href=`/telao?baile=${enc(E.baile)}`};
+$("#btSair").onclick=async()=>{
+  if(E.fila.some(j=>ATIVOS.includes(j.estado))&&!confirm("Ainda tem vídeo na fila. Fechar mesmo assim? A edição em andamento será cancelada."))return;
+  try{await api("/api/sair",{})}catch(e){}
+  $("#fechado").classList.add("on");
+};
+
+setInterval(lerFila,1000);
+setInterval(()=>{ if(!document.hidden&&E.baile&&E.tela!==1) carregarBaile(false) },4000);
+iniciar().then(()=>{ desenharEtapas(); lerFila() }).catch(e=>toast(e.message));
 </script>
 </body>
 </html>

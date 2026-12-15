@@ -417,6 +417,30 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   fallback sem `-hwaccel`. Ajustes e PNGs por baile em `<baile>/Recursos do editor/`; pasta dos bailes padrão
   `~/Documents/Bailes` (config em `~/Library/Application Support/Editor de Bailes/`). POST exige cabeçalho `X-Editor: 1`.
   O servidor é o próprio processo do app (`exec ... --app`, `LSUIElement`): em segundo plano o macOS o encerrava segundos depois de abrir e negava acesso a ~/Documents. Fecha sozinho 2 min após a janela fechar (sem fila). Registro em ~/Library/Logs/Editor de Bailes.log. Testado no Linux com Python 3.9 e bruto real da A7IV.
+- **Editor em 3 etapas (15/12/2026, pedido da Aresta; maquete aprovada no canvas "Editor de Bailes · novo layout"):**
+  `index.html` refeito. Topo com as etapas (Baile → Aparência → Operação), pílula do upload (clica e liga/desliga) e do disco.
+  **1. Baile:** tela mínima com a logo, "Novo baile" (nome, data e, com upload ligado, já pede a pasta do Drive) e
+  "continuar <último baile>" + "Abrir outro baile"; "Onde salvar os vídeos" (Neste Mac = Documentos/Bailes | SSD externo,
+  com espaço livre e os avisos de SSD/espaço); **Upload em tempo real** liga/desliga GERAL (`config.json` →
+  `upload_ativo`, `/api/upload-ativo`): desligado, `processar()` não copia para o Drive (baile sem internet); a pasta do Drive
+  de cada baile continua em `ajustes.destino_drive`. Na Operação, "Enviar para o Drive os prontos" manda depois.
+  **2. Aparência:** à esquerda o palco (Quadro | Antes e depois | Amostra 10 s) com o **vídeo de teste**, escolhido no Mac
+  (`/api/teste/escolher`, osascript "choose file") e COPIADO para `Recursos do editor/Teste/` (fora de 1. Brutos: não ganha
+  número, não vai para Drive nem telão; um por baile). "Gerar amostra real (10 s)" (`gerar_amostra_teste()`, fora da fila)
+  edita os 10 primeiros segundos como final e prévia com a aparência atual (`Amostra final.mp4`/`Amostra prévia.mp4`, tocam
+  no palco) e mostra quanto um vídeo vai levar (tempo guardado em `Teste/amostra.json`). Os quadros de exemplo e as
+  miniaturas de filtro saem do mesmo quadro 1080x1920 decodificado uma vez (`quadro_base()`, cache por segundo, com trava);
+  trocar ajuste leva ~0,3 s. À direita, acordeões com TODOS os ajustes de antes: Logos, Cor e filtro, Marca da prévia,
+  Qualidade do Final, Nome dos arquivos (sigla + "Incluir a data", `ajustes.nome_data`; F./P. e o número no fim são fixos
+  por causa da galeria), Vídeo deitado, Drive e galeria (pasta + `url_galeria`). "Aprovar aparência e operar" grava
+  `ajustes.aparencia_aprovada`. **PNG pronto = quadro 9:16** (`ajustes.logos_modo = "quadro"`): vai por cima do vídeo
+  inteiro sem mudar escala nem posição (se não for 9:16, inteiro e centralizado); montar com o parceiro volta para
+  `"faixa"` (reduzida e embaixo, com Largura e Distância).
+  **3. Operação:** números (brutos, na fila, subindo, à venda/prontos, atenção), filtros por situação e grade de miniaturas
+  (Nº, situação, barra de progresso; clica para selecionar; Final/Prévia/Refazer prontos + "Editar N selecionados"),
+  lateral com a fila, falhas com "Tentar de novo"/"Editar de novo", upload liga/desliga, disco e atalho para a Aparência.
+  "À venda" vem da galeria (chave pública, `videos` ativos do evento do `url_galeria`, a cada 30 s); sem link ou sem
+  internet aparece "Pronto". Testado no Linux com vídeo 4K HEVC 10 bits vertical sintético (sem bruto real disponível).
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
