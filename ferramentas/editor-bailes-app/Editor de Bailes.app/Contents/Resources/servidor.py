@@ -59,8 +59,9 @@ AJUSTES_PADRAO = {
     "nome_data": True,        # nome dos arquivos com a data do baile (F. SIGLA AAAA-MM-DD - NN)
     "aparencia_aprovada": 0,  # quando a aparência foi aprovada (etapa 2 do editor); 0 = ainda não
     "efeito_ativo": False,    # Film Burn / Light Leak na entrada e na saída de cada vídeo (final e prévia)
-    "efeito_dur": 1.5,        # segundos de efeito na entrada e na saída
-    "efeito_intensidade": 85, # %
+    "efeito_dur": 2.0,        # segundos da transição de entrada (branco + burn + burn rápido)
+    "efeito_intensidade": 100, # %
+    "efeito_som": 150,        # % do volume do som do Film Burn (o som do burn é baixo perto da música)
 }
 
 def nfc(s):
@@ -431,9 +432,11 @@ def salvar_ajustes(baile, novos):
     if "efeito_ativo" in novos:
         a["efeito_ativo"] = bool(novos["efeito_ativo"])
     if "efeito_dur" in novos:
-        a["efeito_dur"] = round(max(0.4, min(5.0, float(novos["efeito_dur"] or 1.5))), 2)
+        a["efeito_dur"] = round(max(1.0, min(3.0, float(novos["efeito_dur"] or 2.0))), 2)
     if "efeito_intensidade" in novos:
-        a["efeito_intensidade"] = max(10, min(100, int(float(novos["efeito_intensidade"] or 85))))
+        a["efeito_intensidade"] = max(10, min(100, int(float(novos["efeito_intensidade"] or 100))))
+    if "efeito_som" in novos:
+        a["efeito_som"] = max(0, min(300, int(float(novos["efeito_som"] if novos["efeito_som"] is not None else 150))))
     if "aparencia_aprovada" in novos:
         a["aparencia_aprovada"] = time.time() if novos["aparencia_aprovada"] else 0
     if novos.get("telao_fonte") in ("brutos", "prontos"):
@@ -526,7 +529,8 @@ def info_video(caminho):
         fps = 30.0
     out = {"largura": w, "altura": h, "duracao": dur, "fps": round(fps, 3) if 5 < fps < 241 else 30.0,
            "codec": v.get("codec_name", ""),
-           "bits": 10 if "10" in (v.get("pix_fmt") or "") else 8}
+           "bits": 10 if "10" in (v.get("pix_fmt") or "") else 8,
+           "audio": any(x.get("codec_type") == "audio" for x in d.get("streams", []))}
     CACHE_INFO[chave] = out
     return out
 
@@ -987,7 +991,7 @@ def giro(inf, aj):
     return ""
 
 
-def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p", fino=False):
+def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p", fino=False, pl=None, fps=30):
     """Filtro para uma saída W x H: logos embaixo e (opcional) PNG da prévia por cima."""
     lw = max(2, int(W * aj["logo_largura"] / 100) // 2 * 2)
     mb = int(H * aj["logo_margem"] / 100)
@@ -1007,9 +1011,13 @@ def cadeia(origem, W, H, aj, idx_logo, idx_previa, nome, fade=True, fmt="yuv420p
         fd = ",fade=t=in:st=%.3f:d=%.3f:alpha=1" % (aj["previa_inicio"], max(0.01, aj["previa_fade"])) if fade else ""
         f += ";[%s]scale=%d:%d,format=rgba,colorchannelmixer=aa=%.3f%s[p%s]" % (
             idx_previa, W, H, aj["previa_opacidade"], fd, nome)
-        f += ";[a%s][p%s]overlay=0:0:shortest=1,format=%s[o%s]" % (nome, nome, fmt, nome)
+        f += ";[a%s][p%s]overlay=0:0:shortest=1[q%s]" % (nome, nome, nome)
     else:
-        f += ";[a%s]format=%s[o%s]" % (nome, fmt, nome)
+        f += ";[a%s]null[q%s]" % (nome, nome)
+    if pl:
+        f += ";" + brancos("q" + nome, "r" + nome, W, H, fps, pl, nome) + ";[r%s]format=%s[o%s]" % (nome, fmt, nome)
+    else:
+        f += ";[q%s]format=%s[o%s]" % (nome, fmt, nome)
     return f
 
 
@@ -1035,6 +1043,10 @@ def listar_efeitos():
                       if n.lower().endswith(VIDEO_EXT) and not n.startswith("."))
     except OSError:
         return []
+
+
+def tem_som(caminho):
+    return bool(info_video(caminho).get("audio"))
 
 
 def caminho_efeito(nome):
@@ -1089,6 +1101,21 @@ def adicionar_efeitos(caminhos):
     return feitos
 
 
+def remover_efeito(nome):
+    """Tira o efeito do banco sem apagar: vai para Efeitos/Removidos (dá para voltar arrastando de lá)."""
+    cam = caminho_efeito(nome)
+    if not cam:
+        raise FileNotFoundError("efeito não encontrado")
+    d = os.path.join(EFEITOS_DIR, "Removidos")
+    os.makedirs(d, exist_ok=True)
+    alvo = os.path.join(d, os.path.basename(cam))
+    if os.path.exists(alvo):
+        b, x = os.path.splitext(os.path.basename(cam))
+        alvo = os.path.join(d, "%s (%d)%s" % (b, int(time.time()), x))
+    shutil.move(cam, alvo)
+    return listar_efeitos()
+
+
 def escolher_efeitos():
     if not EH_MAC:
         raise RuntimeError("Só funciona no Mac")
@@ -1100,26 +1127,74 @@ def escolher_efeitos():
 
 
 def entradas_efeito(caminho, aj, dur_video):
-    """Duas leituras curtas do efeito: uma para a entrada, outra para a saída."""
-    d = min(float(aj.get("efeito_dur") or 1.5), max(0.3, dur_video / 2.0))
-    return ["-t", "%.3f" % d, "-i", caminho, "-t", "%.3f" % d, "-i", caminho], d
+    """O Film Burn entra uma vez só (vídeo + som); o filtro divide em entrada, entrada rápida e saída."""
+    return ["-i", caminho], plano_efeito(caminho, aj, dur_video)
 
 
-def filtro_efeito(entrada, saida, idx, aj, inf, W, H, d):
-    """Põe o efeito sobre [entrada] nos primeiros e nos últimos d segundos."""
-    T = float(inf.get("duracao") or 0)
+def plano_efeito(caminho, aj, T):
+    """Linha do tempo da transição (pedido da Aresta, 15/12/2026):
+    entrada = tela toda branca que some junto com o 1º burn (velocidade normal) + o mesmo burn de novo, bem rápido;
+    saída = o burn passa no fim e o vídeo termina em branco total (loop com o próximo vídeo do player)."""
+    e = float(info_video(caminho).get("duracao") or 0.7)
+    e = max(0.2, min(e, 3.0, T / 3.0))
+    rap = 2.2                                     # velocidade da 2ª passada (rápida)
+    p1 = min(max(e, 0.8), T / 3.0)                # 1ª passada: o burn inteiro; os mais curtos que 0,8 s ficam um pouco mais lentos
+    v1 = e / p1
+    D = float(aj.get("efeito_dur") or 2.0)        # duração total desejada da entrada
+    h = max(0.15, min(1.0, D - p1 - e / rap))     # branco parado no começo
+    if h + p1 + e / rap > T / 2:
+        h = 0.1
+    return {"e": e, "rap": rap, "v1": v1, "d1": p1, "h": h, "p1": h, "p2": h + p1, "saida": max(0.0, T - p1),
+            "fim_branco": 0.2, "T": T}
+
+
+def filtro_efeito(entrada, saida, idx, aj, inf, W, H, pl):
+    """Burns por cima de [entrada] (o brilho do burn vira a transparência: o fundo escuro some e a luz fica) e as
+    camadas de branco da entrada (some junto com o 1º burn) e da saída (cresce até a tela branca no último quadro)."""
     fps = inf.get("fps") or 30
-    a = max(0.1, min(1.0, float(aj.get("efeito_intensidade") or 85) / 100.0))
-    fi, fo = min(0.25, d / 4), min(0.4, d / 3)
-    partes = []
-    for k, (n, desloc) in enumerate(((idx, 0.0), (idx + 1, max(0.0, T - d)))):
-        partes.append(
-            "[%d:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%s,setsar=1,format=rgb24,split[ec%d][em%d];"
-            "[em%d]format=gray[eg%d];[ec%d][eg%d]alphamerge,format=rgba,colorchannelmixer=aa=%.3f,"
-            "fade=t=in:st=0:d=%.3f:alpha=1,fade=t=out:st=%.3f:d=%.3f:alpha=1,setpts=PTS-STARTPTS+%.3f/TB[ef%d];" % (
-                n, W, H, W, H, fps, k, k, k, k, k, k, a, fi, max(0.0, d - fo), fo, desloc, k))
-    return "".join(partes) + "[%s][ef0]overlay=0:0:eof_action=pass:format=auto[efa];[efa][ef1]overlay=0:0:eof_action=pass:format=auto[%s];" % (
-        entrada, saida)
+    a = max(0.1, min(1.0, float(aj.get("efeito_intensidade") or 100) / 100.0))
+    e, rap, T = pl["e"], pl["rap"], pl["T"]
+    f = "[%d:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1,format=rgb24,split=3[eb0][eb1][eb2];" % (
+        idx, W, H, W, H)
+    for k, (vel, ini) in enumerate(((pl["v1"], pl["p1"]), (rap, pl["p2"]), (pl["v1"], pl["saida"]))):
+        f += ("[eb%d]setpts=(PTS-STARTPTS)/%.3f+%.3f/TB,fps=%s,split[ec%d][em%d];"
+              "[em%d]format=gray,lut=y='clip((val-38)*1.25,0,255)'[eg%d];"
+              "[ec%d][eg%d]alphamerge,format=rgba,colorchannelmixer=aa=%.3f[ef%d];") % (
+            k, vel, ini, fps, k, k, k, k, k, k, a, k)
+    ov = "overlay=0:0:eof_action=pass:format=auto"
+    f += "[%s][ef0]%s[ex0];[ex0][ef1]%s[ex1];[ex1][ef2]%s,trim=duration=%.3f[%s];" % (entrada, ov, ov, ov, T, saida)
+    return f
+
+
+def brancos(entrada, saida, W, H, fps, pl, nome):
+    """Camadas de branco por cima de TUDO (logos e marca da prévia também): o vídeo começa e termina em branco puro."""
+    dw = pl["h"] + pl["d1"]
+    ds = max(0.1, pl["T"] - pl["saida"])
+    ov = "overlay=0:0:eof_action=pass:format=auto"
+    return ("color=c=white:s=%dx%d:r=%s:d=%.3f,format=rgba,fade=t=out:st=%.3f:d=%.3f:alpha=1[wa%s];"
+            "color=c=white:s=%dx%d:r=%s:d=%.3f,format=rgba,fade=t=in:st=0:d=%.3f:alpha=1,setpts=PTS-STARTPTS+%.3f/TB[wz%s];"
+            "[%s][wa%s]%s[wy%s];[wy%s][wz%s]%s,trim=duration=%.3f[%s]") % (
+        W, H, fps, dw, pl["h"], pl["d1"], nome,
+        W, H, fps, ds + 0.5, max(0.05, ds - pl["fim_branco"]), pl["saida"], nome,
+        entrada, nome, ov, nome, nome, nome, ov, pl["T"], saida)
+
+
+def filtro_som_efeito(idx, aj, inf, pl, n):
+    """Som do Film Burn nas mesmas três passadas, misturado ao áudio do baile. Saídas [ax0]..[ax(n-1)]."""
+    vol = max(0.0, float(aj.get("efeito_som") if aj.get("efeito_som") is not None else 150) / 100.0)
+    T = pl["T"]
+    ms = lambda t: int(round(t * 1000))
+    f = "[%d:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=%.3f,asplit=3[sa0][sa1][sa2];" % (idx, vol)
+    f += "[sa0]atempo=%.3f,adelay=%d:all=1[sb0];" % (max(0.5, pl["v1"]), ms(pl["p1"]))
+    f += "[sa1]atempo=%.3f,adelay=%d:all=1[sb1];" % (min(2.0, pl["rap"]), ms(pl["p2"]))
+    f += "[sa2]atempo=%.3f,adelay=%d:all=1[sb2];" % (max(0.5, pl["v1"]), ms(pl["saida"]))
+    if inf.get("audio", True):
+        f += "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[sbase];"
+    else:
+        f += "anullsrc=r=48000:cl=stereo,atrim=duration=%.3f[sbase];" % T
+    f += "[sbase][sb0][sb1][sb2]amix=inputs=4:duration=first:normalize=0,alimiter=limit=0.95:level=0,atrim=duration=%.3f" % T
+    f += (",asplit=%d" % n + "".join("[ax%d]" % i for i in range(n))) if n > 1 else "[ax0]"
+    return f
 
 
 def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p", efeito=None):
@@ -1133,16 +1208,23 @@ def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p", efeito=None):
     f = "[0:v]%sscale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[base];" % (
         g, BW, BH, sf, BW, BH)
     f += filtro_cor(aj, "base", "cor", fino=fino) + ";"
-    if efeito:   # {"idx": nº da 1ª entrada do efeito, "d": segundos}
-        f += filtro_efeito("cor", "cor2", efeito["idx"], aj, inf, BW, BH, efeito["d"])
+    if efeito:   # {"idx": nº da entrada do efeito, "pl": plano_efeito()}
+        f += filtro_efeito("cor", "cor2", efeito["idx"], aj, inf, BW, BH, efeito["pl"])
     f += ("[cor2]" if efeito else "[cor]") + (("split=%d" % n) + "".join("[s%d]" % i for i in range(n)) + ";" if n > 1 else "null[s0];")
     f += "[1:v]" + (("split=%d" % n) + "".join("[lg%d]" % i for i in range(n)) if n > 1 else "null[lg0]") + ";"
     partes = []
     for i, tipo in enumerate(saidas):
         W, H = tamanho(tipo, aj)
         partes.append(cadeia("s%d" % i, W, H, aj, "lg%d" % i, "2:v" if tipo == "previa" else None, str(i), fade, fmt,
-                             fino and tipo == "final"))
+                             fino and tipo == "final", efeito["pl"] if efeito else None, inf.get("fps") or 30))
+    if efeito and efeito.get("som"):
+        partes.append(filtro_som_efeito(efeito["idx"], aj, inf, efeito["pl"], n))
     return f + ";".join(partes)
+
+
+def mapa_audio(efeito, i):
+    """Áudio da saída i: o mix com o som do Film Burn ou o áudio original."""
+    return ["-map", "[ax%d]" % i] if efeito and efeito.get("som") else ["-map", "0:a?"]
 
 
 # ---------------------------------------------------------------- fila
@@ -1271,14 +1353,14 @@ def processar(j):
         ef, efeito = efeito_do_video(baile, j["num"]), None
         if ef:
             idx = ent.count("-i")
-            mais, d = entradas_efeito(ef, aj, inf["duracao"])
+            mais, pl = entradas_efeito(ef, aj, inf["duracao"])
             ent += mais
-            efeito = {"idx": idx, "d": d}
+            efeito = {"idx": idx, "pl": pl, "som": tem_som(ef)}
             j["efeito"] = os.path.basename(ef)
         filtro = montar_filtro(inf, aj, fazer, efeito=efeito)
         outs = []
         for i, s in enumerate(fazer):
-            outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
+            outs += ["-map", "[o%d]" % i] + mapa_audio(efeito, i) + codificador(s, aj.get("qualidade", "rapido")) + [
                 "-c:a", "aac", "-b:a", "192k" if s == "final" else "128k", "-movflags", "+faststart", tmps[s]]
         tentativas = [["-hwaccel", "videotoolbox"], []] if VT else [[]]
         ok, erro = False, ""
@@ -1715,8 +1797,8 @@ def gerar_amostra_teste(baile):
     ef = efeito_do_video(baile, 0, aleatorio=True)   # a amostra sorteia um efeito a cada vez
     efeito, mais = None, []
     if ef:
-        mais, d = entradas_efeito(ef, aj, dur)
-        efeito = {"idx": 3, "d": d}
+        mais, pl = entradas_efeito(ef, aj, dur)
+        efeito = {"idx": 3, "pl": pl, "som": tem_som(ef)}
     inf_a = dict(inf, duracao=dur)
     filtro = montar_filtro(inf_a, aj, saidas, efeito=efeito)
     tmps = {s: amostra_teste(baile, s)[:-4] + ".tmp.mp4" for s in saidas}
@@ -1725,7 +1807,7 @@ def gerar_amostra_teste(baile):
            "-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")] + mais
     outs = []
     for i, s in enumerate(saidas):
-        outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
+        outs += ["-map", "[o%d]" % i] + mapa_audio(efeito, i) + codificador(s, aj.get("qualidade", "rapido")) + [
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmps[s]]
     t.update(estado="gerando", pct=0, erro="", inicio=time.time(), segundos=None, qualidade=aj.get("qualidade", "alta"),
              efeito=os.path.basename(ef) if ef else "")
@@ -2075,6 +2157,8 @@ class Handler(BaseHTTPRequestHandler):
                 c["upload_ativo"] = bool(d.get("ativo"))
                 salvar_config(c)
                 return self.responder(200, {"upload_ativo": upload_ativo()})
+            if u.path == "/api/efeitos/remover":
+                return self.responder(200, {"efeitos": remover_efeito(d.get("nome", ""))})
             if u.path == "/api/efeitos/adicionar":
                 caminhos = d.get("caminhos") if (d.get("caminhos") and not EH_MAC) else escolher_efeitos()
                 return self.responder(200, {"adicionados": adicionar_efeitos(caminhos or []), "efeitos": listar_efeitos()})

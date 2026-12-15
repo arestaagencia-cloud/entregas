@@ -362,6 +362,9 @@
   .fechado.on{display:grid}
   @media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .te-aviso{margin-top:8px;font-size:13px;line-height:1.5;color:#f2c94c;border:1px solid rgba(242,201,76,.4);background:rgba(242,201,76,.07);border-radius:10px;padding:8px 10px}
+  .efs figure{position:relative}
+  .ef-x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);opacity:.85}
+  .ef-x:hover{opacity:1;background:rgba(0,0,0,.85)}
 </style>
 </head>
 <body>
@@ -549,9 +552,10 @@
           <div class="linha-sw"><div class="tx"><b style="font-size:14px">Film Burn / Light Leak</b><span>No começo e no fim de cada vídeo, no Final e na Prévia</span></div><button class="sw" id="efSw" role="switch" aria-checked="false" aria-label="Efeito de entrada e saída" type="button"></button></div>
           <div class="efs" id="efLista"></div>
           <div class="botoes"><button class="btn p" id="efAdd" type="button">Adicionar efeitos</button><button class="leve" id="efPasta" type="button">Abrir a pasta dos efeitos</button></div>
-          <div class="campo"><div class="cab"><label for="efDur">Duração na entrada e na saída</label><output></output></div><input type="range" id="efDur" min="0.4" max="4" step="0.1"></div>
+          <div class="campo"><div class="cab"><label for="efDur">Duração da entrada</label><output></output></div><input type="range" id="efDur" min="1" max="3" step="0.1"></div>
           <div class="campo"><div class="cab"><label for="efInt">Intensidade</label><output></output></div><input type="range" id="efInt" min="10" max="100" step="5"></div>
-          <div class="nota">Use vídeos com a luz sobre fundo preto: o preto some e só a luz aparece. Cada vídeo ganha um dos efeitos, sorteado pelo número (refazer o mesmo número mantém o mesmo efeito). A logo fica sempre por cima. Gere a amostra real de 10 s para ver: cada amostra sorteia um efeito.</div>
+          <div class="campo"><div class="cab"><label for="efSom">Volume do som do efeito</label><output></output></div><input type="range" id="efSom" min="0" max="300" step="10"></div>
+          <div class="nota"><b>Entrada:</b> tela toda branca, que some junto com o 1º burn; depois o mesmo burn passa de novo, bem rápido. <b>Saída:</b> o burn passa no fim e o vídeo termina em branco total, para emendar com o próximo vídeo do player. O som do burn entra junto, no Final e na Prévia. Cada vídeo ganha um dos efeitos, sorteado pelo número (refazer mantém o mesmo). Gere a amostra real de 10 s para ver: cada amostra sorteia um.</div>
         </div>
       </details>
 
@@ -1794,11 +1798,12 @@ function desenharEfeito(){
   $("#efSw").setAttribute("aria-checked",on);
   $("#vEfeito").textContent = on ? (n?`Ligado · ${n} efeito${n>1?"s":""}`:"Ligado · sem efeitos") : "Desligado";
   $("#efLista").classList.toggle("off",!on);
-  $("#efLista").innerHTML = n ? E.efeitos.map(e=>`<figure><img src="/api/efeito-mini?nome=${enc(e)}" alt="" loading="lazy"><figcaption title="${esc(e)}">${esc(e.replace(/\.[^.]+$/,""))}</figcaption></figure>`).join("")
-    : `<div class="vazio">Nenhum efeito ainda. Adicione os vídeos de Film Burn / Light Leak (de preferência 5).</div>`;
-  const d=$("#efDur"), i=$("#efInt");
-  if(document.activeElement!==d){ d.value=a.efeito_dur??1.5 } outputDe(d).value=String(d.value).replace(".",",")+" s";
-  if(document.activeElement!==i){ i.value=a.efeito_intensidade??85 } outputDe(i).value=i.value+"%";
+  $("#efLista").innerHTML = n ? E.efeitos.map(e=>`<figure><img src="/api/efeito-mini?nome=${enc(e)}" alt="" loading="lazy"><figcaption title="${esc(e)}">${esc(e.replace(/\.[^.]+$/,""))}</figcaption><button class="ef-x" type="button" data-efx="${esc(e)}" aria-label="Tirar ${esc(e)} do banco" title="Tirar do banco"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></figure>`).join("")
+    : `<div class="vazio">Nenhum efeito ainda. Adicione os vídeos de Film Burn.</div>`;
+  const d=$("#efDur"), i=$("#efInt"), so=$("#efSom");
+  if(document.activeElement!==d){ d.value=a.efeito_dur??2 } outputDe(d).value=String(d.value).replace(".",",")+" s";
+  if(document.activeElement!==i){ i.value=a.efeito_intensidade??100 } outputDe(i).value=i.value+"%";
+  if(document.activeElement!==so){ so.value=a.efeito_som??150 } outputDe(so).value=so.value+"%";
 }
 async function salvarEfeito(parte){
   try{ E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:parte}); desenharEfeito() }catch(e){ toast(e.message) }
@@ -1807,6 +1812,10 @@ $("#efSw").onclick=()=>{ const on=!E.dados.ajustes.efeito_ativo;
   if(on&&!E.efeitos.length) toast("Adicione os efeitos para ligar");
   salvarEfeito({efeito_ativo:on}) };
 $("#efDur").oninput=()=>{ outputDe($("#efDur")).value=String($("#efDur").value).replace(".",",")+" s"; clearTimeout(E.tEf); E.tEf=setTimeout(()=>salvarEfeito({efeito_dur:Number($("#efDur").value)}),350) };
+$("#efSom").oninput=()=>{ outputDe($("#efSom")).value=$("#efSom").value+"%"; clearTimeout(E.tEf); E.tEf=setTimeout(()=>salvarEfeito({efeito_som:Number($("#efSom").value)}),350) };
+$("#efLista").addEventListener("click",async ev=>{ const b=ev.target.closest("[data-efx]"); if(!b) return;
+  if(!confirm(`Tirar "${b.dataset.efx}" do banco de efeitos? O arquivo vai para a pasta Efeitos/Removidos (não é apagado).`)) return;
+  try{ E.efeitos=(await api("/api/efeitos/remover",{nome:b.dataset.efx})).efeitos||[]; desenharEfeito(); toast("Efeito tirado do banco") }catch(e){ toast(e.message) } });
 $("#efInt").oninput=()=>{ outputDe($("#efInt")).value=$("#efInt").value+"%"; clearTimeout(E.tEf); E.tEf=setTimeout(()=>salvarEfeito({efeito_intensidade:Number($("#efInt").value)}),350) };
 $("#efAdd").onclick=async()=>{ const b=$("#efAdd"); b.disabled=true; b.textContent="Escolha no Mac…";
   try{ const r=await api("/api/efeitos/adicionar",{}); E.efeitos=r.efeitos||[]; desenharEfeito();

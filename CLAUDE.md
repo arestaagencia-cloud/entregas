@@ -508,6 +508,17 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (`-t d -i efeito`), é cortado para cobrir 9:16, vira RGBA com alfa = brilho (alphamerge do próprio cinza: o preto some),
   multiplica pela intensidade, fade curto e entra por `overlay eof_action=pass` no início e com `setpts` em T-d no fim,
   logo depois da cor e ANTES das logos/prévia. `info_video()` agora devolve `fps`. Custo medido: ~4% a mais no tempo.
+  **Estilo branco + som (15/12/2026, pedido da Aresta, com os 4 Film Burns dela: 9:16, 0,5 a 0,87 s, com som):**
+  `plano_efeito()` monta a linha do tempo: ENTRADA = branco puro parado (`h`) que some junto com a 1ª passada do burn
+  (inteiro; os com menos de 0,8 s ficam a 0,8 s) + a mesma passada de novo 2,2x mais rápida; `efeito_dur` (1 a 3 s, padrão
+  2) é a duração total desejada da entrada e ajusta `h` (0,15 a 1 s). SAÍDA = o burn passa no fim e o branco cresce até
+  ficar total nos últimos 0,2 s (loop com o próximo vídeo do player). Os burns entram antes das logos (logo nítida por cima),
+  mas os brancos (`brancos()`, no fim de `cadeia()`) cobrem TUDO, logos e marca da prévia: 1º e último quadro brancos.
+  Brilho do burn vira transparência com corte do fundo escuro (`lut=(val-38)*1.25`). SOM: `filtro_som_efeito()` põe o som
+  do burn nas 3 passadas (atempo) e mistura com o áudio do baile (`amix normalize=0` + `alimiter`; sem áudio no bruto,
+  usa silêncio), Final e Prévia; volume `efeito_som` (%, padrão 150, até 300: o som do burn é baixo perto da música).
+  `info_video()` agora diz se há `audio`. Banco: botão × em cada efeito move para `Efeitos/Removidos` (não apaga;
+  `/api/efeitos/remover`). Aviso amarelo quando o vídeo de teste já é um F./P. (as logos antigas estão gravadas nele).
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
