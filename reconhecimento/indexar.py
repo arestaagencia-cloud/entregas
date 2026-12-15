@@ -20,8 +20,10 @@ def rest(caminho):
 
 
 def baixar(fid, dest):
+    """Baixa o Final. Se o Google devolver uma página (limite de downloads etc.), registra o aviso e espera mais a cada tentativa."""
     url = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
-    for i in range(4):
+    for i, espera in enumerate([0, 20, 60, 150, 300]):
+        time.sleep(espera)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ArestAgencia-rostos"})
             with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
@@ -32,9 +34,14 @@ def baixar(fid, dest):
                     f.write(b)
             if os.path.getsize(dest) > 200_000:
                 return True
+            txt = open(dest, "rb").read(4000).decode("utf-8", "replace")
+            t = re.search(r"<title>(.*?)</title>", txt, re.S)
+            corpo = re.sub(r"<[^>]+>", " ", txt)
+            aviso = re.search(r"(Too many users[^.]*\.|quota[^.]*\.|exceeded[^.]*\.|Muitos usuários[^.]*\.)", corpo, re.I)
+            print(f"  tentativa {i + 1}: o Drive devolveu uma página ({os.path.getsize(dest)} bytes): "
+                  f"{(t.group(1).strip() if t else '')[:80]} | {(aviso.group(1) if aviso else corpo.strip()[:160])}", flush=True)
         except Exception as e:  # noqa: BLE001
-            print("  tentativa", i + 1, "falhou:", e, flush=True)
-        time.sleep(3 * (i + 1))
+            print(f"  tentativa {i + 1} falhou: {e}", flush=True)
     return False
 
 
@@ -98,7 +105,7 @@ def main(evento):
             arqs[ativos[int(m.group(1))]] = f["id"]
     print(f"{evento}: {len(arqs)} vídeos à venda com Final no Drive", flush=True)
     r = Rosto()
-    E, C = [], []
+    E, C, ok = [], [], []
     with tempfile.TemporaryDirectory() as tmp:
         for cod in sorted(arqs, key=int):
             t0 = time.time()
@@ -106,6 +113,8 @@ def main(evento):
             if not baixar(arqs[cod], dest):
                 print(f"  {cod}: não consegui baixar, pulando", flush=True)
                 continue
+            ok.append(cod)
+            time.sleep(2)
             crops = []
             for img in quadros(dest):
                 crops += [r.alinhar(img, f) for f in r.detectar(img) if f[2] >= MIN_LADO]
@@ -113,8 +122,13 @@ def main(evento):
             v = r.vetores(crops)
             E.append(v); C += [cod] * len(v)
             print(f"  {cod}: {len(v)} rostos ({time.time() - t0:.0f} s)", flush=True)
+    falhas = len(arqs) - len(ok)
+    if falhas > max(1, 0.10 * len(arqs)):
+        # não troca o banco que já existe por um incompleto
+        print(f"ATENÇÃO: {falhas} de {len(arqs)} vídeos não baixaram; o banco de {evento} NÃO foi alterado.", flush=True)
+        return
     if not C:
-        json.dump({"processados": sorted(arqs, key=int), "itens": []}, open(f"rostos-{evento}.json", "w"))
+        json.dump({"processados": sorted(ok, key=int), "itens": []}, open(f"rostos-{evento}.json", "w"))
         print("Nenhum rosto encontrado", flush=True)
         return
     E = np.concatenate(E); C = np.array(C)
@@ -129,7 +143,7 @@ def main(evento):
     E, C = E[~coringa], C[~coringa]
     print(f"rostos: {len(C)} mantidos, {int(coringa.sum())} descartados (limite {lim} vídeos)", flush=True)
     itens = [{"codigo": str(c), "e": [round(float(x), 5) for x in e]} for c, e in zip(C, E)]
-    json.dump({"processados": sorted(arqs, key=int), "itens": itens}, open(f"rostos-{evento}.json", "w"))
+    json.dump({"processados": sorted(ok, key=int), "itens": itens}, open(f"rostos-{evento}.json", "w"))
     sem = sorted(set(arqs) - set(C.tolist()), key=int)
     print("vídeos sem nenhum rosto aproveitável:", sem or "nenhum")
 
