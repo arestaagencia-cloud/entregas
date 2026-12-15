@@ -640,6 +640,14 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   singular (galeria, Pix, confirmação, e-mail "Seu código chegou" e título no Mercado Pago). Criar:
   `insert into promocoes (evento_id, token, qtd, preco_centavos, uso_unico, nome) select id, 'nome-' || substr(md5(random()::text),1,6), 1, 2000, true, 'Nome' from eventos where slug='...'`.
   Conferir se já foi usado: `select nome, ativo, usado_em from promocoes where uso_unico`. Tokens nunca no repositório.
+- **Promoções pelo painel (15/12/2026, pedido da Aresta):** pop-up de códigos com abas **Códigos | Promoções** (botão
+  "Links de promoção" na seção Códigos de resgate abre direto nela). Nova promoção: baile, para quem (opcional), nº de
+  códigos (1 a 10), preço total e usos do link (Uso único | Limitado N | Sem limite). Gera o token `<nome>-<7 hex>` (ou
+  `promo-…`), mostra o link e a mensagem pronta para WhatsApp; lista com filtros (Ativas/Encerradas/Todas, baile), usos
+  ("0 de 5" / "2 compras · sem limite"), Copiar link, Mensagem, Desativar/Reativar. `promocoes` ganhou `max_usos`
+  (nulo = sem limite), `usos` e `criado_por`; o gatilho `trg_promo_uso_unico` (função `desativar_promo_uso_unico`) soma
+  `usos` a cada pedido pago e desliga o link ao chegar em `max_usos`. Ações `promos`, `promo_criar`, `promo_ativo` na
+  `codigos-admin`. Os tokens só passam pela função (página com login); nada no repositório.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
