@@ -22,6 +22,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install -q numpy onnxruntime opencv-python-headless
           cd reconhecimento && MODELOS=modelos sh baixar_modelos.sh
+      - name: Montar o banco (fica só no robô até a gravação)
+        env:
+          MODELOS: modelos
+        run: cd reconhecimento && python indexar.py "${{ inputs.evento }}"
       - id: auth
         uses: google-github-actions/auth@v2
         with:
@@ -30,8 +34,7 @@ jobs:
           token_format: id_token
           id_token_audience: rostos-arestagencia
           id_token_include_email: true
-      - name: Montar o banco
+      - name: Gravar no Supabase
         env:
           ID_TOKEN: ${{ steps.auth.outputs.id_token }}
-          MODELOS: modelos
-        run: cd reconhecimento && python indexar.py "${{ inputs.evento }}"
+        run: cd reconhecimento && python indexar.py "${{ inputs.evento }}" --gravar && rm -f rostos.json

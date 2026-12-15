@@ -103,11 +103,16 @@ def main(evento):
     E, C = E[~coringa], C[~coringa]
     print(f"rostos: {len(C)} mantidos, {int(coringa.sum())} descartados (limite {lim} vídeos)", flush=True)
     itens = [{"codigo": str(c), "e": [round(float(x), 5) for x in e]} for c, e in zip(C, E)]
-    for i in range(0, len(itens), 250):
-        print(gravar(evento, itens[i:i + 250], i == 0), flush=True)
+    json.dump(itens, open("rostos.json", "w"))
     sem = sorted(set(arqs) - set(C.tolist()), key=int)
     print("vídeos sem nenhum rosto aproveitável:", sem or "nenhum")
 
 
+def enviar(evento):
+    itens = json.load(open("rostos.json"))
+    for i in range(0, len(itens), 250):
+        print(gravar(evento, itens[i:i + 250], i == 0), flush=True)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    (enviar if "--gravar" in sys.argv else main)(sys.argv[1])
