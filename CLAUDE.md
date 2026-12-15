@@ -497,6 +497,15 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   uma dica dispensável (guardada em `dica-tela-cheia`). Prender o iPad: Acesso Guiado. Se o IP do Mac mudar, o ícone
   precisa ser recriado pelo QR. Ícone do app agora em `ferramentas/editor-bailes-app/icone-editor-dancante.png` (estava
   dentro do pacote por engano).
+- **Efeito de entrada e saída (15/12/2026, pedido da Aresta):** Aparência > "Efeito de entrada e saída" (Film Burn / Light
+  Leak). Banco GLOBAL em `~/Library/Application Support/Editor de Bailes/Efeitos/` (vídeos com a luz sobre fundo preto;
+  "Adicionar efeitos" = osascript com seleção múltipla, copia para a pasta; miniatura `/api/efeito-mini`). Ajustes do baile:
+  `efeito_ativo`, `efeito_dur` (s na entrada e na saída, padrão 1,5), `efeito_intensidade` (%, padrão 85). Cada vídeo ganha
+  um efeito sorteado pelo número (`efeito_do_video()`, md5 de baile+número: refazer mantém o mesmo); a amostra de 10 s
+  sorteia a cada vez e mostra qual saiu. Vale para Final e Prévia. Filtro (`filtro_efeito()`): o efeito entra 2 vezes
+  (`-t d -i efeito`), é cortado para cobrir 9:16, vira RGBA com alfa = brilho (alphamerge do próprio cinza: o preto some),
+  multiplica pela intensidade, fade curto e entra por `overlay eof_action=pass` no início e com `setpts` em T-d no fim,
+  logo depois da cor e ANTES das logos/prévia. `info_video()` agora devolve `fps`. Custo medido: ~4% a mais no tempo.
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),

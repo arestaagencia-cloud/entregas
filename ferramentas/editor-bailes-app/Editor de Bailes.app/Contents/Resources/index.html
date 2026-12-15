@@ -328,6 +328,12 @@
   .kbd{display:inline-block;border:1px solid var(--line-2);border-radius:5px;padding:0 6px;font-size:12px;color:var(--ink-2)}
   .seg.cheio{display:grid;grid-template-columns:1fr 1fr}
   .duas .campo{min-width:0}.duas .campo-txt{width:100%;min-width:0}
+  .efs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .efs figure{margin:0;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);min-width:0}
+  .efs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000;outline:1px solid var(--line)}
+  .efs figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+  .efs .vazio{grid-column:1/-1;padding:14px;border:1px dashed var(--line-2);border-radius:8px;font-size:12.5px;text-align:center}
+  .efs.off{opacity:.45}
   .ipad-qr{display:flex;gap:14px;align-items:center}
   .ipad-qr #ipQr{background:#fff;border-radius:10px;padding:8px;width:128px;flex:none}
   .ipad-qr #ipQr svg{display:block;width:100%;height:auto}
@@ -532,6 +538,18 @@
           <div class="campo"><div class="cab"><label for="pIni">Começa no segundo</label><output></output></div><input type="range" id="pIni" data-k="previa_inicio" min="0" max="20" step="0.5"></div>
           <div class="campo"><div class="cab"><label for="pFade">Fade de entrada</label><output></output></div><input type="range" id="pFade" data-k="previa_fade" min="0" max="5" step="0.1"></div>
           <div class="nota">A amostra real de 10 s mostra a marca entrando no tempo escolhido.</div>
+        </div>
+      </details>
+
+      <details class="ac" id="acEfeito">
+        <summary>Efeito de entrada e saída <span class="v"><span id="vEfeito"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="linha-sw"><div class="tx"><b style="font-size:14px">Film Burn / Light Leak</b><span>No começo e no fim de cada vídeo, no Final e na Prévia</span></div><button class="sw" id="efSw" role="switch" aria-checked="false" aria-label="Efeito de entrada e saída" type="button"></button></div>
+          <div class="efs" id="efLista"></div>
+          <div class="botoes"><button class="btn p" id="efAdd" type="button">Adicionar efeitos</button><button class="leve" id="efPasta" type="button">Abrir a pasta dos efeitos</button></div>
+          <div class="campo"><div class="cab"><label for="efDur">Duração na entrada e na saída</label><output></output></div><input type="range" id="efDur" min="0.4" max="4" step="0.1"></div>
+          <div class="campo"><div class="cab"><label for="efInt">Intensidade</label><output></output></div><input type="range" id="efInt" min="10" max="100" step="5"></div>
+          <div class="nota">Use vídeos com a luz sobre fundo preto: o preto some e só a luz aparece. Cada vídeo ganha um dos efeitos, sorteado pelo número (refazer o mesmo número mantém o mesmo efeito). A logo fica sempre por cima. Gere a amostra real de 10 s para ver: cada amostra sorteia um efeito.</div>
         </div>
       </details>
 
@@ -814,7 +832,7 @@ function irPara(n){
   if(n!==4) descarregarPrevia();
   desenharEtapas();
   if(n===1) desenharT1();
-  if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }) }
+  if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }); carregarEfeitos() }
   if(n===3){ desenharOp(); lerPublicados() }
   if(n===4){ carregarT4().then(desenharVivo).catch(e=>toast(e.message)) }
 }
@@ -1003,6 +1021,7 @@ function preencherAjustes(){
   $("#aGal").value = a.url_galeria||"";
   $("#rParc").value=a.parceiro_tamanho||100; $("#oParc").value=$("#rParc").value+"%";
   desenharSigla(); desenharCor(); desenharDriveAp(); desenharModoLogos(); atualizarImagens(); resumos();
+  if(typeof desenharEfeito==="function") desenharEfeito();
 }
 function resumos(){
   const a=(E.dados&&E.dados.ajustes)||{};
@@ -1090,7 +1109,7 @@ function desenharTeste(){
   else if(am.estado==="erro"){ s.hidden=false; s.innerHTML=`<div class="rot">Amostra real</div><p style="color:var(--erro)">Não consegui gerar: ${esc(am.erro)}</p>` }
   else if(am.final&&am.segundos){ s.hidden=false;
     const f=am.segundos/10; const um=f*60;
-    s.innerHTML=`<div class="rot">Amostra real</div><p>10 s levaram <b>${String(am.segundos).replace(".",",")} s</b> (${esc({alta:"Alta",maxima:"Máxima",rapido:"Rápida"}[am.qualidade]||"")}). Um vídeo de 1 min deve levar <b>~${um<90?Math.round(um)+" s":Math.round(um/60)+" min"}</b> para sair final e prévia.</p><button class="btn p" type="button" id="btVerAm">Assistir a amostra</button>`;
+    s.innerHTML=`<div class="rot">Amostra real</div><p>10 s levaram <b>${String(am.segundos).replace(".",",")} s</b> (${esc({alta:"Alta",maxima:"Máxima",rapido:"Rápida"}[am.qualidade]||"")}). Um vídeo de 1 min deve levar <b>~${um<90?Math.round(um)+" s":Math.round(um/60)+" min"}</b> para sair final e prévia.${am.efeito?` Efeito sorteado nesta amostra: <b>${esc(am.efeito.replace(/\.[^.]+$/,""))}</b>.`:""}</p><button class="btn p" type="button" id="btVerAm">Assistir a amostra</button>`;
     $("#btVerAm").onclick=()=>trocarModo("video");
   } else if(am.final){ s.hidden=false; s.innerHTML=`<div class="rot">Amostra real</div><p>Amostra pronta.</p>` }
   else s.hidden=true;
@@ -1760,6 +1779,35 @@ function empurrarPrevia(){
 function descarregarPrevia(){ const f=$("#prev"); if(f.getAttribute("src")){ f.removeAttribute("src"); f.src="about:blank"; f.removeAttribute("src") } }
 window.addEventListener("resize",()=>{ if(E.tela===4){ ajustarPrevia(); desenharTelas() } });
 setInterval(()=>{ if(document.hidden) return; lerVivo(); if(E.tela===4){ lerTelas(); desenharFilaTelao() } },1500);
+
+// ---------- efeito de entrada e saída (Film Burn / Light Leak) ----------
+E.efeitos=[];
+async function carregarEfeitos(){ try{ E.efeitos=(await api("/api/efeitos")).efeitos||[] }catch{ E.efeitos=[] } desenharEfeito() }
+function desenharEfeito(){
+  const a=(E.dados&&E.dados.ajustes)||{}, on=!!a.efeito_ativo, n=E.efeitos.length;
+  $("#efSw").setAttribute("aria-checked",on);
+  $("#vEfeito").textContent = on ? (n?`Ligado · ${n} efeito${n>1?"s":""}`:"Ligado · sem efeitos") : "Desligado";
+  $("#efLista").classList.toggle("off",!on);
+  $("#efLista").innerHTML = n ? E.efeitos.map(e=>`<figure><img src="/api/efeito-mini?nome=${enc(e)}" alt="" loading="lazy"><figcaption title="${esc(e)}">${esc(e.replace(/\.[^.]+$/,""))}</figcaption></figure>`).join("")
+    : `<div class="vazio">Nenhum efeito ainda. Adicione os vídeos de Film Burn / Light Leak (de preferência 5).</div>`;
+  const d=$("#efDur"), i=$("#efInt");
+  if(document.activeElement!==d){ d.value=a.efeito_dur??1.5 } outputDe(d).value=String(d.value).replace(".",",")+" s";
+  if(document.activeElement!==i){ i.value=a.efeito_intensidade??85 } outputDe(i).value=i.value+"%";
+}
+async function salvarEfeito(parte){
+  try{ E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:parte}); desenharEfeito() }catch(e){ toast(e.message) }
+}
+$("#efSw").onclick=()=>{ const on=!E.dados.ajustes.efeito_ativo;
+  if(on&&!E.efeitos.length) toast("Adicione os efeitos para ligar");
+  salvarEfeito({efeito_ativo:on}) };
+$("#efDur").oninput=()=>{ outputDe($("#efDur")).value=String($("#efDur").value).replace(".",",")+" s"; clearTimeout(E.tEf); E.tEf=setTimeout(()=>salvarEfeito({efeito_dur:Number($("#efDur").value)}),350) };
+$("#efInt").oninput=()=>{ outputDe($("#efInt")).value=$("#efInt").value+"%"; clearTimeout(E.tEf); E.tEf=setTimeout(()=>salvarEfeito({efeito_intensidade:Number($("#efInt").value)}),350) };
+$("#efAdd").onclick=async()=>{ const b=$("#efAdd"); b.disabled=true; b.textContent="Escolha no Mac…";
+  try{ const r=await api("/api/efeitos/adicionar",{}); E.efeitos=r.efeitos||[]; desenharEfeito();
+    if(r.adicionados&&r.adicionados.length) toast(`${r.adicionados.length} efeito${r.adicionados.length>1?"s":""} adicionado${r.adicionados.length>1?"s":""}`) }
+  catch(e){ toast(e.message) } b.disabled=false; b.textContent="Adicionar efeitos" };
+$("#efPasta").onclick=()=>api("/api/abrir",{baile:E.baile,pasta:"efeitos"}).catch(e=>toast(e.message));
+$("#acEfeito").addEventListener("toggle",()=>{ if($("#acEfeito").open) carregarEfeitos() });
 
 setInterval(lerFila,1000);
 setInterval(()=>{ if(!document.hidden&&E.baile&&E.tela!==1) carregarBaile(false) },4000);

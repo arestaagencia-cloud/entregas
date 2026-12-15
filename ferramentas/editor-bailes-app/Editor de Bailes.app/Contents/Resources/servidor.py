@@ -58,6 +58,9 @@ AJUSTES_PADRAO = {
     "logos_modo": "faixa",    # faixa: logos montadas, reduzidas e embaixo | quadro: PNG pronto 9:16 por cima do vídeo inteiro
     "nome_data": True,        # nome dos arquivos com a data do baile (F. SIGLA AAAA-MM-DD - NN)
     "aparencia_aprovada": 0,  # quando a aparência foi aprovada (etapa 2 do editor); 0 = ainda não
+    "efeito_ativo": False,    # Film Burn / Light Leak na entrada e na saída de cada vídeo (final e prévia)
+    "efeito_dur": 1.5,        # segundos de efeito na entrada e na saída
+    "efeito_intensidade": 85, # %
 }
 
 def nfc(s):
@@ -424,6 +427,12 @@ def salvar_ajustes(baile, novos):
         a["logos_modo"] = novos["logos_modo"]
     if "nome_data" in novos:
         a["nome_data"] = bool(novos["nome_data"])
+    if "efeito_ativo" in novos:
+        a["efeito_ativo"] = bool(novos["efeito_ativo"])
+    if "efeito_dur" in novos:
+        a["efeito_dur"] = round(max(0.4, min(5.0, float(novos["efeito_dur"] or 1.5))), 2)
+    if "efeito_intensidade" in novos:
+        a["efeito_intensidade"] = max(10, min(100, int(float(novos["efeito_intensidade"] or 85))))
     if "aparencia_aprovada" in novos:
         a["aparencia_aprovada"] = time.time() if novos["aparencia_aprovada"] else 0
     if novos.get("telao_fonte") in ("brutos", "prontos"):
@@ -508,7 +517,14 @@ def info_video(caminho):
         dur = float((d.get("format") or {}).get("duration") or v.get("duration") or 0)
     except ValueError:
         dur = 0.0
-    out = {"largura": w, "altura": h, "duracao": dur, "codec": v.get("codec_name", ""),
+    fps = 30.0
+    try:
+        a_, b_ = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "30/1").split("/")
+        fps = float(a_) / float(b_) if float(b_) else 30.0
+    except (ValueError, ZeroDivisionError):
+        fps = 30.0
+    out = {"largura": w, "altura": h, "duracao": dur, "fps": round(fps, 3) if 5 < fps < 241 else 30.0,
+           "codec": v.get("codec_name", ""),
            "bits": 10 if "10" in (v.get("pix_fmt") or "") else 8}
     CACHE_INFO[chave] = out
     return out
@@ -1005,7 +1021,107 @@ def tamanho(tipo, aj):
     return TAMANHOS[tipo]
 
 
-def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p"):
+# ---------------------------------------------------------------- efeito de entrada e saída (Film Burn / Light Leak)
+# Banco da equipe em Application Support/Editor de Bailes/Efeitos (vídeos com a luz sobre fundo preto). Cada vídeo do
+# baile ganha um efeito sorteado pelo número (reeditar o mesmo número dá o mesmo efeito), na entrada e na saída.
+# O brilho do próprio efeito vira a transparência: o preto some e só a luz aparece por cima (antes das logos).
+EFEITOS_DIR = os.path.join(CONF_DIR, "Efeitos")
+
+
+def listar_efeitos():
+    try:
+        return sorted(nfc(n) for n in os.listdir(EFEITOS_DIR)
+                      if n.lower().endswith(VIDEO_EXT) and not n.startswith("."))
+    except OSError:
+        return []
+
+
+def caminho_efeito(nome):
+    nome = os.path.basename(nfc(nome or ""))
+    for n in os.listdir(EFEITOS_DIR) if os.path.isdir(EFEITOS_DIR) else []:
+        if nfc(n) == nome:
+            return os.path.join(EFEITOS_DIR, n)
+    return ""
+
+
+def efeito_do_video(baile, num, aleatorio=False):
+    """Caminho do efeito deste vídeo (ou "" se o efeito está desligado ou o banco está vazio)."""
+    aj = ajustes(baile)
+    lista = listar_efeitos()
+    if not aj.get("efeito_ativo") or not lista:
+        return ""
+    if aleatorio:
+        import random
+        return caminho_efeito(random.choice(lista))
+    i = int(hashlib.md5(("%s|%s" % (nfc(baile), num)).encode("utf-8")).hexdigest(), 16) % len(lista)
+    return caminho_efeito(lista[i])
+
+
+def mini_efeito(nome):
+    """Quadro do meio do efeito (onde a luz costuma estar mais forte), 360 px, com cache."""
+    cam = caminho_efeito(nome)
+    if not cam:
+        raise FileNotFoundError("efeito não encontrado")
+    st = os.stat(cam)
+    out = os.path.join(tempfile.gettempdir(), "editor-efeito-%s.jpg" % hashlib.md5(
+        ("%s|%d|%d" % (cam, st.st_size, int(st.st_mtime))).encode("utf-8")).hexdigest())
+    if not os.path.isfile(out):
+        dur = info_video(cam)["duracao"] or 2
+        r = subprocess.run([FFMPEG, "-nostdin", "-loglevel", "error", "-y", "-ss", "%.2f" % (dur * 0.4), "-i", cam,
+                            "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "4", out], capture_output=True, timeout=60)
+        if r.returncode != 0 or not os.path.isfile(out):
+            raise RuntimeError("não consegui ler o efeito")
+    with open(out, "rb") as f:
+        return f.read()
+
+
+def adicionar_efeitos(caminhos):
+    os.makedirs(EFEITOS_DIR, exist_ok=True)
+    feitos = []
+    for c in caminhos:
+        c = c.strip()
+        if c and os.path.isfile(c) and c.lower().endswith(VIDEO_EXT):
+            destino = os.path.join(EFEITOS_DIR, os.path.basename(c))
+            if os.path.abspath(c) != os.path.abspath(destino):
+                shutil.copy2(c, destino)
+            feitos.append(nfc(os.path.basename(c)))
+    return feitos
+
+
+def escolher_efeitos():
+    if not EH_MAC:
+        raise RuntimeError("Só funciona no Mac")
+    script = ('activate\nset l to choose file with prompt "Escolha os efeitos (Film Burn / Light Leak, luz sobre fundo preto)" '
+              'of type {"public.movie"} with multiple selections allowed\nset t to ""\n'
+              'repeat with f in l\nset t to t & POSIX path of f & linefeed\nend repeat\nreturn t')
+    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+    return [x for x in r.stdout.splitlines() if x.strip()] if r.returncode == 0 else []
+
+
+def entradas_efeito(caminho, aj, dur_video):
+    """Duas leituras curtas do efeito: uma para a entrada, outra para a saída."""
+    d = min(float(aj.get("efeito_dur") or 1.5), max(0.3, dur_video / 2.0))
+    return ["-t", "%.3f" % d, "-i", caminho, "-t", "%.3f" % d, "-i", caminho], d
+
+
+def filtro_efeito(entrada, saida, idx, aj, inf, W, H, d):
+    """Põe o efeito sobre [entrada] nos primeiros e nos últimos d segundos."""
+    T = float(inf.get("duracao") or 0)
+    fps = inf.get("fps") or 30
+    a = max(0.1, min(1.0, float(aj.get("efeito_intensidade") or 85) / 100.0))
+    fi, fo = min(0.25, d / 4), min(0.4, d / 3)
+    partes = []
+    for k, (n, desloc) in enumerate(((idx, 0.0), (idx + 1, max(0.0, T - d)))):
+        partes.append(
+            "[%d:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%s,setsar=1,format=rgb24,split[ec%d][em%d];"
+            "[em%d]format=gray[eg%d];[ec%d][eg%d]alphamerge,format=rgba,colorchannelmixer=aa=%.3f,"
+            "fade=t=in:st=0:d=%.3f:alpha=1,fade=t=out:st=%.3f:d=%.3f:alpha=1,setpts=PTS-STARTPTS+%.3f/TB[ef%d];" % (
+                n, W, H, W, H, fps, k, k, k, k, k, k, a, fi, max(0.0, d - fo), fo, desloc, k))
+    return "".join(partes) + "[%s][ef0]overlay=0:0:eof_action=pass:format=auto[efa];[efa][ef1]overlay=0:0:eof_action=pass:format=auto[%s];" % (
+        entrada, saida)
+
+
+def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p", efeito=None):
     """Uma leitura do bruto, duas saídas: o vídeo 4K é decodificado uma vez só."""
     g = giro(inf, aj)
     n = len(saidas)
@@ -1016,7 +1132,9 @@ def montar_filtro(inf, aj, saidas, fade=True, fmt="yuv420p"):
     f = "[0:v]%sscale=%d:%d:force_original_aspect_ratio=decrease%s,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1[base];" % (
         g, BW, BH, sf, BW, BH)
     f += filtro_cor(aj, "base", "cor", fino=fino) + ";"
-    f += "[cor]" + (("split=%d" % n) + "".join("[s%d]" % i for i in range(n)) + ";" if n > 1 else "null[s0];")
+    if efeito:   # {"idx": nº da 1ª entrada do efeito, "d": segundos}
+        f += filtro_efeito("cor", "cor2", efeito["idx"], aj, inf, BW, BH, efeito["d"])
+    f += ("[cor2]" if efeito else "[cor]") + (("split=%d" % n) + "".join("[s%d]" % i for i in range(n)) + ";" if n > 1 else "null[s0];")
     f += "[1:v]" + (("split=%d" % n) + "".join("[lg%d]" % i for i in range(n)) if n > 1 else "null[lg0]") + ";"
     partes = []
     for i, tipo in enumerate(saidas):
@@ -1145,11 +1263,18 @@ def processar(j):
         j["estado"], j["etapa"], j["pct"] = "editando", "Editando " + " + ".join(nomes[s] for s in fazer), 0.0
         tmps = {s: os.path.join(os.path.dirname(saida(baile, j["num"], s)),
                                 ".%s.tmp.mp4" % os.path.basename(saida(baile, j["num"], s))[:-4]) for s in fazer}
-        filtro = montar_filtro(inf, aj, fazer)
         base = [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-progress", "pipe:1", "-nostats"]
         ent = ["-i", bruto, "-i", os.path.join(p["rec"], "logos-baixo.png")]
         if "previa" in fazer:
             ent += ["-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")]
+        ef, efeito = efeito_do_video(baile, j["num"]), None
+        if ef:
+            idx = ent.count("-i")
+            mais, d = entradas_efeito(ef, aj, inf["duracao"])
+            ent += mais
+            efeito = {"idx": idx, "d": d}
+            j["efeito"] = os.path.basename(ef)
+        filtro = montar_filtro(inf, aj, fazer, efeito=efeito)
         outs = []
         for i, s in enumerate(fazer):
             outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
@@ -1534,7 +1659,7 @@ def estado_teste(baile):
                            "bytes": os.path.getsize(cam), "codec": inf["codec"], "bits": inf["bits"]}
         except Exception:
             out["info"] = None
-    am = {k: t.get(k) for k in ("estado", "pct", "erro", "segundos", "ver", "qualidade")}
+    am = {k: t.get(k) for k in ("estado", "pct", "erro", "segundos", "ver", "qualidade", "efeito")}
     if not am.get("estado"):  # o app foi reaberto: o tempo da última amostra fica guardado
         salvo = ler_json(os.path.join(pasta_teste(baile), "amostra.json"), {})
         for k in ("segundos", "ver", "qualidade"):
@@ -1586,16 +1711,23 @@ def gerar_amostra_teste(baile):
     inf = info_video(cam)
     dur = min(float(AMOSTRA_S), inf["duracao"] or AMOSTRA_S)
     saidas = ["final", "previa"]
-    filtro = montar_filtro(inf, aj, saidas)
+    ef = efeito_do_video(baile, 0, aleatorio=True)   # a amostra sorteia um efeito a cada vez
+    efeito, mais = None, []
+    if ef:
+        mais, d = entradas_efeito(ef, aj, dur)
+        efeito = {"idx": 3, "d": d}
+    inf_a = dict(inf, duracao=dur)
+    filtro = montar_filtro(inf_a, aj, saidas, efeito=efeito)
     tmps = {s: amostra_teste(baile, s)[:-4] + ".tmp.mp4" for s in saidas}
     base = [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-progress", "pipe:1", "-nostats"]
     ent = ["-t", "%.2f" % dur, "-i", cam, "-i", os.path.join(p["rec"], "logos-baixo.png"),
-           "-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")]
+           "-loop", "1", "-framerate", "30", "-i", os.path.join(p["rec"], "previa.png")] + mais
     outs = []
     for i, s in enumerate(saidas):
         outs += ["-map", "[o%d]" % i, "-map", "0:a?"] + codificador(s, aj.get("qualidade", "rapido")) + [
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmps[s]]
-    t.update(estado="gerando", pct=0, erro="", inicio=time.time(), segundos=None, qualidade=aj.get("qualidade", "alta"))
+    t.update(estado="gerando", pct=0, erro="", inicio=time.time(), segundos=None, qualidade=aj.get("qualidade", "alta"),
+             efeito=os.path.basename(ef) if ef else "")
 
     def rodar():
         j = {"pct": 0, "eta": None, "velocidade": None}
@@ -1813,6 +1945,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.responder(200, amostra(q.get("baile", ""), q.get("arquivo", ""), q.get("t", "8"),
                                                    "previa" if q.get("tipo") == "previa" else "final",
                                                    q.get("antes") == "1"), "image/jpeg")
+            if u.path == "/api/efeitos":
+                return self.responder(200, {"efeitos": listar_efeitos(), "pasta": EFEITOS_DIR})
+            if u.path == "/api/efeito-mini":
+                return self.responder(200, mini_efeito(q.get("nome", "")), "image/jpeg", cache=True)
             if u.path == "/api/luts":
                 return self.responder(200, {"luts": listar_luts(), "pasta": LUTS_USUARIO})
             if u.path == "/api/lut-amostra":
@@ -1938,6 +2074,9 @@ class Handler(BaseHTTPRequestHandler):
                 c["upload_ativo"] = bool(d.get("ativo"))
                 salvar_config(c)
                 return self.responder(200, {"upload_ativo": upload_ativo()})
+            if u.path == "/api/efeitos/adicionar":
+                caminhos = d.get("caminhos") if (d.get("caminhos") and not EH_MAC) else escolher_efeitos()
+                return self.responder(200, {"adicionados": adicionar_efeitos(caminhos or []), "efeitos": listar_efeitos()})
             if u.path == "/api/teste/escolher":
                 baile = d.get("baile", "")
                 origem = d.get("caminho") if (d.get("caminho") and not EH_MAC) else escolher_arquivo(
@@ -2018,6 +2157,9 @@ class Handler(BaseHTTPRequestHandler):
                 alvo = p.get(d.get("pasta", "baile"))
                 if d.get("pasta") == "drive":
                     alvo = ajustes(d.get("baile", "")).get("destino_drive")
+                if d.get("pasta") == "efeitos":
+                    os.makedirs(EFEITOS_DIR, exist_ok=True)
+                    alvo = EFEITOS_DIR
                 if d.get("pasta") == "luts":
                     os.makedirs(LUTS_USUARIO, exist_ok=True)
                     alvo = LUTS_USUARIO
