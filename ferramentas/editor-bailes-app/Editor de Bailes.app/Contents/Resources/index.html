@@ -42,7 +42,7 @@
   /* ---------- topo ---------- */
   header{height:64px;display:flex;align-items:center;gap:24px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(4,4,4,.95);position:relative;z-index:20}
   .marca{display:flex;align-items:center;gap:12px;flex:none}
-  .marca img{height:30px;width:auto}
+  .marca img{height:28px;width:auto}
   .marca span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line-2);padding-left:12px}
   .etapas{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px}
   .etapas .traco{width:28px;height:1px;background:var(--line-2)}
@@ -60,17 +60,23 @@
   .pilula.ok i{background:var(--ok)}.pilula.aviso i{background:var(--gold)}.pilula.mal i{background:var(--erro)}
   button.pilula:hover{border-color:var(--line-2)}
 
-  .tela{height:calc(100vh - 64px);overflow:auto}
+  .tela{height:calc(100vh - 64px);overflow:auto;scroll-behavior:smooth}
   .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
   h1.tit .sub{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;font-size:16px;margin-left:10px}
   h1.tit{font-size:24px;line-height:1.1;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
 
   /* ---------- 1. início ---------- */
   #t1{display:flex;justify-content:center}
-  .ini{width:min(680px,92vw);padding:64px 0 48px;display:flex;flex-direction:column;align-items:center;gap:40px}
-  .boas{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-  .boas img{height:84px;width:auto;margin-bottom:6px}
-  .boas p{font-family:var(--serif);font-size:30px;color:var(--ink-2);line-height:1.1}
+  .ini{width:min(680px,92vw);padding:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:40px}
+  .dobra{min-height:calc(100vh - 64px);width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;position:relative;padding:32px 0 72px}
+  .boas{text-align:center;display:flex;flex-direction:column;align-items:center;gap:30px}
+  .boas img{height:min(34vh,300px);width:auto}
+  .boas h1{font-size:28px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;margin-right:-.32em}
+  .rolar-dica{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px}
+  .rolar-dica:hover{color:var(--ink);background:var(--card)}
+  .rolar-dica svg{animation:desce 2.4s cubic-bezier(.22,1,.36,1) infinite}
+  @keyframes desce{0%,60%,100%{transform:none}30%{transform:translateY(3px)}}
+  @media (prefers-reduced-motion:reduce){.rolar-dica svg{animation:none}}
   .comecar{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
   .comecar .btn.ouro{height:52px;padding:0 32px;font-size:16px}
   .continuar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;color:var(--ink-2);font-size:14px}
@@ -197,7 +203,22 @@
   .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#040404;font-weight:600}
   .chip span{opacity:.7;font-variant-numeric:tabular-nums;margin-left:4px}
   .acoes-op{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .grade-w{position:relative;flex:1;min-height:0;overflow:auto;padding:4px 4px 24px}
+  .grade-w{position:relative;flex:1;min-height:0;overflow:auto;padding:4px 4px 24px;display:flex;flex-direction:column;gap:16px}
+  .entrada{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 14px;border:1.5px dashed var(--line-2);border-radius:12px;color:var(--ink-2);font-size:13px;flex:none}
+  .entrada .tx{flex:1;min-width:240px}
+  .entrada .tx b{color:var(--ink);font-weight:600}
+  .entrada .ac{display:flex;gap:2px;flex-wrap:wrap}
+  .entrada.vazia{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:40px;min-height:320px}
+  .entrada.vazia>svg{width:40px;height:40px;color:var(--gold)}
+  .entrada.vazia .tx{flex:none;font-size:15px}
+  .entrada.vazia .tx b{display:block;font-size:22px;margin-bottom:6px}
+  .entrada .sub::before{content:"· "}
+  .entrada.vazia .sub::before{content:none}
+  .envio{width:100%;display:flex;flex-direction:column;gap:6px;padding-top:4px}
+  .envio .l{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink)}
+  .cobrir{position:absolute;inset:0;display:none;place-items:center;background:rgba(246,173,3,.08);border:2px dashed var(--gold);border-radius:12px;z-index:5;color:var(--gold);pointer-events:none}
+  .cobrir div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:18px}
+  .grade-w.arrastando .cobrir{display:grid}
   .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
   .vid{display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:0;color:var(--ink);text-align:left}
   .vid .im{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden;outline:1px solid var(--line);background:#141414}
@@ -263,7 +284,7 @@
 </head>
 <body>
 <header>
-  <div class="marca"><img src="/recursos/aresta.png" alt="ArestAgência"><span>Editor</span></div>
+  <div class="marca"><img src="/recursos/logo-horizontal.png" alt="ArestAgência"><span>Editor</span></div>
   <nav class="etapas" aria-label="Etapas">
     <button class="etapa" id="e1" type="button"><span class="bola">1</span><span class="nome">Baile</span></button>
     <span class="traco"></span>
@@ -281,10 +302,10 @@
 <!-- ======================= 1. BAILE ======================= -->
 <main class="tela" id="t1">
   <div class="ini">
+    <div class="dobra">
     <div class="boas">
-      <img src="/recursos/aresta.png" alt="ArestAgência">
-      <div class="eyebrow">Editor de Bailes</div>
-      <p>Cada baile começa aqui.</p>
+      <img src="/recursos/icone.png" alt="ArestAgência">
+      <h1>Editor de Bailes</h1>
     </div>
 
     <div class="comecar">
@@ -297,6 +318,8 @@
         <label class="muted" for="selBaile" style="font-size:13px">Abrir outro baile</label>
         <select id="selBaile"></select>
       </div>
+    </div>
+    <a class="rolar-dica" href="#hOnde"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Onde salvar e upload</a>
     </div>
 
     <section class="cfg" aria-labelledby="hOnde">
@@ -476,7 +499,6 @@
       <div class="botoes">
         <button class="btn" id="btIpad" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/></svg>Tela do iPad</button>
         <button class="btn" id="btTelao" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/><path d="M5.5 14h5" stroke="#F8F4F2" stroke-width="1.3" stroke-linecap="round"/></svg>Abrir telão</button>
-        <button class="btn" data-abrir="brutos" type="button">Abrir 1. Brutos</button>
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -490,7 +512,18 @@
         <button class="btn ouro p" id="btEditar" type="button" disabled>Editar</button>
       </div>
     </div>
-    <div class="grade-w"><div class="grade" id="grade"></div></div>
+    <div class="grade-w" id="soltar">
+      <div class="entrada" id="entrada">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 12V3M5 7l4-4 4 4M3 12v2.5h12V12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="tx"><b>Arraste os vídeos do cartão aqui</b> <span class="muted sub">vão direto para 1. Brutos, já numerados</span></span>
+        <span class="ac"><button class="leve" id="btArq" type="button">Escolher arquivos</button><button class="leve" id="btPastaCartao" type="button">Escolher a pasta do cartão</button><button class="leve" data-abrir="brutos" type="button">Abrir 1. Brutos</button></span>
+        <div class="envio" id="envio" hidden><div class="l"><span id="envTxt"></span><span id="envVel" class="muted"></span></div><div class="prog"><i id="envBar"></i></div></div>
+      </div>
+      <div class="grade" id="grade"></div>
+      <div class="cobrir" id="cobrir"><div><svg width="34" height="34" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 12V3M5 7l4-4 4 4M3 12v2.5h12V12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Solte para copiar para 1. Brutos</b></div></div>
+    </div>
+    <input type="file" id="fileBrutos" accept="video/mp4,video/quicktime,.mp4,.mov" multiple hidden>
+    <input type="file" id="filePasta" webkitdirectory hidden>
   </section>
 
   <aside class="lat" aria-label="Fila e avisos">
@@ -1051,7 +1084,8 @@ function desenharOp(){
   if(E.filtro!=="todos"&&!cont(E.filtro)) E.filtro="todos";
   const vis=sits.filter(o=>E.filtro==="todos"||o.s.c===E.filtro||(E.filtro==="fila"&&o.s.c==="edit")).sort((a,c)=>c.x.num-a.x.num);
   const G=$("#grade");
-  if(!b.length){ G.innerHTML=`<div class="vazio" style="grid-column:1/-1">Nenhum vídeo em <b>1. Brutos</b> ainda.<br>Copie os arquivos do cartão para essa pasta: eles aparecem aqui sozinhos, já numerados.</div>`; atualizarBotao(); return }
+  $("#entrada").classList.toggle("vazia", !b.length);
+  if(!b.length){ G.innerHTML=""; G._chave=""; atualizarBotao(); return }
   const chave=vis.map(o=>o.x.arquivo).join("|");
   if(G._chave!==chave){
     G._chave=chave;
@@ -1092,6 +1126,74 @@ $("#btEnviarProntos").onclick=async()=>{
     toast(`${r.ids.length} vídeo${r.ids.length>1?"s":""} indo para o Drive`); lerFila() }catch(e){toast(e.message)}
 };
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-abrir]"); if(b&&E.baile) api("/api/abrir",{baile:E.baile,pasta:b.dataset.abrir}) });
+
+// ----- vídeos do cartão → 1. Brutos (arrastar ou escolher)
+const EXT_VIDEO=/\.(mp4|mov|m4v)$/i;
+const ENV={fila:[],ativo:false,feitos:0,pulados:0,total:0,bytesTot:0,bytesFeitos:0,inicio:0};
+async function lerPasta(entrada){ // pasta arrastada (ex.: PRIVATE/M4ROOT/CLIP do cartão), com subpastas
+  const out=[];
+  async function anda(e){
+    if(e.isFile){ const f=await new Promise((ok,er)=>e.file(ok,er)).catch(()=>null); if(f) out.push(f); return }
+    if(e.isDirectory){ const r=e.createReader(); let lote;
+      do{ lote=await new Promise((ok)=>r.readEntries(ok,()=>ok([]))); for(const x of lote) await anda(x) }while(lote.length) }
+  }
+  await anda(entrada); return out;
+}
+function enfileirar(arqs){
+  if(!E.baile){ toast("Escolha um baile primeiro"); return }
+  const vids=arqs.filter(f=>EXT_VIDEO.test(f.name)&&!f.name.startsWith("."));
+  if(!vids.length){ toast("Nenhum vídeo (.MP4 ou .MOV) no que foi solto"); return }
+  vids.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})); // numeração segue a ordem do cartão
+  const ja=new Set(ENV.fila.map(f=>f.name+"|"+f.size));
+  for(const f of vids) if(!ja.has(f.name+"|"+f.size)){ ENV.fila.push(f); ENV.total++; ENV.bytesTot+=f.size }
+  if(!ENV.ativo) enviarProximo();
+}
+function desenharEnvio(f,pct,vel){
+  const box=$("#envio"); box.hidden=!ENV.ativo;
+  if(!ENV.ativo) return;
+  const n=ENV.feitos+ENV.pulados+1;
+  $("#envTxt").textContent=`Copiando ${n} de ${ENV.total} · ${f.name} · ${Math.floor(pct)}%`;
+  const falta=ENV.bytesTot-ENV.bytesFeitos-f.size*pct/100;
+  $("#envVel").textContent = vel>0 ? `${Math.round(vel/1e6)} MB/s · ${resta(falta/vel)}` : "";
+  $("#envBar").style.width=((ENV.bytesFeitos+f.size*pct/100)/Math.max(1,ENV.bytesTot)*100)+"%";
+}
+function enviarProximo(){
+  const f=ENV.fila.shift();
+  if(!f){ ENV.ativo=false; $("#envio").hidden=true;
+    if(ENV.total) toast(`${ENV.feitos} vídeo${ENV.feitos!==1?"s":""} copiado${ENV.feitos!==1?"s":""} para 1. Brutos${ENV.pulados?` · ${ENV.pulados} já estava${ENV.pulados>1?"m":""} lá`:""}`);
+    Object.assign(ENV,{feitos:0,pulados:0,total:0,bytesTot:0,bytesFeitos:0}); carregarBaile(false); return }
+  ENV.ativo=true; if(!ENV.inicio) ENV.inicio=Date.now();
+  const x=new XMLHttpRequest(), t0=Date.now();
+  x.open("POST",`/api/brutos/receber?baile=${enc(E.baile)}&nome=${enc(f.name)}&mtime=${f.lastModified||0}`);
+  x.setRequestHeader("X-Editor","1");
+  x.upload.onprogress=e=>{ const s=(Date.now()-t0)/1000; desenharEnvio(f,e.loaded/Math.max(1,e.total)*100,s>.5?e.loaded/s:0) };
+  x.onload=()=>{ let d={}; try{d=JSON.parse(x.responseText)}catch{}
+    if(x.status===200){ d.pulado?ENV.pulados++:ENV.feitos++ } else toast(`${f.name}: ${d.erro||"não consegui copiar"}`);
+    ENV.bytesFeitos+=f.size; if(!d.pulado) carregarBaile(false); enviarProximo() };
+  x.onerror=()=>{ toast(`${f.name}: o envio parou. O editor está aberto?`); ENV.bytesFeitos+=f.size; enviarProximo() };
+  desenharEnvio(f,0,0); x.send(f);
+}
+window.addEventListener("beforeunload",e=>{ if(ENV.ativo){ e.preventDefault(); e.returnValue="" } });
+(function(){
+  const z=$("#soltar"); let cont=0;
+  const temArq=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+  z.addEventListener("dragenter",e=>{ if(!temArq(e))return; e.preventDefault(); cont++; z.classList.add("arrastando") });
+  z.addEventListener("dragover",e=>{ if(temArq(e)){ e.preventDefault(); e.dataTransfer.dropEffect="copy" } });
+  z.addEventListener("dragleave",()=>{ if(--cont<=0){ cont=0; z.classList.remove("arrastando") } });
+  z.addEventListener("drop",async e=>{
+    e.preventDefault(); cont=0; z.classList.remove("arrastando");
+    const itens=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+    let arqs=[];
+    if(itens.length){ for(const it of itens) arqs=arqs.concat(await lerPasta(it)) } else arqs=[...e.dataTransfer.files];
+    enfileirar(arqs);
+  });
+  // soltar fora da área não abre o vídeo na janela
+  window.addEventListener("dragover",e=>e.preventDefault()); window.addEventListener("drop",e=>e.preventDefault());
+})();
+$("#btArq").onclick=()=>$("#fileBrutos").click();
+$("#btPastaCartao").onclick=()=>$("#filePasta").click();
+$("#fileBrutos").onchange=e=>{ enfileirar([...e.target.files]); e.target.value="" };
+$("#filePasta").onchange=e=>{ enfileirar([...e.target.files]); e.target.value="" };
 
 // fila
 async function lerFila(){

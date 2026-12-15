@@ -1518,6 +1518,56 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             return self.erro(e)
 
+    def receber_bruto(self, q, n):
+        """Arquivo arrastado do cartão para a Operação: grava direto em 1. Brutos, em pedaços (vídeos 4K são grandes).
+        Grava como .parte e só renomeia no fim (o telão e a numeração não veem arquivo pela metade). Mesmo nome e mesmo
+        tamanho = já estava lá (pula). Mesmo nome com outro tamanho (outro cartão) = ganha " (2)" no nome."""
+        try:
+            baile = q.get("baile", "")
+            nome = os.path.basename(nfc(q.get("nome", ""))).strip()
+            if not nome or nome.startswith(".") or not nome.lower().endswith(VIDEO_EXT):
+                self.rfile.read(n)
+                return self.erro("Só vídeos (.MP4, .MOV)")
+            d = preparar_recursos(baile)["brutos"]
+            livre = espaco(d)
+            if livre is not None and livre - n < SEM_ESPACO:
+                self.rfile.read(n)
+                return self.erro("Sem espaço no disco para este vídeo")
+            alvo = os.path.join(d, nome)
+            if os.path.isfile(alvo):
+                if os.path.getsize(alvo) == n:
+                    self.rfile.read(n)
+                    return self.responder(200, {"ok": True, "nome": nome, "pulado": True})
+                base, ext = os.path.splitext(nome)
+                i = 2
+                while os.path.exists(os.path.join(d, "%s (%d)%s" % (base, i, ext))):
+                    i += 1
+                nome = "%s (%d)%s" % (base, i, ext)
+                alvo = os.path.join(d, nome)
+            tmp = alvo + ".parte"
+            falta = n
+            with open(tmp, "wb") as f:
+                while falta > 0:
+                    bloco = self.rfile.read(min(8 * 1024 * 1024, falta))
+                    if not bloco:
+                        break
+                    f.write(bloco)
+                    falta -= len(bloco)
+            if falta:
+                os.remove(tmp)
+                return self.erro("O envio foi interrompido")
+            try:  # mantém o horário da gravação (o iPad mostra esse horário)
+                mt = float(q.get("mtime") or 0) / 1000
+                if mt > 0:
+                    os.utime(tmp, (mt, mt))
+            except (ValueError, OSError):
+                pass
+            os.replace(tmp, alvo)
+            numeracao(baile)
+            return self.responder(200, {"ok": True, "nome": nome, "pulado": False})
+        except Exception as e:
+            return self.erro(str(e)[:300], 500)
+
     def do_POST(self):
         ULTIMO_ACESSO[0] = time.time()
         # bloqueia pedidos de outros sites (o navegador não manda esse cabeçalho sem permissão)
@@ -1537,6 +1587,8 @@ class Handler(BaseHTTPRequestHandler):
             ped = CONTROLE["pedido"]
             CONTROLE["pedido"] = {"id": ped["id"] + 1, "num": num, "baile": CONTROLE["baile"], "quando": time.time()}
             return self.responder(200, {"ok": True, "telao": time.time() - CONTROLE["visto"] < 6})
+        if u.path == "/api/brutos/receber":
+            return self.receber_bruto(q, n)
         corpo = self.rfile.read(n) if n else b""
         try:
             if u.path == "/api/upload-json":

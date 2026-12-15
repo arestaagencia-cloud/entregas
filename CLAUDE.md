@@ -441,6 +441,15 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   lateral com a fila, falhas com "Tentar de novo"/"Editar de novo", upload liga/desliga, disco e atalho para a Aparência.
   "À venda" vem da galeria (chave pública, `videos` ativos do evento do `url_galeria`, a cada 30 s); sem link ou sem
   internet aparece "Pronto". Testado no Linux com vídeo 4K HEVC 10 bits vertical sintético (sem bruto real disponível).
+- **Ajustes do editor (15/12/2026, pedido da Aresta):** topo com a logo HORIZONTAL (`recursos/logo-horizontal.png`, montada
+  do ícone + letreiro de `aresta.png`); tela inicial com o ÍCONE bem grande (`recursos/icone.png`), "EDITOR DE BAILES" e o
+  botão Novo baile (+ continuar/abrir outro); "Onde salvar" e "Google Drive" ficam abaixo, rolando ("Onde salvar e upload").
+  **Operação: arrastar do cartão** direto na área dos vídeos (arquivos ou a pasta do cartão, com subpastas; também
+  "Escolher arquivos"/"Escolher a pasta do cartão"; "Abrir 1. Brutos" saiu do topo e foi para essa área). Só .MP4/.MOV/.M4V
+  (XML e afins do cartão são ignorados), em ordem de nome (a numeração segue o cartão), um de cada vez, com %, MB/s e tempo
+  restante. `POST /api/brutos/receber?baile&nome&mtime` grava em pedaços como `.parte` e renomeia no fim (telão e numeração
+  não veem arquivo pela metade), mantém o horário da gravação (mtime do arquivo; o iPad mostra esse horário), pula
+  mesmo nome + mesmo tamanho e dá " (2)" a mesmo nome com outro tamanho (outro cartão). Recusa sem espaço (`SEM_ESPACO`).
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
