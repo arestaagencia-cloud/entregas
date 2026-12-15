@@ -370,6 +370,13 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   lista, "Enviar e-mail a quem falta" (só funciona com vídeos publicados; marca `email_avisado_em`), botão "Enviar"
   por pessoa no WhatsApp (mensagem pronta; marca `whatsapp_avisado_em`) e copiar lista. Ações `avisos`,
   `avisar_email`, `whats_avisado` na função `codigos-admin`.
+- **Vídeo visto no telão (15/12/2026, pedido da Aresta):** o QR "Em edição" do telão (site e app) leva o número do vídeo
+  que está na tela (`/avise/?de=telao&v=NN`); a galeria manda `v` para `avise-me`, que acumula em `avisos.videos_telao`
+  (text[], sem repetir; a mesma pessoa escaneando outro vídeo soma o número). É SÓ registro: a mensagem e o e-mail de aviso
+  continuam levando para a galeria completa (a pessoa pode ter vários vídeos). A ação `avisos` da `codigos-admin` devolve
+  também `comprou` (números comprados neste baile: pedidos pagos pelo e-mail, e códigos vendidos no baile pelo WhatsApp do
+  comprador). Pop-up Interessados: colunas "Viu no telão" e "Comprou" (dourado com ✓ = mesmo vídeo) e os números
+  "Compraram" e "Compraram o que viram" (X de Y, só entre quem tem número do telão e comprou). Cadastros antigos não têm número.
 - **Telão `/bailes/telao/`** (`bailes_telao_template.html`, sem login): no MacBook, escolhe o baile, adiciona a pasta
   do cartão (ou arquivos, ou arrasta) e toca cada vídeo N segundos (padrão 20, a partir do meio do vídeo), em loop.
   Os arquivos não saem do computador; novas levas entram no fim da fila e a numeração continua (números guardados por

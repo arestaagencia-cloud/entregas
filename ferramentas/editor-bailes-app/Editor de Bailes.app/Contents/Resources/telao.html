@@ -519,7 +519,8 @@ function situacao(item) {
   $("#tQrTit").textContent = disp ? `O vídeo nº ${nn} já está à venda!` : `O vídeo nº ${nn} está em edição`;
   $("#tQrSub").textContent = disp ? "Aponte a câmera do celular para o QR e garanta o seu agora." : "Aponte a câmera para o QR e deixe seu WhatsApp: avisamos quando os vídeos chegarem.";
   document.querySelector(".qr").classList.toggle("disp", disp);
-  const link = disp ? `${baseGaleria()}/?v=${nn}` : `${baseGaleria()}/avise/?de=telao`;
+  // v = número do vídeo na tela: só fica registrado no cadastro (o aviso sempre leva para a galeria completa)
+  const link = disp ? `${baseGaleria()}/?v=${nn}` : `${baseGaleria()}/avise/?de=telao&v=${nn}`;
   if (link !== QR_ATUAL) {
     QR_ATUAL = link;
     try { const q = qrcode(0, "M"); q.addData(link); q.make(); $("#tQR").innerHTML = $("#tQrC").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }

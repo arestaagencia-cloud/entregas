@@ -379,8 +379,8 @@
 <div class="cod" id="inter" role="dialog" aria-modal="true" aria-labelledby="interT">
   <div class="cod-in">
     <div class="cod-top"><div class="inter-cab"><img id="interLogo" alt="" hidden><div><div class="k">Pediram para ser avisados</div><h3 id="interT"></h3></div></div><button class="cod-x" id="interX" type="button" aria-label="Fechar">✕</button></div>
-    <div class="cod-nums" id="interNums" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-    <div class="tab-wrap" style="margin-top:12px"><table class="tab"><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Avisado</th></tr></thead><tbody id="interTab"></tbody></table></div>
+    <div class="cod-nums" id="interNums" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <div class="tab-wrap" style="margin-top:12px"><table class="tab"><thead><tr><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Viu no telão</th><th>Comprou</th><th>Avisado</th></tr></thead><tbody id="interTab"></tbody></table></div>
     <div class="caixa" style="margin-top:12px">
       <h4>Avisar que os vídeos chegaram</h4>
       <p class="sub">Depois de publicar os vídeos: o e-mail sai para todos de uma vez; no WhatsApp, toque em "Enviar" em cada pessoa (a mensagem já vai pronta e a pessoa fica marcada como avisada).</p>
@@ -880,7 +880,12 @@ function aplicarInter(d) {
   INT.ev = d.evento; INT.lista = d.avisos;
   const L = INT.lista, avisado = (a) => (a.email && a.email_avisado_em) || (a.whatsapp && a.whatsapp_avisado_em);
   const faltaEmail = L.filter((a) => a.email && !a.email_avisado_em).length;
-  $("#interNums").innerHTML = [["Cadastros", num(L.length)], ["Com WhatsApp", num(L.filter((a) => a.whatsapp).length)], ["Com e-mail", num(L.filter((a) => a.email).length)], ["A avisar", num(L.filter((a) => !avisado(a)).length)]]
+  // Viu no telão x comprou: número do vídeo que estava na tela quando a pessoa escaneou o QR, comparado com o que ela comprou
+  const viu = (a) => a.videos_telao || [], comp = (a) => a.comprou || [];
+  const mesmo = (a) => viu(a).some((n) => comp(a).includes(n));
+  const telaoComp = L.filter((a) => viu(a).length && comp(a).length);
+  $("#interNums").innerHTML = [["Cadastros", num(L.length)], ["Com WhatsApp", num(L.filter((a) => a.whatsapp).length)], ["Com e-mail", num(L.filter((a) => a.email).length)], ["A avisar", num(L.filter((a) => !avisado(a)).length)],
+    ["Compraram", num(L.filter((a) => comp(a).length).length)], ["Compraram o que viram", telaoComp.length ? `${num(telaoComp.filter(mesmo).length)} de ${num(telaoComp.length)}` : "–"]]
     .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
   $("#interEmail").textContent = faltaEmail ? `Enviar e-mail a quem falta (${faltaEmail})` : "E-mails já enviados";
   $("#interEmail").disabled = !faltaEmail;
@@ -888,8 +893,10 @@ function aplicarInter(d) {
     <td>${esc(a.nome)}${a.origem === "telao" ? ` <small style="color:var(--muted)">· telão</small>` : ""}</td>
     <td style="white-space:nowrap">${a.whatsapp ? `${esc(foneBR(a.whatsapp))} <a class="acao" href="https://wa.me/${esc(a.whatsapp)}?text=${encodeURIComponent(msgInteressado(a))}" target="_blank" rel="noopener" data-wa="${esc(a.id)}">Enviar</a>` : ""}</td>
     <td>${esc(a.email || "")}</td><td>${quando(a.criado_em)}</td>
+    <td style="white-space:nowrap">${viu(a).map((n) => `Nº ${esc(n)}`).join(" · ") || `<span style="color:var(--muted)">–</span>`}</td>
+    <td style="white-space:nowrap">${comp(a).length ? comp(a).map((n) => viu(a).includes(n) ? `<b style="color:var(--gold)" title="Mesmo vídeo que viu no telão">Nº ${esc(n)} ✓</b>` : `Nº ${esc(n)}`).join(" · ") : `<span style="color:var(--muted)">–</span>`}</td>
     <td>${[a.whatsapp_avisado_em ? "WhatsApp" : "", a.email_avisado_em ? "E-mail" : ""].filter(Boolean).join(" · ") || `<span style="color:var(--gold)">Falta</span>`}</td></tr>`).join("")
-    : `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Ninguém pediu aviso ainda. O formulário aparece na galeria enquanto os vídeos não chegam e no QR do telão.</td></tr>`;
+    : `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Ninguém pediu aviso ainda. O formulário aparece na galeria enquanto os vídeos não chegam e no QR do telão.</td></tr>`;
 }
 $("#interX").onclick = () => { $("#inter").classList.remove("open"); document.body.style.overflow = ""; carregar().catch(() => {}); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#inter").classList.contains("open")) $("#interX").click(); });
