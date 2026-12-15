@@ -34,7 +34,7 @@ if HUB.is_dir():
 else:
     print(f"AVISO: repositório hub não encontrado em {HUB}; painel interno dos bailes não foi gerado (use --hub <pasta>)")
 
-mapa = {g["evento"]: {"pasta": g["pasta"],
+mapa = {g["evento"]: {"pasta": g["pasta"], "nome": (g.get("parceiro") or {}).get("nome"),
                       "logo": f'/bailes/{g["pasta"]}/{g["parceiro"]["logo"]}' if (g.get("parceiro") or {}).get("logo") else None}
         for g in galerias}
 publico = (RAIZ / "bailes_publico_template.html").read_text().replace(

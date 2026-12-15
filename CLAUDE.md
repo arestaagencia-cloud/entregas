@@ -93,6 +93,22 @@ Sempre atualize `atualizado_em` (ISO, UTC).
 - "Fale com a gente" abre o WhatsApp (61) 99128-3546 com a mensagem pronta.
 - Vídeos tocam pelo player do Drive (1080p) e baixam o original.
 
+## LGPD e documentos legais (15/12/2026, pedido da Aresta)
+Escopo: galerias e página dos bailes (entregas e bailes.arestagencia.com.br) e painéis dos clientes. Controlador:
+ARESTAGENCIA MARKETING E COMUNICACAO LTDA, CNPJ 58.972.898/0001-40 (endereço do cartão CNPJ); canal de privacidade
+contato@arestagencia.com.br (agente de pequeno porte, sem encarregado obrigatório). `gerar_legal.py` gera
+`docs/legal/privacidade|termos|reembolso/` e `docs/legal/aviso.js` (aviso de privacidade no rodapé da tela, "Entendi",
+localStorage `aviso-privacidade` com versão; NÃO há cookies de propaganda nem analytics em nenhum site; se um dia entrar
+analytics, o aviso precisa virar consentimento opt-in antes de carregar o script). Mudou um dado/uso? Atualize o texto e
+`ATUALIZADO` em gerar_legal.py e a `VERSAO` do aviso. Rodapé de galeria, página dos bailes, painéis e páginas de entrega
+antigas: links Privacidade/Termos/Reembolso + razão social e CNPJ (Decreto 7.962/2013). Fontes servidas pelo site
+(`docs/fonts/fontes.css`, Inter Tight + Instrument Serif, OFL; sem Google Fonts; só o telão reserva ainda usa Google Fonts).
+Formulários: compra/promo/resgate com aviso de uso dos dados + links; "Lembrar meu nome e e-mail neste aparelho" é opt-in
+(`guardarComprador()`; desmarcado apaga `comprador`); "Me avise" exige checkbox de autorização e manda `consentimento: true`
+(função `avise-me` recusa sem ele e grava `avisos.consentimento_em`). IP de `avisos` e `tentativas_codigo` some em 2 dias
+(pg_cron `lgpd-limpar-ips`). Reembolso: código não resgatado em até 7 dias (proporcional em pacote); vídeo entregue só por
+defeito. Retenção declarada: compras 5 anos, "Me avise" até 12 meses após o baile (ainda sem limpeza automática).
+
 ## Nunca
 
 - Apagar páginas publicadas ou arquivos do Drive.

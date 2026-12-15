@@ -9,9 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>Bailes | Vídeos ArestAgência</title>
 <meta name="description" content="Encontre e compre o vídeo da sua dança no baile. Produção ArestAgência.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://entregas.arestagencia.com.br/fonts/fontes.css">
 <style>
   :root{
     --bg:#040404; --ink:#F8F4F2; --ink-2:#d9d2ce; --muted:#8f8784;
@@ -176,6 +174,7 @@
   .lb-prev{left:8px}.lb-next{right:8px}
 
   footer{margin:80px 0 40px;text-align:center;color:var(--muted);font-size:13px;padding:0 20px}
+  footer p+p{margin-top:6px} footer a{color:var(--ink-2);text-underline-offset:3px}
   footer p+p{margin-top:6px}
   footer a{text-decoration:underline;text-underline-offset:3px}
 
@@ -270,7 +269,10 @@
 <footer>
   <p>ArestAgência - Produção de Conteúdo</p>
   <p>Não quer que o seu vídeo apareça nas galerias? <a href="https://wa.me/5561991283546" target="_blank" rel="noopener">Fale com a gente</a> e retiramos.</p>
+  <p class="docs"><a href="https://entregas.arestagencia.com.br/legal/privacidade/">Privacidade</a> · <a href="https://entregas.arestagencia.com.br/legal/termos/">Termos de Uso</a> · <a href="https://entregas.arestagencia.com.br/legal/reembolso/">Reembolso</a></p>
+  <p>ARESTAGENCIA MARKETING E COMUNICACAO LTDA · CNPJ 58.972.898/0001-40</p>
 </footer>
+<script src="https://entregas.arestagencia.com.br/legal/aviso.js" defer></script>
 
 <a class="wa-fab" href="https://wa.me/5561991283546?text=Ol%C3%A1!%20Vim%20pela%20p%C3%A1gina%20dos%20bailes." target="_blank" rel="noopener" aria-label="Falar com a ArestAgência no WhatsApp" title="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.6-2.3-1.2-3.2-2.7-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
@@ -281,7 +283,7 @@ const CONFIG = {
   chavePublica: "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR",
   whatsapp: "https://wa.me/5561991283546",
 };
-const GALERIAS = {"dancecom": {"pasta": "dancecom", "logo": "/bailes/dancecom/logo-cliente.png"}, "tardezinha": {"pasta": "tardezinha", "logo": "/bailes/tardezinha/logo-cliente.png"}, "da-lhe-samba": {"pasta": "idalhesamba", "logo": "/bailes/idalhesamba/logo-cliente.png"}}; // de bailes.json (gerado por gerar_bailes.py): evento -> pasta e logo do parceiro
+const GALERIAS = {"dancecom": {"pasta": "dancecom", "nome": "Dance.com", "logo": "/bailes/dancecom/logo-cliente.png"}, "tardezinha": {"pasta": "tardezinha", "nome": "Lá na Dança", "logo": "/bailes/tardezinha/logo-cliente.png"}, "da-lhe-samba": {"pasta": "idalhesamba", "nome": "I Dá-lhe Samba", "logo": "/bailes/idalhesamba/logo-cliente.png"}}; // de bailes.json (gerado por gerar_bailes.py): evento -> pasta e logo do parceiro
 
 const $ = (s) => document.querySelector(s);
 const api = (p) => `${CONFIG.supabaseUrl}${p}`;
@@ -337,7 +339,7 @@ function card(e) {
     ? `${CONFIG.whatsapp}?text=${encodeURIComponent(`Olá! Estive no baile ${e.nome} e queria o meu vídeo.`)}`
     : linkBaile(e);
   return `<a class="baile${fechado ? " fechado" : ""}" href="${esc(href)}"${fechado ? ' target="_blank" rel="noopener"' : ""}>
-    <div class="capa">${capa}${g.logo ? `<img class="logo" src="${esc(g.logo)}" alt="">` : ""}
+    <div class="capa">${capa}${g.logo ? `<img class="logo" src="${esc(g.logo)}" alt="${esc(g.nome || "")}">` : ""}
       <span class="selo">${selo}</span></div>
     <div class="info"><span class="k">${esc(dataLonga(e.data))}${e.local ? ` · ${esc(e.local)}` : ""}</span><h3>${esc(e.nome)}</h3>
       <span class="ver">${fechado ? "Quer o seu vídeo? Fale com a gente →" : "Ver os vídeos →"}</span></div></a>`;

@@ -9,9 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>Vídeos do Baile | ArestAgência</title>
 <meta name="description" content="Encontre e compre o vídeo da sua dança no baile. Produção ArestAgência.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://entregas.arestagencia.com.br/fonts/fontes.css">
 <style>
   :root{
     --bg:#040404; --ink:#F8F4F2; --ink-2:#d9d2ce; --muted:#8f8784;
@@ -167,6 +165,14 @@
   .form input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);outline:none}
   .form input:focus{border-color:var(--gold)}
   .ajuda{font-size:12px;color:var(--muted);margin-top:6px}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2);margin-top:12px;line-height:1.45;cursor:pointer;text-align:left}
+  .chk input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--gold)}
+  .legal{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5;text-align:left}
+  .legal a,.chk a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+  footer .docs{margin-top:10px}
+  .form label.chk,.avise label.chk{display:flex;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink-2);margin:12px 0 0}
+  .form .chk input,.avise .chk input{width:18px;height:18px;padding:0;margin:1px 0 0;border-radius:4px;flex:none}
+  .avise .nota a{color:var(--ink-2);text-underline-offset:2px}
   .erro{color:var(--erro);font-size:14px;margin-top:12px;min-height:1em}
   .form .btn{margin-top:14px}
   .seguro{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
@@ -308,9 +314,10 @@
       <label><span>WhatsApp</span><input id="aWhats" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(61) 9 9999-9999"></label>
       <label><span>E-mail</span><input id="aEmail" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="voce@email.com"></label>
     </div>
+    <label class="chk"><input type="checkbox" id="aOk" required> Autorizo a ArestAgência a usar meu nome e contato só para me avisar quando os vídeos deste baile chegarem. Posso cancelar quando quiser.</label>
     <p class="erro" id="aErro" role="alert"></p>
     <button class="btn ouro" id="aBtn" type="submit">Me avise</button>
-    <p class="nota">Usamos seus dados só para avisar sobre os vídeos deste baile.</p>
+    <p class="nota">Saiba como tratamos seus dados na <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
   </form>
 </div>
 
@@ -329,7 +336,10 @@
 <footer>
   <p>ArestAgência - Produção de Conteúdo</p>
   <p>Não quer que o seu vídeo apareça nesta galeria? <a href="https://wa.me/5561991283546" target="_blank" rel="noopener">Fale com a gente</a> e retiramos.</p>
+  <p class="docs"><a href="https://entregas.arestagencia.com.br/legal/privacidade/">Privacidade</a> · <a href="https://entregas.arestagencia.com.br/legal/termos/">Termos de Uso</a> · <a href="https://entregas.arestagencia.com.br/legal/reembolso/">Reembolso</a></p>
+  <p>ARESTAGENCIA MARKETING E COMUNICACAO LTDA · CNPJ 58.972.898/0001-40</p>
 </footer>
+<script src="https://entregas.arestagencia.com.br/legal/aviso.js" defer></script>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbT">
   <button class="lb-x" id="lbX" aria-label="Fechar">✕</button>
@@ -356,10 +366,12 @@
         <label for="fEmail">Seu e-mail</label>
         <input id="fEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200">
         <p class="ajuda">O vídeo chega neste e-mail. Confira se está certinho.</p>
+        <label class="chk"><input type="checkbox" id="fLembrar"> Lembrar meu nome e e-mail neste aparelho</label>
         <p class="erro" id="fErro" role="alert"></p>
         <button class="btn ouro bloco" id="fComprar" type="submit" data-metodo="pix">Pagar com Pix</button>
         <button class="btn sec bloco" id="fCartao" type="submit" data-metodo="cartao">Pagar com cartão</button>
         <p class="seguro" id="fSeguro">Pix na hora, aqui mesmo · Cartão pelo Mercado Pago</p>
+        <p class="legal">Usamos seu nome e e-mail só para entregar o vídeo. Ao continuar, você concorda com os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. Veja também a <a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">Política de Reembolso</a>.</p>
       </form>
       <button type="button" class="troca-modo" id="lbModo">Tenho um código</button>
     </div>
@@ -554,6 +566,7 @@ function abrir(i) {
     const s = JSON.parse(localStorage.getItem("comprador") || "{}");
     if (s.nome && !$("#fNome").value) $("#fNome").value = s.nome;
     if (s.email && !$("#fEmail").value) $("#fEmail").value = s.email;
+    if (s.email) $("#fLembrar").checked = true;
   } catch {}
 }
 function ajustarPlayer() {
@@ -603,7 +616,7 @@ $("#fCompra").addEventListener("submit", async (e) => {
   const btn = $("#fCartao");
   btn.disabled = true; btn.textContent = "Abrindo pagamento...";
   try {
-    try { localStorage.setItem("comprador", JSON.stringify({ nome, email })); } catch {}
+    guardarComprador(nome, email, $("#fLembrar"));
     const r = await fetch(api("/functions/v1/criar-checkout"), {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
@@ -618,13 +631,18 @@ $("#fCompra").addEventListener("submit", async (e) => {
   }
 });
 
+// LGPD: nome e e-mail só ficam guardados neste aparelho se a pessoa marcar "Lembrar" (desmarcado = apaga)
+function guardarComprador(nome, email, chk) {
+  try { if (chk && chk.checked) localStorage.setItem("comprador", JSON.stringify({ nome, email })); else localStorage.removeItem("comprador"); } catch {}
+}
+
 // ---------- Pix na própria galeria (sem sair da página nem abrir o app do Mercado Pago) ----------
 const chavePix = (id) => `pix-${id}`;
 async function pagarPix(nome, email) {
   const erro = $("#fErro"), btn = $("#fComprar"), v = visiveis[atual];
   btn.disabled = true; btn.textContent = "Gerando o Pix...";
   try {
-    try { localStorage.setItem("comprador", JSON.stringify({ nome, email })); } catch {}
+    guardarComprador(nome, email, $("#fLembrar"));
     const r = await fetch(api("/functions/v1/criar-checkout"), {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
@@ -755,10 +773,12 @@ function abrirPromo() {
       <label for="pEmail">Seu e-mail</label>
       <input id="pEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="${esc(s.email || "")}">
       <p class="ajuda">${um ? "O código chega" : "Os códigos chegam"} neste e-mail. Confira se está certinho.</p>
+      <label class="chk"><input type="checkbox" id="pLembrar"${s.email ? " checked" : ""}> Lembrar meu nome e e-mail neste aparelho</label>
       <p class="erro" id="pErro" role="alert"></p>
       <button class="btn ouro bloco" id="pPix" type="submit" data-metodo="pix">Pagar com Pix</button>
       <button class="btn sec bloco" id="pCartao" type="submit" data-metodo="cartao" style="margin-top:10px">Pagar com cartão</button>
       <p class="seguro">Pix na hora, aqui mesmo · Cartão pelo Mercado Pago</p>
+      <p class="legal">Usamos seu nome e e-mail só para entregar ${um ? "o código" : "os códigos"}. Ao continuar, você concorda com os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. Códigos não resgatados podem ser reembolsados em até 7 dias (<a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">Política de Reembolso</a>).</p>
     </form>
     <div class="btns"><a class="btn sec" href="${location.pathname}">Voltar para a galeria</a></div>`);
   scrollTo({ top: $("#estado").offsetTop - 20, behavior: "smooth" });
@@ -776,7 +796,7 @@ async function pagarPacote(metodo) {
   const btn = metodo === "pix" ? $("#pPix") : $("#pCartao"), txt = btn.textContent;
   btn.disabled = true; btn.textContent = metodo === "pix" ? "Gerando o Pix..." : "Abrindo pagamento...";
   try {
-    try { localStorage.setItem("comprador", JSON.stringify({ nome, email })); } catch {}
+    guardarComprador(nome, email, $("#pLembrar"));
     const r = await fetch(api("/functions/v1/criar-checkout"), {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
@@ -840,7 +860,7 @@ async function resgatar(nome, email) {
   const v = visiveis[atual];
   btn.disabled = true; btn.textContent = "Resgatando...";
   try {
-    try { localStorage.setItem("comprador", JSON.stringify({ nome, email })); } catch {}
+    guardarComprador(nome, email, $("#fLembrar"));
     const { ok, d } = await chamarResgate({ acao: "resgatar", codigo, video_id: v.id, nome, email });
     if (!ok || !d.link) throw new Error(d.erro || "Não foi possível resgatar agora.");
     try { localStorage.removeItem(chaveCodigo); } catch {}
@@ -941,11 +961,12 @@ $("#fAvise").addEventListener("submit", async (e) => {
   if (!whatsapp && !email) { erro.textContent = "Deixe seu WhatsApp ou e-mail para avisarmos."; return; }
   if (whatsapp && whatsapp.replace(/\D/g, "").length < 10) { erro.textContent = "Confira o WhatsApp, com DDD."; return; }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro.textContent = "Confira o e-mail."; return; }
+  if (!$("#aOk").checked) { erro.textContent = "Marque a autorização para receber o aviso."; return; }
   btn.disabled = true; btn.textContent = "Salvando...";
   try {
     const r = await fetch(api("/functions/v1/avise-me"), {
       method: "POST", headers: { "Content-Type": "application/json", apikey: CONFIG.chavePublica },
-      body: JSON.stringify({ evento: slug, nome, whatsapp, email, origem: params.get("de") === "telao" ? "telao" : (SO_AVISE ? "pagina-avise" : "galeria"), v: params.get("de") === "telao" ? (params.get("v") || "") : "" }),
+      body: JSON.stringify({ evento: slug, nome, whatsapp, email, consentimento: true, origem: params.get("de") === "telao" ? "telao" : (SO_AVISE ? "pagina-avise" : "galeria"), v: params.get("de") === "telao" ? (params.get("v") || "") : "" }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.erro || "Não conseguimos salvar agora.");
