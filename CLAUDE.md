@@ -703,7 +703,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   `lgpd-apagar-rostos` 12 meses após `eventos.data`. **Montar o banco de um baile:** workflow "Reconhecimento · montar
   banco de rostos de um baile" (`reconhecimento-indexar.yml`, input `evento`): baixa os Finais à venda (pasta pública
   `drive_finais`), 1 quadro a cada 1,5 s sem os 2,5 s do branco do efeito, rostos com ≥ 36 px, descarta "coringas"
-  (batem ≥ 0,3 com ≥ max(6, 18% dos vídeos)) e grava pela função `rostos-gravar` (substitui o baile inteiro). Sem senha:
+  (rostos cuja melhor semelhança fica entre 0,30 e 0,45 em ≥ max(8, 18% dos vídeos); a regra antiga, "≥ 0,3 em muitos
+  vídeos", jogava fora quem dança muitas músicas: no I Dá-lhe Samba descartou metade e zerou o vídeo 17) e grava pela
+  função `rostos-gravar` (substitui o baile inteiro e grava em `rostos_bailes.videos` a lista de vídeos analisados, com ou
+  sem rosto; é essa lista que o robô automático compara com os vídeos à venda). Sem senha:
   o GitHub entra no Google por Workload Identity (pool/provedor `github`, só o repo entregas) como
   `publicar-reconhecimento@hub-entregas.iam.gserviceaccount.com`, e a `rostos-gravar` só aceita o ID token dessa conta
   (aud `rostos-arestagencia`). A organização Google bloqueia chaves de conta de serviço (não tente criar). O servidor é
