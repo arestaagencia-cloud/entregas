@@ -450,6 +450,18 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   restante. `POST /api/brutos/receber?baile&nome&mtime` grava em pedaços como `.parte` e renomeia no fim (telão e numeração
   não veem arquivo pela metade), mantém o horário da gravação (mtime do arquivo; o iPad mostra esse horário), pula
   mesmo nome + mesmo tamanho e dá " (2)" a mesmo nome com outro tamanho (outro cartão). Recusa sem espaço (`SEM_ESPACO`).
+- **"Editor Dançante" (15/12/2026, pedido da Aresta):** novo nome do app (Info.plist CFBundleName/DisplayName +
+  `LSHasLocalizedDisplayName` com `Resources/*.lproj/InfoPlist.strings`, versão 2.0; o pacote continua
+  "Editor de Bailes.app" e as pastas internas, o log e "Application Support/Editor de Bailes" NÃO mudaram, para não perder
+  ajustes). Ícone = só o símbolo da ArestAgência no quadrado escuro (sem o play e sem a borda laranja;
+  `ferramentas/editor-bailes-app/icone-editor-dancante.png`, `AppIcon.icns` gerado com Pillow). Topo só com a logo horizontal.
+  **Tela 1 em dois modos:** ao abrir o app = boas-vindas (ícone grande, "EDITOR DANÇANTE", Novo baile, continuar/abrir
+  outro); o pop-up **Novo baile** traz nome, data, **onde salvar** (Mac | SSD externo; SSD sem pasta abre o seletor do Mac)
+  e **upload em tempo real** (+ escolher a pasta do Drive). Depois de criar/continuar/abrir um baile (`E.sessao`), a etapa 1
+  vira o **painel do baile** (nome, data, nº de vídeos, Trocar de baile, Novo baile, onde ficam os bailes, Google Drive e
+  "Ir para a Aparência/Operação"). Trocar a pasta dos bailes volta para as boas-vindas (o baile atual fica na pasta antiga).
+  **Atenção ao instalar no Mac pelo device_commit_files:** o arquivo gravado perde o modo executável; rode
+  `chmod 755 "…/Contents/MacOS/EditorDeBailes"` depois, senão o app não abre.
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),

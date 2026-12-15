@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Editor de Bailes</title>
+<title>Editor Dançante</title>
 <link rel="icon" href="/recursos/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -72,6 +72,12 @@
   .boas{text-align:center;display:flex;flex-direction:column;align-items:center;gap:30px}
   .boas img{height:min(34vh,300px);width:auto}
   .boas h1{font-size:28px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;margin-right:-.32em}
+  .pb{width:100%;display:flex;flex-direction:column;gap:28px;padding-top:40px}
+  .pb-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .pb-info{color:var(--muted);font-size:14px;margin-top:8px}
+  .pb-h select{height:38px;max-width:220px}
+  .pb-acoes{display:flex;justify-content:flex-end}
+  .pb-acoes .btn{height:44px;padding:0 22px}
   .rolar-dica{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px}
   .rolar-dica:hover{color:var(--ink);background:var(--card)}
   .rolar-dica svg{animation:desce 2.4s cubic-bezier(.22,1,.36,1) infinite}
@@ -268,7 +274,10 @@
   .link-ap:hover{border-color:var(--line-2)}
 
   /* diálogos e avisos */
-  dialog{margin:auto;border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:14px;padding:24px;width:min(460px,92vw)}
+  dialog{margin:auto;border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:14px;padding:24px;width:min(520px,92vw)}
+  .nopc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nopc .opc{padding:12px 14px;background:var(--card-2)}
+  .nopc .opc[aria-checked="true"]{background:#14110a}
   dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
   dialog h3{font-size:20px;font-weight:700;margin-bottom:16px}
   dialog .f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:13px;color:var(--ink-2)}
@@ -284,7 +293,7 @@
 </head>
 <body>
 <header>
-  <div class="marca"><img src="/recursos/logo-horizontal.png" alt="ArestAgência"><span>Editor</span></div>
+  <div class="marca"><img src="/recursos/logo-horizontal.png" alt="ArestAgência · Editor Dançante"></div>
   <nav class="etapas" aria-label="Etapas">
     <button class="etapa" id="e1" type="button"><span class="bola">1</span><span class="nome">Baile</span></button>
     <span class="traco"></span>
@@ -302,10 +311,10 @@
 <!-- ======================= 1. BAILE ======================= -->
 <main class="tela" id="t1">
   <div class="ini">
-    <div class="dobra">
+    <div class="dobra" id="boasVindas">
     <div class="boas">
       <img src="/recursos/icone.png" alt="ArestAgência">
-      <h1>Editor de Bailes</h1>
+      <h1>Editor Dançante</h1>
     </div>
 
     <div class="comecar">
@@ -319,11 +328,15 @@
         <select id="selBaile"></select>
       </div>
     </div>
-    <a class="rolar-dica" href="#hOnde"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Onde salvar e upload</a>
     </div>
 
+    <div class="pb" id="painelBaile" hidden>
+      <div class="pb-h">
+        <div><h1 class="tit" id="pbNome"></h1><div class="pb-info" id="pbInfo"></div></div>
+        <div class="botoes"><select id="selBaile2" aria-label="Trocar de baile"></select><button class="btn" id="btNovo2" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Novo baile</button></div>
+      </div>
     <section class="cfg" aria-labelledby="hOnde">
-      <h2 id="hOnde">Onde salvar os vídeos</h2>
+      <h2 id="hOnde">Onde ficam os bailes</h2>
       <div class="opcoes" role="radiogroup" aria-labelledby="hOnde">
         <button class="opc" id="oMac" role="radio" aria-checked="false" type="button">
           <span class="t"><span class="radio"></span>Neste Mac</span>
@@ -337,6 +350,7 @@
         </button>
       </div>
       <div id="avisoPasta" class="alerta" hidden role="alert"></div>
+      <div class="nota">Trocar a pasta vale para os próximos bailes; os que já existem continuam onde foram criados.</div>
     </section>
 
     <section class="cfg" aria-labelledby="hUp">
@@ -352,6 +366,8 @@
         </div>
       </div>
     </section>
+      <div class="pb-acoes"><button class="btn ouro" id="btSeguir" type="button"></button></div>
+    </div>
 
     <div class="rodape-ini"><span id="pillHw"></span></div>
   </div>
@@ -549,7 +565,16 @@
   <h3>Novo baile</h3>
   <div class="f"><label for="nNome">Nome</label><input id="nNome" placeholder="Tardezinha" autocomplete="off"></div>
   <div class="f"><label for="nData">Data</label><input id="nData" type="date"></div>
-  <label class="chk" id="nDriveL" style="margin-bottom:6px"><input type="checkbox" id="nDrive" checked> Escolher agora a pasta do baile no Google Drive</label>
+  <div class="f"><span>Onde salvar os vídeos</span>
+    <div class="nopc" role="radiogroup" aria-label="Onde salvar os vídeos">
+      <button type="button" class="opc" id="nMac" role="radio" aria-checked="false"><span class="t"><span class="radio"></span>Neste Mac</span><span class="e" id="nMacE"></span></button>
+      <button type="button" class="opc" id="nSsd" role="radio" aria-checked="false"><span class="t"><span class="radio"></span>SSD externo</span><span class="e" id="nSsdE"></span></button>
+    </div>
+  </div>
+  <div class="caixa" style="margin-bottom:10px">
+    <div class="linha-sw"><div class="tx"><b>Upload em tempo real</b><span id="nUpTxt"></span></div><button class="sw" id="nUp" role="switch" aria-checked="false" aria-label="Upload em tempo real" type="button"></button></div>
+    <label class="chk" id="nDriveL"><input type="checkbox" id="nDrive" checked> Escolher agora a pasta do baile no Google Drive</label>
+  </div>
   <div class="nota" id="nNota"></div>
   <div class="botoes"><button class="leve" id="nCanc" type="button">Cancelar</button><button class="btn ouro p" id="nOk" type="button">Criar e ir para a Aparência</button></div>
 </dialog>
@@ -570,8 +595,8 @@
 <input type="file" id="fileParc" accept="image/png" hidden>
 <input type="file" id="filePrevia" accept="image/png" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="desligado" id="desligado" hidden>O editor parou de responder. Feche esta janela e abra o app Editor de Bailes de novo.</div>
-<div class="fechado" id="fechado"><div><h2 style="font-size:20px;margin-bottom:8px">Editor fechado</h2><p class="muted">Pode fechar esta janela. Para abrir de novo, use o app Editor de Bailes.</p></div></div>
+<div class="desligado" id="desligado" hidden>O editor parou de responder. Feche esta janela e abra o app Editor Dançante de novo.</div>
+<div class="fechado" id="fechado"><div><h2 style="font-size:20px;margin-bottom:8px">Editor fechado</h2><p class="muted">Pode fechar esta janela. Para abrir de novo, use o app Editor Dançante.</p></div></div>
 
 <script src="/recursos/qrcode.min.js"></script>
 <script>
@@ -586,7 +611,7 @@ async function api(caminho, corpo){
   const op = corpo === undefined ? {} : {method:"POST", headers:{"X-Editor":"1","Content-Type":"application/json"}, body:JSON.stringify(corpo)};
   let r;
   try{ r = await fetch(caminho, op) }
-  catch(e){ throw new Error("O editor não está respondendo. Feche esta janela e abra o app Editor de Bailes de novo.") }
+  catch(e){ throw new Error("O editor não está respondendo. Feche esta janela e abra o app Editor Dançante de novo.") }
   const d = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.erro || "Erro");
   return d;
@@ -618,6 +643,7 @@ function irPara(n){
   E.tela=n;
   for(const i of [1,2,3]) $("#t"+i).hidden = i!==n;
   desenharEtapas();
+  if(n===1) desenharT1();
   if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }) }
   if(n===3){ desenharOp(); lerPublicados() }
 }
@@ -653,7 +679,7 @@ async function iniciar(){
   $("#selBaile").innerHTML = `<option value="">Escolha…</option>` + outros.map(b=>`<option value="${esc(b)}">${esc(nomeBaile(b))} · ${esc(dataBR((inf[b]||{}).data))}</option>`).join("");
   if(atual && atual!==E.baile) await abrirBaile(atual, false);
   if(!atual){ E.baile=""; E.dados=null }
-  desenharEtapas(); desenharDriveIni();
+  desenharEtapas(); desenharDriveIni(); desenharT1();
 }
 function desenharOnde(sit){
   if(!sit) return;
@@ -685,8 +711,8 @@ function desenharOnde(sit){
 }
 $("#oMac").onclick=async()=>{ if(E.ini&&!E.ini.pasta.externo) return;
   if(!confirm("Usar a pasta Documentos/Bailes deste Mac? Os bailes que estão no SSD continuam lá.")) return;
-  try{await api("/api/trocar-pasta-bailes",{onde:"mac"}); E.baile=""; await iniciar()}catch(e){toast(e.message)} };
-$("#oSsd").onclick=async()=>{ try{await api("/api/trocar-pasta-bailes",{onde:"ssd"}); E.baile=""; await iniciar()}catch(e){toast(e.message)} };
+  try{await api("/api/trocar-pasta-bailes",{onde:"mac"}); E.baile=""; E.sessao=false; await iniciar()}catch(e){toast(e.message)} };
+$("#oSsd").onclick=async()=>{ try{await api("/api/trocar-pasta-bailes",{onde:"ssd"}); E.baile=""; E.sessao=false; await iniciar()}catch(e){toast(e.message)} };
 setInterval(async()=>{ try{ const s=await api("/api/espaco"); const mudou=E.sit&&s.desconectado!==E.sit.desconectado; desenharOnde(s); if(mudou) iniciar().catch(()=>{}) }catch(e){} },20000);
 
 function desenharUpload(){
@@ -715,23 +741,63 @@ function desenharDriveIni(){
 }
 $("#btDriveIni").onclick=escolherDrive;
 
-$("#btContinuar").onclick=()=>{ if(!E.baile) return; irPara(E.dados&&E.dados.ajustes.aparencia_aprovada?3:2) };
-$("#selBaile").onchange=async e=>{ const b=e.target.value; if(!b) return; await abrirBaile(b,true); await iniciar();
-  irPara(E.dados&&E.dados.ajustes.aparencia_aprovada?3:2) };
-$("#btNovo").onclick=()=>{
+const proxEtapa=()=>E.dados&&E.dados.ajustes.aparencia_aprovada?3:2;
+$("#btContinuar").onclick=()=>{ if(!E.baile) return; E.sessao=true; irPara(proxEtapa()) };
+async function trocarBaile(b){ if(!b) return; await abrirBaile(b,true); E.sessao=true; await iniciar(); irPara(proxEtapa()) }
+$("#selBaile").onchange=e=>trocarBaile(e.target.value);
+$("#selBaile2").onchange=e=>trocarBaile(e.target.value);
+$("#btSeguir").onclick=()=>irPara(proxEtapa());
+// tela 1: boas-vindas ao abrir o app; depois de criar/abrir um baile vira o painel de ajustes dele
+function desenharT1(){
+  const painel = !!(E.sessao && E.baile);
+  $("#boasVindas").hidden = painel; $("#painelBaile").hidden = !painel;
+  if(!painel) return;
+  const inf=((E.ini&&E.ini.info_bailes)||{})[E.baile]||{};
+  $("#pbNome").textContent = nomeBaile(E.baile);
+  const n=(E.dados&&E.dados.brutos||[]).length;
+  $("#pbInfo").textContent = [dataBR(inf.data), n?`${n} vídeo${n>1?"s":""}`:"nenhum vídeo ainda"].filter(Boolean).join(" · ");
+  const outros=((E.ini&&E.ini.bailes)||[]).filter(b=>b!==E.baile);
+  $("#selBaile2").hidden=!outros.length;
+  $("#selBaile2").innerHTML=`<option value="">Trocar de baile…</option>`+outros.map(b=>`<option value="${esc(b)}">${esc(nomeBaile(b))} · ${esc(dataBR(((E.ini.info_bailes||{})[b]||{}).data))}</option>`).join("");
+  $("#btSeguir").innerHTML = (proxEtapa()===3?"Ir para a Operação":"Ir para a Aparência")+`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="#040404" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+// novo baile: nome, data, onde salvar e upload no mesmo pop-up
+const NV={ssd:false,up:false};
+function desenharNovo(){
+  const s=E.sit||{};
+  $("#nMac").setAttribute("aria-checked",!NV.ssd); $("#nSsd").setAttribute("aria-checked",NV.ssd);
+  $("#nMacE").textContent = (s.externo?s.mac_livre:s.livre)!=null ? `${GBf(s.externo?s.mac_livre:s.livre)} livres` : "";
+  $("#nSsdE").textContent = s.externo ? (s.desconectado?`"${s.volume}" desconectado`:`"${s.volume}"${s.livre!=null?" · "+GBf(s.livre)+" livres":""}`) : "Escolher a pasta no SSD";
+  $("#nUp").setAttribute("aria-checked",NV.up);
+  $("#nUpTxt").textContent = NV.up ? "Cada vídeo editado vai para o Drive e entra à venda." : "Os vídeos ficam só no computador (baile sem internet).";
+  $("#nDriveL").hidden=!NV.up;
+  $("#nNota").textContent = `Cria a pasta “AAAA-MM-DD Nome” ${NV.ssd?(s.externo?`no SSD "${s.volume}"`:"na pasta que você escolher no SSD"):"em Documentos/Bailes"}, com 1. Brutos, 2. Prévias e 3. Finais.`;
+}
+function abrirNovo(){
   $("#nNome").value=""; $("#nData").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  const up=!!(E.ini&&E.ini.upload_ativo); $("#nDriveL").hidden=!up; $("#nDrive").checked=up;
-  const s=E.sit||{}; $("#nNota").textContent = `Cria a pasta “AAAA-MM-DD Nome” ${s.externo?`no SSD "${s.volume}"`:"em Documentos/Bailes"}, com 1. Brutos, 2. Prévias e 3. Finais.`;
-  $("#dlgNovo").showModal(); $("#nNome").focus();
-};
+  NV.ssd=!!(E.sit&&E.sit.externo); NV.up=!!(E.ini&&E.ini.upload_ativo); $("#nDrive").checked=true;
+  desenharNovo(); $("#dlgNovo").showModal(); $("#nNome").focus();
+}
+$("#btNovo").onclick=abrirNovo; $("#btNovo2").onclick=abrirNovo;
+$("#nMac").onclick=()=>{NV.ssd=false;desenharNovo()};
+$("#nSsd").onclick=()=>{NV.ssd=true;desenharNovo()};
+$("#nUp").onclick=()=>{NV.up=!NV.up;desenharNovo()};
 $("#nCanc").onclick=()=>$("#dlgNovo").close();
 $("#nOk").onclick=async()=>{
+  const nome=$("#nNome").value.trim(); if(!nome){ toast("Dê um nome ao baile"); $("#nNome").focus(); return }
+  const b=$("#nOk"); b.disabled=true;
   try{
-    const r=await api("/api/criar-baile",{nome:$("#nNome").value,data:$("#nData").value});
-    $("#dlgNovo").close(); await abrirBaile(r.nome,true); await iniciar();
-    if($("#nDrive").checked && !$("#nDriveL").hidden) await escolherDrive();
+    const s=E.sit||{};
+    if(NV.ssd && (!s.externo || s.desconectado)){ // escolhe a pasta no SSD (janela do Mac)
+      const r=await api("/api/trocar-pasta-bailes",{onde:"ssd"}); const d=await api("/api/espaco");
+      if(!d.externo){ toast("Escolha uma pasta dentro do SSD externo"); return } E.sit=d;
+    } else if(!NV.ssd && s.externo){ await api("/api/trocar-pasta-bailes",{onde:"mac"}) }
+    if(NV.up!==!!(E.ini&&E.ini.upload_ativo)){ const r=await api("/api/upload-ativo",{ativo:NV.up}); if(E.ini) E.ini.upload_ativo=r.upload_ativo }
+    const r=await api("/api/criar-baile",{nome,data:$("#nData").value});
+    $("#dlgNovo").close(); await abrirBaile(r.nome,true); E.sessao=true; await iniciar();
+    if(NV.up && $("#nDrive").checked) await escolherDrive();
     irPara(2); toast("Baile criado");
-  }catch(e){toast(e.message)}
+  }catch(e){toast(e.message)} finally{ b.disabled=false }
 };
 $("#nNome").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nOk").click()});
 
@@ -746,7 +812,7 @@ async function carregarBaile(primeira){
   if(primeira) preencherAjustes();
   else if(E.dados.versao_recursos!==E.verRec) atualizarImagens();
   $("#apBaile").textContent="· "+nomeBaile(E.baile); $("#opBaile").textContent=nomeBaile(E.baile);
-  desenharEtapas(); desenharAprov(); desenharOp();
+  desenharEtapas(); desenharAprov(); desenharOp(); if(E.tela===1) desenharT1();
 }
 
 // ======================= 2. aparência =======================
