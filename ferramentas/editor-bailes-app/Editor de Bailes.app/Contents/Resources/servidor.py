@@ -55,6 +55,8 @@ AJUSTES_PADRAO = {
     "cor_contraste": 0,       # -100..100
     "cor_saturacao": 0,       # -100..100
     "cor_temperatura": 0,     # -100 (mais frio) .. 100 (mais quente)
+    "cor_exposicao": 0,       # -100..100 = -1,5 a +1,5 ponto de luz (em luz linear, antes de tudo)
+    "cor_sombras": 0,         # -100..100: levanta ou fecha só as partes escuras (o preto e o branco ficam no lugar)
     "logos_modo": "faixa",    # faixa: logos montadas, reduzidas e embaixo | quadro: PNG pronto 9:16 por cima do vídeo inteiro
     "nome_data": True,        # nome dos arquivos com a data do baile (F. SIGLA AAAA-MM-DD - NN)
     "aparencia_aprovada": 0,  # quando a aparência foi aprovada (etapa 2 do editor); 0 = ainda não
@@ -144,12 +146,13 @@ def lut_combinado(aj, lut, n=65):
     """Um só .cube com tudo junto: brilho, contraste, saturação, temperatura, o filtro escolhido e a intensidade.
     Assim o vídeo passa por um único lut3d (bem mais rápido que vários filtros em sequência).
     Devolve o caminho (sem espaço nem acento, aceito pelo FFmpeg) ou None quando não há nada a aplicar."""
-    b, c, sa, te = (float(aj.get(k) or 0) for k in ("cor_brilho", "cor_contraste", "cor_saturacao", "cor_temperatura"))
+    b, c, sa, te, ex, sb = (float(aj.get(k) or 0) for k in ("cor_brilho", "cor_contraste", "cor_saturacao", "cor_temperatura",
+                                                         "cor_exposicao", "cor_sombras"))
     cam = caminho_lut(lut) if lut else None
     k = max(0.0, min(1.0, float(aj.get("lut_intensidade", 100)) / 100)) if cam else 0.0
-    if not (b or c or sa or te or k):
+    if not (b or c or sa or te or ex or sb or k):
         return None
-    chave = "%s|%s|%.1f|%.1f|%.1f|%.1f|%.3f|%d" % (cam, os.path.getmtime(cam) if cam else 0, b, c, sa, te, k, n)
+    chave = "%s|%s|%.1f|%.1f|%.1f|%.1f|%.1f|%.1f|%.3f|%d" % (cam, os.path.getmtime(cam) if cam else 0, b, c, sa, te, ex, sb, k, n)
     d = os.path.join(tempfile.gettempdir(), "editor-bailes-luts")
     os.makedirs(d, exist_ok=True)
     alvo = os.path.join(d, hashlib.sha1(chave.encode()).hexdigest()[:16] + ".cube")
@@ -157,12 +160,17 @@ def lut_combinado(aj, lut, n=65):
         return alvo
     cube = ler_cube(cam) if k else None
     bb, cc, ss, tt = b / 100 * 0.12, 1 + c / 100 * 0.3, 1 + sa / 100 * 0.5, te / 100 * 0.10
+    ganho, sh = 2 ** (ex / 100 * 1.5), sb / 100 * 1.4
     linhas = ["LUT_3D_SIZE %d" % n]
     for bi in range(n):
         for gi in range(n):
             for ri in range(n):
                 r, g, bl = ri / (n - 1), gi / (n - 1), bi / (n - 1)
-                # correções (na ordem: temperatura, brilho, contraste, saturação)
+                # correções (na ordem: exposição, sombras, temperatura, brilho, contraste, saturação)
+                if ex:   # exposição em luz linear (como abrir/fechar o diafragma), depois volta para a curva do vídeo
+                    r, g, bl = (min(1.0, (max(0.0, v) ** 2.2) * ganho) ** (1 / 2.2) for v in (r, g, bl))
+                if sb:   # sombras: curva que mexe nos tons escuros (pico perto de 1/3) e não move o preto nem o branco
+                    r, g, bl = (v + sh * v * (1 - v) ** 2 for v in (r, g, bl))
                 r, bl = r + tt, bl - tt
                 r, g, bl = r + bb, g + bb, bl + bb
                 r, g, bl = (r - .5) * cc + .5, (g - .5) * cc + .5, (bl - .5) * cc + .5
@@ -420,7 +428,8 @@ def salvar_ajustes(baile, novos):
     if "lut" in novos:
         a["lut"] = os.path.basename(str(novos["lut"] or "")) if (not novos["lut"] or caminho_lut(novos["lut"])) else a["lut"]
     for k, (lo, hi) in {"lut_intensidade": (0, 100), "cor_brilho": (-100, 100), "cor_contraste": (-100, 100),
-                        "cor_saturacao": (-100, 100), "cor_temperatura": (-100, 100)}.items():
+                        "cor_saturacao": (-100, 100), "cor_temperatura": (-100, 100),
+                        "cor_exposicao": (-100, 100), "cor_sombras": (-100, 100)}.items():
         if k in novos:
             a[k] = max(lo, min(hi, float(novos[k] or 0)))
     if "sigla" in novos:
@@ -978,9 +987,12 @@ def criar_baile(nome, data):
         raise ValueError("Data inválida")
     pasta = "%s %s" % (data, nome)
     b = os.path.join(pasta_bailes(), pasta)
+    novo = not os.path.isdir(b)
     for s in ESTRUTURA:
         os.makedirs(os.path.join(b, s), exist_ok=True)
     preparar_recursos(pasta)
+    if novo and listar_efeitos():   # baile novo já nasce com o Film Burn ligado (o banco de efeitos é do programa todo)
+        salvar_ajustes(pasta, {"efeito_ativo": True})
     return pasta
 
 
@@ -1670,7 +1682,7 @@ def amostra(baile, arquivo, t, tipo, sem_cor=False):
     p = preparar_recursos(baile)
     aj = ajustes(baile)
     if sem_cor:
-        aj.update(lut="", cor_brilho=0, cor_contraste=0, cor_saturacao=0, cor_temperatura=0)
+        aj.update(lut="", cor_brilho=0, cor_contraste=0, cor_saturacao=0, cor_temperatura=0, cor_exposicao=0, cor_sombras=0)
     # parte do quadro já decodificado (1080x1920, já em pé): trocar ajuste ou ver antes/depois não relê o 4K
     base = quadro_base(baile, arquivo, t)
     inf = {"largura": 1080, "altura": 1920, "duracao": 0}

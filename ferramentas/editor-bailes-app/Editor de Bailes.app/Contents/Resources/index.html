@@ -519,6 +519,8 @@
           <div class="luts" id="luts" role="listbox" aria-label="Filtros"></div>
           <div class="campo" id="campoInt"><div class="cab"><label for="cInt">Intensidade do filtro</label><output></output></div><input type="range" id="cInt" data-k="lut_intensidade" min="0" max="100" step="5"></div>
           <div class="duas">
+            <div class="campo"><div class="cab"><label for="cExp">Exposição</label><output></output></div><input type="range" id="cExp" data-k="cor_exposicao" min="-100" max="100" step="5"></div>
+            <div class="campo"><div class="cab"><label for="cSom">Sombras</label><output></output></div><input type="range" id="cSom" data-k="cor_sombras" min="-100" max="100" step="5"></div>
             <div class="campo"><div class="cab"><label for="cBri">Brilho</label><output></output></div><input type="range" id="cBri" data-k="cor_brilho" min="-100" max="100" step="5"></div>
             <div class="campo"><div class="cab"><label for="cCon">Contraste</label><output></output></div><input type="range" id="cCon" data-k="cor_contraste" min="-100" max="100" step="5"></div>
             <div class="campo"><div class="cab"><label for="cSat">Saturação</label><output></output></div><input type="range" id="cSat" data-k="cor_saturacao" min="-100" max="100" step="5"></div>
@@ -1033,7 +1035,7 @@ function resumos(){
   const a=(E.dados&&E.dados.ajustes)||{};
   $("#vLogos").textContent = a.logos_modo==="quadro" ? "PNG pronto 9:16" : `Montadas · ${a.logo_largura}%`;
   const lut=(E.luts.find(l=>l.arquivo===a.lut)||{}).nome;
-  $("#vCor").textContent = lut ? `${lut} · ${a.lut_intensidade}%` : ((a.cor_brilho||a.cor_contraste||a.cor_saturacao||a.cor_temperatura)?"Ajustada":"Sem filtro");
+  $("#vCor").textContent = lut ? `${lut} · ${a.lut_intensidade}%` : ((a.cor_exposicao||a.cor_sombras||a.cor_brilho||a.cor_contraste||a.cor_saturacao||a.cor_temperatura)?"Ajustada":"Sem filtro");
   $("#vPrevia").textContent = `${Math.round(a.previa_opacidade*100)}% · aos ${String(a.previa_inicio).replace(".",",")} s`;
   $("#vQual").textContent = {alta:"Alta",maxima:"Máxima (4K)",rapido:"Rápida"}[a.qualidade]||"Alta";
   $("#vGirar").textContent = {direita:"Para a direita",esquerda:"Para a esquerda",nao:"Não girar"}[a.girar]||"";
@@ -1180,8 +1182,8 @@ function atualizarExemplo(ja){
 $("#exT").onchange=()=>{atualizarExemplo(true);miniaturasLut()};
 
 // ----- cor e filtro
-const CAMPOS_COR=["cInt","cBri","cCon","cSat","cTem"];
-const fmtCor=(id,v)=>id==="cInt"?`${v}%`:(v>0?`+${v}`:`${v}`);
+const CAMPOS_COR=["cInt","cExp","cSom","cBri","cCon","cSat","cTem"];
+const fmtCor=(id,v)=>id==="cInt"?`${v}%`:id==="cExp"?`${v>0?"+":""}${String((v/100*1.5).toFixed(1)).replace(".",",")} EV`:(v>0?`+${v}`:`${v}`);
 async function carregarLuts(){ try{ E.luts=(await (await fetch("/api/luts")).json()).luts||[] }catch{ E.luts=[] } desenharLuts() }
 function desenharLuts(){
   const a=(E.dados&&E.dados.ajustes)||{}, atual=a.lut||"";
@@ -1225,7 +1227,7 @@ for(const id of CAMPOS_COR){ const i=$("#"+id);
   i.addEventListener("input",()=>{outputDe(i).value=fmtCor(id,i.value)});
   i.addEventListener("change",()=>salvarCor({[i.dataset.k]:Number(i.value)})); }
 $("#btZerarCor").onclick=()=>{ for(const id of CAMPOS_COR){const i=$("#"+id); i.value=id==="cInt"?100:0; outputDe(i).value=fmtCor(id,i.value)}
-  salvarCor({lut_intensidade:100,cor_brilho:0,cor_contraste:0,cor_saturacao:0,cor_temperatura:0}) };
+  salvarCor({lut_intensidade:100,cor_exposicao:0,cor_sombras:0,cor_brilho:0,cor_contraste:0,cor_saturacao:0,cor_temperatura:0}) };
 $("#btAddLut").onclick=()=>$("#fileLut").click();
 $("#fileLut").onchange=async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;

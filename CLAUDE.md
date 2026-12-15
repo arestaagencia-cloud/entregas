@@ -519,6 +519,9 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   usa silêncio), Final e Prévia; volume `efeito_som` (%, padrão 150, até 300: o som do burn é baixo perto da música).
   `info_video()` agora diz se há `audio`. Banco: botão × em cada efeito move para `Efeitos/Removidos` (não apaga;
   `/api/efeitos/remover`). Aviso amarelo quando o vídeo de teste já é um F./P. (as logos antigas estão gravadas nele).
+  **Baile novo já nasce com o efeito ligado** (15/12/2026, pedido da Aresta) se o banco tiver efeitos (`criar_baile()`).
+  Banco de efeitos e LUTs da equipe são do programa todo (Application Support), não de cada baile; NUNCA embutir efeitos
+  ou LUTs da empresa no app (repositório público, e packs comprados não podem ser redistribuídos).
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
@@ -529,7 +532,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
 - **Cor e filtro (26/11/2026):** aba Aparência > "Cor e filtro": galeria de LUTs .cube (Rec709, como a A7IV grava) com
   miniaturas do mesmo quadro do exemplo, "Sem filtro" (padrão), intensidade, brilho, contraste, saturação e temperatura
   (esquerda esfria/tira o amarelo do salão), "Ver sem cor" (antes/depois no exemplo), "Adicionar filtro (.cube)" e
-  "Abrir pasta de filtros". Vale por baile, para final e prévia (`ajustes.lut`, `lut_intensidade`, `cor_*`). LUTs do
+  "Abrir pasta de filtros". Vale por baile, para final e prévia (`ajustes.lut`, `lut_intensidade`, `cor_*`).
+  **Exposição e Sombras (15/12/2026, pedido da Aresta):** `cor_exposicao` (-100..100 = -1,5 a +1,5 EV, em luz linear,
+  aplicada antes de tudo) e `cor_sombras` (-100..100, curva v + k·v·(1-v)², mexe nos escuros sem mover preto e branco),
+  assadas no mesmo .cube de `lut_combinado()`. Ordem: exposição, sombras, temperatura, brilho, contraste, saturação, LUT. LUTs do
   editor em `Resources/luts/` (8 looks gerados por `ferramentas/editor-bailes-app/gerar_luts.py`: Natural+, Quente
   dourado, Corrige luz amarela, Cinema suave, Noite elegante, Vintage, Vibrante, Preto e branco); os da equipe em
   `~/Library/Application Support/Editor de Bailes/LUTs/`. Desempenho: o 4K é reduzido para 1080x1920 UMA vez, a cor é
