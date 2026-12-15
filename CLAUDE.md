@@ -462,6 +462,27 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   "Ir para a Aparência/Operação"). Trocar a pasta dos bailes volta para as boas-vindas (o baile atual fica na pasta antiga).
   **Atenção ao instalar no Mac pelo device_commit_files:** o arquivo gravado perde o modo executável; rode
   `chmod 755 "…/Contents/MacOS/EditorDeBailes"` depois, senão o app não abre.
+- **Telão como etapa 4 do Editor Dançante (15/12/2026, pedido da Aresta: ao abrir o telão na tela principal, o público via
+  a saída da tela cheia):** o telão do app não tem mais tela de configuração própria. `Resources/telao.html` agora é SÓ a
+  projeção (visual da TV igual ao de antes) e é a fonte direta (o `gerar_telao.py` e as peças `telao_*` foram apagados; o
+  telão do site `bailes_telao_template.html` continua separado, como reserva). Etapa **4. Telão** no `index.html`:
+  mapa das telas do Mac (`/api/telas`: JXA `NSScreen` → nome, resolução, posição convertida para coordenadas de janela;
+  selos "Editor aqui" pela posição da janela e "Telão no ar"), "Abrir telão nesta tela" (`/api/telao/abrir`: roda o
+  Chrome direto (`achar_chrome()`), perfil próprio `Application Support/Editor de Bailes/Telao`, `--window-position/
+  --window-size` da tela + `--kiosk` + `--app=/telao?modo=tela&baile=`; `caffeinate -dims -w <pid>` enquanto estiver
+  aberto; "Mover" = fecha e abre na outra), "Encerrar" (`/api/telao/fechar`, também manda o comando `fechar`).
+  A janela do telão faz `POST /api/telao/ping` a cada 0,6 s: manda o status (Nº, arquivo, pausado, tempo restante,
+  posição da janela) e recebe ajustes, comandos (`/api/telao/cmd`: pausar, anterior, proximo, tocar Nº, recarregar,
+  fechar; só conta comando novo depois de abrir) e o pedido do iPad (substitui `/api/controle/pedido` para o telão).
+  Ajustes: globais em `config.json` → `telao` (formato, lado, oferta, seg, frase, escalas, última tela; os antigos do
+  navegador foram migrados uma vez, `migrado`) e do baile em `ajustes.json` (url_galeria, preços, telao_fonte,
+  `telao_fora`). Painel ao vivo: miniatura do vídeo, Nº, Já disponível/Em edição, barra, pausar/anterior/próximo,
+  "Passar agora o Nº", oferta e giro; pílula "Telão no ar · <tela>" no topo de todas as etapas. A pré-visualização
+  (iframe `?previa=1`, recebe os ajustes por `receber()`) só carrega com o telão desligado. Na TV a pausa não escreve
+  nada na tela; sem vídeos mostra só a logo. Sem Chrome: "Abrir numa janela" (modo avulso, um clique para tela cheia).
+  Avisos: só uma tela, tela do editor escolhida, telão sem responder, janela aberta na tela errada (8 s depois).
+  Testado no Linux com telas simuladas (`EDITOR_TELAS_TESTE`, `EDITOR_CHROME`); a leitura das telas e o `--kiosk`
+  na TV só dá para conferir no Mac com a TV ligada.
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),
@@ -510,20 +531,20 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (`/api/controle/endereco`). Grade com miniatura (`/api/miniatura`, 480 px, cache em disco; no iPad com zoom de 135% centrado um pouco acima do meio, para os rostos), "Nº NN" e horário da gravação
   (mtime do bruto), mais recentes primeiro, busca por número; volta ao topo e limpa a busca após 1 min parado. Toque =
   `POST /api/controle/tocar {num}` (trava 2,5 s entre toques); o telão do app consulta `/api/controle/pedido?baile=`
-  a cada 0,5 s (`telao_ipad.js`, aplicado por `gerar_telao.py`) e TROCA NA HORA para aquele vídeo, sem fila (cada
+  a cada 0,5 s (desde 15/12/2026 vem junto no `/api/telao/ping`) e TROCA NA HORA para aquele vídeo, sem fila (cada
   toque substitui o anterior), sem etiqueta na tela (tirada a pedido em 27/11/2026); ao terminar volta para o vídeo que foi interrompido e
   segue a sequência. Pela rede só respondem `/ipad`, `/api/controle/lista`, `/api/miniatura`, `/recursos/*` e
   `POST /api/controle/tocar` (resto do editor: 403, só no próprio Mac). O iPad mostra "telão desligado" quando o telão
   não está consultando. Testado ponta a ponta no Linux (telão + iPad simulado por outro IP).
-- **Telão dentro do app (25/11/2026):** botão "Abrir telão" no editor abre `/telao` (`Resources/telao.html`, gerado de
-  `bailes_telao_template.html` por `ferramentas/editor-bailes-app/gerar_telao.py`: rode de novo se mudar o telão do site).
+- **Telão dentro do app (25/11/2026; desde 15/12/2026 é a etapa 4, ver acima):** `/telao` (`Resources/telao.html`,
+  antes gerado de `bailes_telao_template.html`; agora editado direto).
   Sem internet: lê `1. Brutos` pelo servidor local (`/api/video` com Range) a cada 5 s, numeração = `numeracao.csv`
   (mesma da edição). Fonte "brutos" (assim que chegam) ou "prontos" (toca o F. NN, sem marca d'água por cima).
   Link da galeria, preço do código e fonte ficam nos ajustes do baile; logo do parceiro = `Recursos do editor/parceiro.png`.
   Galerias conhecidas embutidas + lista do Supabase quando há internet (guardada no navegador). O telão online continua como reserva.
   Configuração tem "Tamanhos" (logos do painel, textos, QR, largura da oferta, logos sobre o vídeo, número; variáveis CSS
   `--k-*`, guardadas no navegador; padrão da Aresta: logos 65%, textos 85%, QR 100%, oferta 116%, logos sobre o vídeo 75%, número 180%) com pré-visualização ao vivo (iframe `/telao?previa=1`, girado na TV em pé). Peças em
-  `telao_ajustes.py/.html/.css/.js` e `telao_inicio.js`, aplicadas por `gerar_telao.py`.
+  (peças antigas, apagadas em 15/12/2026: os ajustes estão na etapa 4 do editor).
 - **Publicação automática na galeria (25/11/2026):** função `sincronizar-drive` (verify_jwt off). Quem chama: o Editor de Bailes,
   logo depois de copiar P/F para o Drive (repete em 20 s, 1, 2, 3.5, 5.5, 8.5, 13.5, 18.5 e 28.5 min até o número aparecer em
   `publicados`, e mostra "À venda na galeria" na fila); reserva: pg_cron `sincronizar-drive-bailes` a cada 10 min (pg_net). Para cada evento `aberto` com `drive_previas`/`drive_finais`

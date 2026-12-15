@@ -27,13 +27,15 @@ Como usar
    com a porcentagem e o tempo que falta. Dá para cancelar um vídeo ou a fila inteira.
    O Mac não dorme enquanto a fila estiver rodando e avisa quando terminar.
 
-Telão (dentro do mesmo app, funciona sem internet)
-1. Clique em "Abrir telão" no topo do editor. Abre uma janela nova: arraste para a TV.
-2. Confira o link da galeria e o preço do código (ficam guardados no baile) e o logo do parceiro
-   (para o I Dá-Lhe Samba: "Logo parceiro I Dá-Lhe Samba (branco).png").
-3. Escolha o que passa no telão: todos os brutos assim que chegam, ou só os já editados.
-4. Iniciar telão em tela cheia. Vídeos novos copiados para 1. Brutos entram sozinhos, com o mesmo número da edição.
-   Teclas: espaço pausa, setas trocam o vídeo, F tela cheia, R inverte o giro, O liga/desliga a oferta, S configura.
+Telão (etapa 4 do editor, funciona sem internet)
+1. Ligue a TV no Mac (cabo HDMI) e abra a etapa "Telão". As telas conectadas aparecem desenhadas como estão
+   arrumadas; a deste editor tem o selo "Editor aqui".
+2. Clique na TV e em "Abrir telão nesta tela". O telão abre direto em tela cheia na TV (precisa do Google Chrome);
+   esta tela continua livre para operar.
+3. Ao vivo: pausar, anterior/próximo, "Passar agora o Nº", oferta liga/desliga e giro, tudo daqui. Ajustes
+   (formato da TV, oferta, preço, link da galeria, tempo de cada vídeo, tamanhos, vídeos tirados) ficam à direita.
+4. "Encerrar telão" fecha a janela da TV. Se a outra tela ficar preta quando o telão abre, ligue em Ajustes do Sistema
+   > Mesa e Dock > "Os monitores têm Spaces separados".
 
 Bom saber
 - A edição lê o vídeo 4K uma vez só e gera o final e a prévia juntos, usando o chip do Mac.

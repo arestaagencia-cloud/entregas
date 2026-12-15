@@ -20,7 +20,7 @@ import time
 import unicodedata
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REC_APP = os.path.join(AQUI, "recursos")
@@ -47,6 +47,7 @@ AJUSTES_PADRAO = {
     "preco_codigo": 0,        # telão: preço do código em centavos
     "preco_cheio": 0,         # telão: preço "de" riscado (centavos), opcional
     "telao_fonte": "brutos",  # telão: brutos | prontos
+    "telao_fora": [],         # telão: brutos tirados da sequência (nomes dos arquivos)
     "sigla": "",              # nome dos arquivos: vazio = iniciais do nome do baile
     "lut": "",                # filtro (.cube) aplicado na final e na prévia; vazio = sem filtro
     "lut_intensidade": 100,   # %
@@ -427,6 +428,8 @@ def salvar_ajustes(baile, novos):
         a["aparencia_aprovada"] = time.time() if novos["aparencia_aprovada"] else 0
     if novos.get("telao_fonte") in ("brutos", "prontos"):
         a["telao_fonte"] = novos["telao_fonte"]
+    if isinstance(novos.get("telao_fora"), list):
+        a["telao_fora"] = [nfc(str(x))[:200] for x in novos["telao_fora"]][:3000]
     gravar_json(os.path.join(p["rec"], "ajustes.json"), a)
     return a
 
@@ -604,6 +607,196 @@ def lista_controle():
         vids.append({"num": n, "arquivo": nfc(a), "hora": hora})
     vids.sort(key=lambda x: -x["num"])
     return {"baile": baile, "telao": time.time() - CONTROLE["visto"] < 6, "videos": vids}
+
+
+# ---------------------------------------------------------------- telão numa outra tela (15/12/2026)
+# O editor lista as telas do Mac e abre o telão direto em tela cheia na tela escolhida (TV), numa janela própria do
+# Chrome (perfil "Telao", --kiosk). Tudo é operado pelo editor: a janela do telão consulta /api/telao/ping a cada
+# 0,6 s, recebe ajustes e comandos e devolve o que está passando. Ajustes do telão ficam no config.json (antes
+# ficavam no navegador) e, os do baile (link, preços, fonte, tirados), no ajustes.json do baile.
+TELAO_PADRAO = {"formato": "horizontal", "lado": "esq", "oferta": True, "seg": 20,
+                "frase": "Fale com a nossa equipe e garanta o seu código",
+                "escalas": {"logo": 0.65, "texto": 0.85, "qr": 1, "painel": 1.16, "marca": 0.75, "num": 1.8},
+                "tela": "", "migrado": False}
+LIM_ESCALAS = {"logo": (0.5, 1.8), "texto": (0.6, 1.6), "qr": (0.6, 1.8), "painel": (0.75, 1.35), "marca": (0.5, 2),
+               "num": (0.6, 2.2)}
+TELAO = {"proc": None, "cafe": None, "tela": None, "baile": "", "status": {}, "visto": 0.0,
+         "cmd": {"id": 0, "acao": "", "num": None}, "aberto_em": 0.0}
+TRAVA_TELAO = threading.Lock()
+CACHE_TELAS = {"t": 0.0, "v": []}
+JXA_TELAS = r"""ObjC.import("AppKit");
+var s = $.NSScreen.screens, out = [];
+for (var i = 0; i < s.count; i++) {
+  var sc = s.objectAtIndex(i), f = sc.frame, nome = "", id = i, emb = false;
+  try { nome = ObjC.unwrap(sc.localizedName) || ""; } catch (e) {}
+  try { id = ObjC.unwrap(sc.deviceDescription.objectForKey("NSScreenNumber")); } catch (e) {}
+  try { ObjC.import("CoreGraphics"); emb = !!$.CGDisplayIsBuiltin(id); } catch (e) {}
+  out.push({id: id, nome: nome, x: f.origin.x, y: f.origin.y, w: f.size.width, h: f.size.height,
+            escala: sc.backingScaleFactor, integrada: emb});
+}
+JSON.stringify(out);"""
+
+
+def cfg_telao():
+    t = json.loads(json.dumps(TELAO_PADRAO))
+    for k, v in (config().get("telao") or {}).items():
+        if k == "escalas" and isinstance(v, dict):
+            t["escalas"].update(v)
+        elif k in t:
+            t[k] = v
+    return t
+
+
+def salvar_cfg_telao(novos):
+    c = config()
+    t = cfg_telao()
+    if novos.get("formato") in ("horizontal", "vertical"):
+        t["formato"] = novos["formato"]
+    if novos.get("lado") in ("esq", "dir"):
+        t["lado"] = novos["lado"]
+    if "oferta" in novos:
+        t["oferta"] = bool(novos["oferta"])
+    if "seg" in novos:
+        t["seg"] = max(5, min(120, int(float(novos["seg"] or 20))))
+    if "frase" in novos:
+        t["frase"] = str(novos["frase"] or "")[:80]
+    if "tela" in novos:
+        t["tela"] = str(novos["tela"] or "")[:120]
+    if isinstance(novos.get("escalas"), dict):
+        for k, (lo, hi) in LIM_ESCALAS.items():
+            if k in novos["escalas"]:
+                t["escalas"][k] = round(max(lo, min(hi, float(novos["escalas"][k]))), 3)
+    if novos.get("migrado"):
+        t["migrado"] = True
+    c["telao"] = t
+    salvar_config(c)
+    return t
+
+
+def listar_telas(forcar=False):
+    """Telas ligadas ao Mac, em coordenadas de janela (origem no canto superior esquerdo da tela principal)."""
+    if not forcar and time.time() - CACHE_TELAS["t"] < 1.5:
+        return CACHE_TELAS["v"]
+    bruto = []
+    if os.environ.get("EDITOR_TELAS_TESTE"):
+        bruto = json.loads(os.environ["EDITOR_TELAS_TESTE"])
+    elif EH_MAC:
+        try:
+            r = subprocess.run(["osascript", "-l", "JavaScript", "-e", JXA_TELAS], capture_output=True, text=True,
+                               timeout=6)
+            bruto = json.loads(r.stdout.strip() or "[]")
+        except Exception as e:
+            registrar("não consegui ler as telas: %s" % e)
+    telas = []
+    if bruto:
+        h0 = bruto[0]["h"]
+        for i, t in enumerate(bruto):
+            nome = str(t.get("nome") or "").strip()
+            integrada = bool(t.get("integrada")) or bool(re.search(r"built-in|integrad|interna", nome, re.I))
+            if not nome:
+                nome = "Tela do Mac" if integrada else "Tela %d" % (i + 1)
+            esc = float(t.get("escala") or 1)
+            telas.append({"id": str(t.get("id", i)), "nome": nome, "w": int(t["w"]), "h": int(t["h"]),
+                          "px_w": int(round(t["w"] * esc)), "px_h": int(round(t["h"] * esc)),
+                          "left": int(t["x"]), "top": int(h0 - (t["y"] + t["h"])), "principal": i == 0,
+                          "integrada": integrada})
+    CACHE_TELAS.update(t=time.time(), v=telas)
+    return telas
+
+
+def achar_chrome():
+    if os.environ.get("EDITOR_CHROME"):
+        return os.environ["EDITOR_CHROME"]
+    for app, exe in (("Google Chrome", "Google Chrome"), ("Chromium", "Chromium"), ("Microsoft Edge", "Microsoft Edge"),
+                     ("Brave Browser", "Brave Browser")):
+        for base in ("/Applications", os.path.join(HOME, "Applications")):
+            c = os.path.join(base, app + ".app", "Contents", "MacOS", exe)
+            if os.path.isfile(c):
+                return c
+    return ""
+
+
+def telao_vivo():
+    p = TELAO["proc"]
+    rodando = p is not None and p.poll() is None
+    return rodando or time.time() - TELAO["visto"] < 4
+
+
+def fechar_telao():
+    comando_telao("fechar")   # janela avulsa (aberta sem o Chrome) também fecha
+    with TRAVA_TELAO:
+        for k in ("proc", "cafe"):
+            p = TELAO[k]
+            if p is not None and p.poll() is None:
+                try:
+                    p.terminate()
+                    p.wait(4)
+                except Exception:
+                    try:
+                        p.kill()
+                    except Exception:
+                        pass
+            TELAO[k] = None
+        TELAO.update(tela=None, status={}, visto=0.0, fechado_em=time.time())
+
+
+def abrir_telao(tela_id, baile):
+    t = next((x for x in listar_telas(True) if str(x["id"]) == str(tela_id)), None)
+    if not t:
+        raise RuntimeError("Essa tela não está mais conectada. Confira o cabo da TV.")
+    chrome = achar_chrome()
+    if not chrome:
+        raise RuntimeError("Para abrir o telão direto na TV é preciso ter o Google Chrome instalado neste Mac.")
+    fechar_telao()
+    porta = SERVIDOR["s"].server_address[1] if SERVIDOR.get("s") else 8765
+    url = "http://127.0.0.1:%d/telao?modo=tela&baile=%s" % (porta, quote(baile))
+    perfil = os.path.join(CONF_DIR, "Telao")
+    os.makedirs(perfil, exist_ok=True)
+    cmd = [chrome, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check", "--disable-sync",
+           "--autoplay-policy=no-user-gesture-required", "--disable-session-crashed-bubble",
+           "--hide-crash-restore-bubble", "--noerrdialogs", "--disable-translate", "--disable-features=Translate",
+           "--window-position=%d,%d" % (t["left"], t["top"]), "--window-size=%d,%d" % (t["w"], t["h"]),
+           "--kiosk", "--app=" + url]
+    with TRAVA_TELAO:
+        TELAO["proc"] = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                         stderr=subprocess.DEVNULL, start_new_session=True)
+        # a tela não apaga nem o Mac dorme enquanto o telão estiver aberto
+        if EH_MAC and shutil.which("caffeinate"):
+            TELAO["cafe"] = subprocess.Popen(["caffeinate", "-dims", "-w", str(TELAO["proc"].pid)],
+                                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL)
+        TELAO.update(tela=t, baile=baile, status={}, visto=0.0, aberto_em=time.time(), fechado_em=0.0)
+    salvar_cfg_telao({"tela": t["nome"]})
+    registrar("telão aberto em %s (%dx%d em %d,%d) para %s" % (t["nome"], t["w"], t["h"], t["left"], t["top"], baile))
+    return estado_vivo()
+
+
+def estado_telao(baile):
+    a = ajustes(baile) if baile else dict(AJUSTES_PADRAO)
+    try:
+        pv = int(os.path.getmtime(os.path.join(pastas(baile)["rec"], "parceiro.png"))) if baile else 0
+    except OSError:
+        pv = 0
+    aj = {k: a.get(k) for k in ("url_galeria", "preco_codigo", "preco_cheio", "telao_fonte", "telao_fora")}
+    aj["parceiro_v"] = pv
+    return {"cfg": cfg_telao(), "aj": aj, "cmd": TELAO["cmd"], "pedido": CONTROLE["pedido"]}
+
+
+def estado_vivo():
+    t = TELAO["tela"]
+    return {"vivo": telao_vivo(), "tela": t, "baile": TELAO["baile"] if telao_vivo() else "",
+            "status": TELAO["status"] if time.time() - TELAO["visto"] < 4 else {},
+            "respondendo": time.time() - TELAO["visto"] < 4, "aberto_em": TELAO["aberto_em"],
+            "chrome": bool(achar_chrome())}
+
+
+def comando_telao(acao, num=None):
+    if acao not in ("pausar", "proximo", "anterior", "tocar", "recarregar", "fechar"):
+        raise RuntimeError("Comando desconhecido")
+    c = TELAO["cmd"]
+    TELAO["cmd"] = {"id": c["id"] + 1, "acao": acao, "num": int(num) if num not in (None, "") else None,
+                    "quando": time.time()}
+    return {"ok": True, "respondendo": time.time() - TELAO["visto"] < 4}
 
 
 def estado_baile(baile):
@@ -1459,6 +1652,13 @@ class Handler(BaseHTTPRequestHandler):
                 # o telão pergunta várias vezes por segundo: diz qual baile está tocando e recebe o último pedido
                 CONTROLE["baile"], CONTROLE["visto"] = nfc(q.get("baile", "")), time.time()
                 return self.responder(200, CONTROLE["pedido"])
+            if u.path == "/api/telao/estado":
+                return self.responder(200, estado_telao(nfc(q.get("baile", ""))))
+            if u.path == "/api/telao/vivo":
+                return self.responder(200, estado_vivo())
+            if u.path == "/api/telas":
+                return self.responder(200, {"telas": listar_telas(q.get("forcar") == "1"), "mac": EH_MAC,
+                                            "chrome": bool(achar_chrome())})
             if u.path == "/api/controle/endereco":
                 return self.responder(200, {"ips": enderecos_rede()})
             if u.path in ("/", "/index.html"):
@@ -1690,6 +1890,24 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/fila/limpar":
                 limpar()
                 return self.responder(200, {"ok": True})
+            if u.path == "/api/telao/ping":
+                # a janela do telão (na TV) avisa o que está passando e recebe ajustes, comandos e o pedido do iPad
+                baile = nfc(d.get("baile", ""))
+                if time.time() - TELAO.get("fechado_em", 0) > 6:   # a janela que acabou de ser fechada não conta
+                    TELAO["status"], TELAO["visto"] = d.get("status") or {}, time.time()
+                if not TELAO["baile"]:
+                    TELAO["baile"] = baile
+                CONTROLE["baile"], CONTROLE["visto"] = baile, time.time()
+                return self.responder(200, estado_telao(baile))
+            if u.path == "/api/telao/cfg":
+                return self.responder(200, {"cfg": salvar_cfg_telao(d.get("cfg") or {})})
+            if u.path == "/api/telao/cmd":
+                return self.responder(200, comando_telao(d.get("acao", ""), d.get("num")))
+            if u.path == "/api/telao/abrir":
+                return self.responder(200, abrir_telao(d.get("tela", ""), nfc(d.get("baile", ""))))
+            if u.path == "/api/telao/fechar":
+                fechar_telao()
+                return self.responder(200, estado_vivo())
             if u.path == "/api/abrir":
                 p = pastas(d.get("baile", ""))
                 alvo = p.get(d.get("pasta", "baile"))
@@ -1721,6 +1939,10 @@ def registrar(msg):
 
 def desligar(motivo="botão Fechar editor"):
     registrar("encerrando: " + motivo)
+    try:
+        fechar_telao()
+    except Exception:
+        pass
     time.sleep(0.5)
     SERVIDOR["s"].shutdown()
 

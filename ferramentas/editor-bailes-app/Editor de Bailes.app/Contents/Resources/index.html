@@ -273,6 +273,66 @@
   .link-ap b{color:var(--ink);font-weight:600}
   .link-ap:hover{border-color:var(--line-2)}
 
+
+  /* ---------- 4. telão ---------- */
+  #t4{display:flex;gap:24px;padding:20px 28px 24px;overflow:hidden}
+  .tl{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:0}
+  .telas-p{display:flex;flex-direction:column;gap:14px}
+  .mapa{position:relative;height:176px;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#151310,#0a0a0a 75%);border:1px solid var(--line);overflow:hidden}
+  .tela-b{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line-2);background:#141414;color:var(--ink);text-align:left;overflow:hidden;transition:border-color .15s,background .15s}
+  .tela-b:hover{border-color:var(--line-3)}
+  .tela-b[aria-checked="true"]{border-color:var(--gold);background:#1a160c}
+  .tela-b .n{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tela-b .r{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tela-b .selos{display:flex;gap:4px;flex-wrap:wrap}
+  .selo-t{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card-2);color:var(--ink-2);white-space:nowrap}
+  .selo-t.voce{background:#1e2533;color:var(--azul)}
+  .selo-t.ar{background:#14281f;color:var(--ok)}
+  .mapa .vz{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:13px}
+  .tl-acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tl-acoes .esc{flex:1;min-width:220px;font-size:13px;color:var(--ink-2)}
+  .tl-acoes .esc b{color:var(--ink);font-weight:600}
+  .tl-acoes .btn.ouro{height:44px;padding:0 22px}
+  .sair-t{color:var(--erro)!important}
+  .tl-palco{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px}
+  .tl-prev{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+  .prev-caixa{position:relative;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.55);outline:1px solid var(--line)}
+  .prev-caixa iframe{position:absolute;left:50%;top:50%;width:1280px;height:720px;border:0;transform-origin:center;pointer-events:none}
+  .vivo{width:100%;height:100%;display:flex;gap:28px;align-items:center;justify-content:center;min-height:0}
+  .vivo-mini{position:relative;height:min(100%,520px);aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.55);flex:none}
+  .vivo-mini img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .vivo-mini .nn{position:absolute;left:10px;top:10px;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(4,4,4,.72);font-variant-numeric:tabular-nums}
+  .vivo-mini .pausa-v{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+  .vivo-info{width:min(380px,100%);display:flex;flex-direction:column;gap:16px}
+  .vivo-info .tt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .vivo-info .tt b{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+  .tag-v{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+  .tag-v.ok{background:#14281f;color:var(--ok)}.tag-v.ed{background:#2a210b;color:var(--gold)}
+  .vivo-info .arq{font-size:13px;color:var(--muted);margin-top:-8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tempo{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+  .ctrl{display:flex;gap:10px;align-items:center}
+  .ctrl .btn{height:48px;width:48px;padding:0}
+  .ctrl .btn.ouro{width:auto;flex:1;padding:0 20px;font-size:15px}
+  .tocar-n{display:flex;gap:8px;align-items:center}
+  .tocar-n input{width:84px;height:38px;text-align:center;font-weight:600;font-size:15px}
+  .rapidos{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+  .rapidos .linha-sw .tx b{font-size:14px}
+  .fila-t{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .fila-t .it{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);font-size:13px}
+  .fila-t .it:first-child{border-top:0}
+  .fila-t .it b{font-variant-numeric:tabular-nums}
+  .fila-t .it .a{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fila-t .it .d{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+  .fila-t .it.fora .a,.fila-t .it.fora b{opacity:.4;text-decoration:line-through}
+  .fila-t .vazio{padding:20px 12px}
+  .kbd{display:inline-block;border:1px solid var(--line-2);border-radius:5px;padding:0 6px;font-size:12px;color:var(--ink-2)}
+  .seg.cheio{display:grid;grid-template-columns:1fr 1fr}
+  .duas .campo{min-width:0}.duas .campo-txt{width:100%;min-width:0}
+  .parc-l{display:flex;align-items:center;gap:12px}
+  .parc-l .xadrez{flex:1;min-height:64px;padding:8px}
+  .parc-l .xadrez img{max-height:48px}
+  @media (max-width:1280px){.vivo-mini{height:min(100%,420px)}.vivo{gap:20px}}
+
   /* diálogos e avisos */
   dialog{margin:auto;border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:14px;padding:24px;width:min(520px,92vw)}
   .nopc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -300,8 +360,11 @@
     <button class="etapa" id="e2" type="button"><span class="bola">2</span><span class="nome">Aparência</span></button>
     <span class="traco"></span>
     <button class="etapa" id="e3" type="button"><span class="bola">3</span><span class="nome">Operação</span></button>
+    <span class="traco"></span>
+    <button class="etapa" id="e4" type="button"><span class="bola">4</span><span class="nome">Telão</span></button>
   </nav>
   <div class="direita">
+    <button class="pilula ok" id="pTelao" type="button" hidden title="Ir para o telão"><i></i><span>Telão no ar</span></button>
     <button class="pilula" id="pUpload" type="button" title="Liga ou desliga o upload em tempo real para o Google Drive"><i></i><span>Upload</span></button>
     <span class="pilula" id="pDisco" title=""><i></i><span>Disco</span></span>
     <button class="leve" id="btSair" type="button" title="Fecha o editor (cancela a fila)">Fechar</button>
@@ -514,7 +577,7 @@
       <h1 class="tit" id="opBaile"></h1>
       <div class="botoes">
         <button class="btn" id="btIpad" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/></svg>Tela do iPad</button>
-        <button class="btn" id="btTelao" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/><path d="M5.5 14h5" stroke="#F8F4F2" stroke-width="1.3" stroke-linecap="round"/></svg>Abrir telão</button>
+        <button class="btn" id="btTelao" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/><path d="M5.5 14h5" stroke="#F8F4F2" stroke-width="1.3" stroke-linecap="round"/></svg>Telão</button>
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -558,6 +621,108 @@
     </div>
     <div class="pain disco" id="disco"></div>
     <button class="link-ap" id="linkAp" type="button"><span id="linkApTxt"></span><span style="color:var(--ink)">Ajustar</span></button>
+  </aside>
+</main>
+
+<!-- ======================= 4. TELÃO ======================= -->
+<main class="tela" id="t4" hidden>
+  <section class="tl" aria-label="Telão">
+    <div class="op-h">
+      <h1 class="tit">Telão <span class="sub" id="tlSub"></span></h1>
+      <span class="pilula" id="tlEstado"><i></i><span>Desligado</span></span>
+    </div>
+    <div class="pain telas-p">
+      <div class="pain-h"><h2>Em qual tela o telão aparece</h2><span class="muted" style="font-size:12px" id="tlTelasInfo"></span></div>
+      <div class="mapa" id="mapa" role="radiogroup" aria-label="Telas conectadas ao Mac"></div>
+      <div class="tl-acoes">
+        <span class="esc" id="tlEscolha"></span>
+        <button class="leve sair-t" id="btFecharTl" type="button" hidden>Encerrar telão</button>
+        <button class="btn ouro" id="btAbrirTl" type="button" disabled>Abrir telão nesta tela</button>
+      </div>
+      <div class="alerta amarelo" id="tlAviso" hidden></div>
+    </div>
+    <div class="palco tl-palco" id="tlPalco">
+      <div class="tl-prev" id="tlPrevW">
+        <div class="prev-caixa" id="prevCaixa"><iframe id="prev" title="Pré-visualização do telão" tabindex="-1"></iframe></div>
+        <p class="nota" id="prevNota"></p>
+      </div>
+      <div class="vivo" id="tlVivo" hidden>
+        <div class="vivo-mini"><img id="vvImg" alt=""><span class="nn" id="vvNn"></span><div class="pausa-v" id="vvPausa" hidden>Pausado</div></div>
+        <div class="vivo-info">
+          <span class="eyebrow">No telão agora</span>
+          <div class="tt"><b id="vvNum">—</b><span class="tag-v" id="vvTag"></span></div>
+          <div class="arq" id="vvArq"></div>
+          <div><div class="prog"><i id="vvBar"></i></div><div class="tempo"><span id="vvPos"></span><span id="vvResta"></span></div></div>
+          <div class="ctrl">
+            <button class="btn" id="vvAnt" type="button" title="Vídeo anterior" aria-label="Vídeo anterior"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M13 3L6 8l7 5z" fill="#F8F4F2" stroke="#F8F4F2" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+            <button class="btn ouro" id="vvPausar" type="button"></button>
+            <button class="btn" id="vvProx" type="button" title="Próximo vídeo" aria-label="Próximo vídeo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10M3 3l7 5-7 5z" fill="#F8F4F2" stroke="#F8F4F2" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="tocar-n"><label class="muted" for="vvN" style="font-size:13px">Passar agora o Nº</label><input class="campo-txt" id="vvN" inputmode="numeric" placeholder="07" autocomplete="off"><button class="btn p" id="vvTocar" type="button">Passar</button></div>
+          <div class="rapidos">
+            <div class="linha-sw"><div class="tx"><b>Oferta e QR</b><span id="vvOfTxt"></span></div><button class="sw" id="vvOferta" role="switch" aria-checked="false" aria-label="Mostrar a oferta" type="button"></button></div>
+            <button class="btn p" id="vvGiro" type="button" hidden>Inverter o giro da TV em pé</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ajustes" aria-label="Ajustes do telão">
+    <div class="acord">
+      <details class="ac" open>
+        <summary>Formato da TV <span class="v"><span id="vFormato"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="seg cheio" id="tlFormato" role="group" aria-label="Formato da TV"><button type="button" data-f="horizontal">TV deitada</button><button type="button" data-f="vertical">TV em pé</button></div>
+          <div class="campo" id="tlLadoC"><div class="cab"><label>Para que lado a TV foi girada</label></div>
+            <div class="seg cheio" id="tlLado" role="group" aria-label="Lado do giro"><button type="button" data-l="esq">Esquerda ↺</button><button type="button" data-l="dir">Direita ↻</button></div>
+            <div class="nota">Em pé, o Mac e a TV ficam sem nenhum ajuste: o telão desenha a imagem girada e a TV vai em pé no suporte.</div></div>
+        </div>
+      </details>
+      <details class="ac">
+        <summary>Oferta e QR <span class="v"><span id="vOferta"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="linha-sw"><div class="tx"><b style="font-size:14px">Mostrar a oferta</b><span id="tlOfTxt"></span></div><button class="sw" id="tlOferta" role="switch" aria-checked="false" aria-label="Mostrar a oferta" type="button"></button></div>
+          <div class="campo"><div class="cab"><label for="tlLink">Link da galeria do baile</label></div><input class="campo-txt" id="tlLink" list="tlGalerias" placeholder="https://entregas.arestagencia.com.br/bailes/…" autocomplete="off" spellcheck="false"><datalist id="tlGalerias"></datalist><div class="nota">O QR leva para a galeria (vídeo à venda) ou para o “Me avise” (em edição). Funciona sem internet: quem escaneia usa a do celular.</div></div>
+          <div class="duas">
+            <div class="campo"><div class="cab"><label for="tlPreco">Preço do código (R$)</label></div><input class="campo-txt" id="tlPreco" inputmode="decimal" placeholder="30"></div>
+            <div class="campo"><div class="cab"><label for="tlCheio">Preço “de” riscado</label></div><input class="campo-txt" id="tlCheio" inputmode="decimal" placeholder="opcional"></div>
+          </div>
+          <div class="campo"><div class="cab"><label for="tlFrase">Frase da oferta</label></div><input class="campo-txt" id="tlFrase" maxlength="80"></div>
+          <div class="campo"><div class="cab"><label>Logo do parceiro</label></div>
+            <div class="parc-l"><div class="xadrez"><img id="tlParcImg" alt=""><span class="nota" id="tlParcTxt">Sem logo: o telão mostra só a ArestAgência.</span></div><button class="btn p" id="tlParcBt" type="button">Trocar na Aparência</button></div>
+            <div class="nota">O mesmo logo dos vídeos editados: sempre a versão branca, PNG sem fundo.</div></div>
+        </div>
+      </details>
+      <details class="ac">
+        <summary>Vídeos <span class="v"><span id="vVideos"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="seg cheio" id="tlFonte" role="group" aria-label="O que passa no telão"><button type="button" data-fonte="brutos">Brutos, assim que chegam</button><button type="button" data-fonte="prontos">Só os editados</button></div>
+          <div class="campo"><div class="cab"><label for="tlSeg">Tempo de cada vídeo</label><output id="tlSegO"></output></div><input type="range" id="tlSeg" min="5" max="60" step="1"></div>
+          <div class="campo"><div class="cab"><label>Sequência</label><span class="muted" id="tlFilaInfo"></span></div><div class="fila-t" id="tlFila"></div>
+            <div class="nota">Desmarque um vídeo para ele não passar (ex.: gravação com erro). Vídeos novos do cartão entram sozinhos.</div></div>
+        </div>
+      </details>
+      <details class="ac">
+        <summary>Tamanhos <span class="v"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in" id="tlEsc">
+          <div class="campo"><div class="cab"><label>Logos da oferta</label><output></output></div><input type="range" min="0.5" max="1.8" step="0.05" data-esc="logo"></div>
+          <div class="campo"><div class="cab"><label>Textos da oferta</label><output></output></div><input type="range" min="0.6" max="1.6" step="0.05" data-esc="texto"></div>
+          <div class="campo"><div class="cab"><label>QR Code</label><output></output></div><input type="range" min="0.6" max="1.8" step="0.05" data-esc="qr"></div>
+          <div class="campo"><div class="cab"><label>Largura da oferta</label><output></output></div><input type="range" min="0.75" max="1.35" step="0.01" data-esc="painel"></div>
+          <div class="campo"><div class="cab"><label>Logos sobre o vídeo</label><output></output></div><input type="range" min="0.5" max="2" step="0.05" data-esc="marca"></div>
+          <div class="campo"><div class="cab"><label>Número do vídeo</label><output></output></div><input type="range" min="0.6" max="2.2" step="0.05" data-esc="num"></div>
+          <div class="botoes"><button class="leve" id="tlEscPadrao" type="button">Voltar ao padrão</button></div>
+        </div>
+      </details>
+      <details class="ac">
+        <summary>Teclado e iPad <span class="v"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="nota" style="line-height:1.9">Tudo se opera daqui, sem encostar na TV. Se alguém estiver no teclado do telão: <span class="kbd">espaço</span> pausa · <span class="kbd">←</span> <span class="kbd">→</span> troca o vídeo · <span class="kbd">R</span> inverte o giro · <span class="kbd">O</span> liga/desliga a oferta. Para fechar o telão por lá: <span class="kbd">⌘ Q</span>.</div>
+          <button class="btn p" id="tlIpad" type="button">Tela do iPad</button>
+        </div>
+      </details>
+    </div>
   </aside>
 </main>
 
@@ -641,15 +806,17 @@ let LIM = {pouco:30*1024**3, sem:6*1024**3};
 function irPara(n){
   if(n>1 && !E.baile){ toast("Crie ou escolha um baile primeiro"); return }
   E.tela=n;
-  for(const i of [1,2,3]) $("#t"+i).hidden = i!==n;
+  for(const i of [1,2,3,4]) $("#t"+i).hidden = i!==n;
+  if(n!==4) descarregarPrevia();
   desenharEtapas();
   if(n===1) desenharT1();
   if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }) }
   if(n===3){ desenharOp(); lerPublicados() }
+  if(n===4){ carregarT4().then(desenharVivo).catch(e=>toast(e.message)) }
 }
 function desenharEtapas(){
   const ap = !!(E.dados && E.dados.ajustes.aparencia_aprovada);
-  const est = [[1,!!E.baile],[2,ap],[3,false]];
+  const est = [[1,!!E.baile],[2,ap],[3,false],[4,false]];
   for(const [i,feita] of est){
     const b=$("#e"+i); b.classList.toggle("on",E.tela===i); b.classList.toggle("feita",E.tela!==i&&feita);
     b.disabled = i>1 && !E.baile;
@@ -657,7 +824,7 @@ function desenharEtapas(){
   }
   $("#e1 .nome").textContent = E.baile ? nomeBaile(E.baile) : "Baile";
 }
-$("#e1").onclick=()=>irPara(1); $("#e2").onclick=()=>irPara(2); $("#e3").onclick=()=>irPara(3);
+$("#e1").onclick=()=>irPara(1); $("#e2").onclick=()=>irPara(2); $("#e3").onclick=()=>irPara(3); $("#e4").onclick=()=>irPara(4);
 $("#linkAp").onclick=()=>irPara(2);
 
 // ======================= 1. início =======================
@@ -1348,12 +1515,245 @@ async function mostrarIpad(){
 }
 $("#btIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
 $("#ipAtual").onclick=mostrarIpad; $("#ipOk").onclick=()=>$("#dlgIpad").close();
-$("#btTelao").onclick=()=>{const w=window.open(`/telao?baile=${enc(E.baile)}`,"telao","popup,width=1280,height=800");if(!w)location.href=`/telao?baile=${enc(E.baile)}`};
+$("#btTelao").onclick=()=>irPara(4);
 $("#btSair").onclick=async()=>{
   if(E.fila.some(j=>ATIVOS.includes(j.estado))&&!confirm("Ainda tem vídeo na fila. Fechar mesmo assim? A edição em andamento será cancelada."))return;
   try{await api("/api/sair",{})}catch(e){}
   $("#fechado").classList.add("on");
 };
+
+// ======================= 4. telão =======================
+// O telão abre direto em tela cheia na tela escolhida (TV), numa janela própria; daqui se opera tudo.
+const TL = {cfg:null, aj:null, telas:[], sel:"", vivo:null, chrome:true, mac:true, tSalvar:null, ultPrev:"", tamPrev:""};
+const GAL_FIXAS = [{nome:"Dance.com",url:"https://entregas.arestagencia.com.br/bailes/dancecom",preco:3000},{nome:"Tardezinha",url:"https://entregas.arestagencia.com.br/bailes/tardezinha",preco:3000},{nome:"I Dá-lhe Samba",url:"https://entregas.arestagencia.com.br/bailes/idalhesamba",preco:3500}];
+const PADRAO_ESC = {logo:0.65, texto:0.85, qr:1, painel:1.16, marca:0.75, num:1.8};
+const centavos = v => { const c=Math.round(Number(String(v||"").replace(/[^\d,.]/g,"").replace(/\./g,"").replace(",","."))*100); return c>0?c:0 };
+const realTxt = c => c ? (c/100).toLocaleString("pt-BR",{minimumFractionDigits:c%100?2:0}) : "";
+const chaveN = n => String(n||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+
+async function carregarT4(){
+  const est = await api(`/api/telao/estado?baile=${enc(E.baile)}`);
+  TL.cfg=est.cfg; TL.aj=est.aj;
+  if(!TL.cfg.migrado) await migrarTelao();
+  // link da galeria: na primeira vez, tenta achar pelo nome do baile
+  if(!TL.aj.url_galeria){
+    const n=chaveN(nomeBaile(E.baile)), g=galerias().find(g=>{const k=chaveN(g.nome);return n.includes(k)||k.includes(n)});
+    if(g) await salvarAjTelao({url_galeria:g.url, preco_codigo:TL.aj.preco_codigo||g.preco||0});
+  }
+  desenharAjTelao(); desenharFilaTelao(); lerTelas(true); lerVivo();
+}
+// ajustes que ficavam no navegador (telão antigo) passam para o editor, uma vez
+async function migrarTelao(){
+  const L=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
+  const c={migrado:true};
+  if(L("telao-formato")) c.formato=L("telao-formato");
+  if(L("telao-lado")) c.lado=L("telao-lado");
+  if(L("telao-com-oferta")!==null) c.oferta=!!L("telao-com-oferta");
+  if(L("telao-seg")) c.seg=L("telao-seg");
+  if(L("telao-oferta")) c.frase=L("telao-oferta");
+  if(L("telao-escalas")) c.escalas=L("telao-escalas");
+  try{ TL.cfg=(await api("/api/telao/cfg",{cfg:c})).cfg }catch(e){}
+  const fora=L(`telao-fora-${E.baile}`);
+  if(Array.isArray(fora)&&fora.length&&!(TL.aj.telao_fora||[]).length) await salvarAjTelao({telao_fora:fora});
+}
+let GAL_SITE=null;
+function galerias(){ const l=[...GAL_FIXAS]; for(const g of GAL_SITE||[]) if(!l.some(x=>x.url===g.url)) l.push(g); return l }
+fetch(`${SUPA.url}/rest/v1/eventos?select=nome,url_galeria,preco_codigo_centavos&url_galeria=not.is.null`,{headers:{apikey:SUPA.chave}})
+  .then(r=>r.ok?r.json():[]).then(ev=>{GAL_SITE=ev.map(e=>({nome:e.nome,url:e.url_galeria,preco:e.preco_codigo_centavos||0}));
+    if($("#tlGalerias")) $("#tlGalerias").innerHTML=galerias().map(g=>`<option value="${esc(g.url)}">${esc(g.nome)}</option>`).join("")}).catch(()=>{});
+
+function salvarCfgTelao(parte, ja){
+  Object.assign(TL.cfg, parte); if(parte.escalas) TL.cfg.escalas=Object.assign({},TL.cfg.escalas,parte.escalas);
+  desenharAjTelao(); empurrarPrevia();
+  clearTimeout(TL.tSalvar);
+  const ir=()=>api("/api/telao/cfg",{cfg:TL.cfg}).catch(e=>toast(e.message));
+  if(ja) ir(); else TL.tSalvar=setTimeout(ir,250);
+}
+async function salvarAjTelao(parte){
+  Object.assign(TL.aj, parte);
+  try{ const a=await api("/api/ajustes",{baile:E.baile,ajustes:parte}); E.dados.ajustes=a;
+    for(const k of ["url_galeria","preco_codigo","preco_cheio","telao_fonte","telao_fora"]) TL.aj[k]=a[k] }catch(e){ toast(e.message) }
+  desenharAjTelao(); empurrarPrevia();
+}
+function desenharAjTelao(){
+  const c=TL.cfg, a=TL.aj; if(!c) return;
+  $$("#tlFormato button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===c.formato));
+  $$("#tlLado button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===c.lado));
+  $("#tlLadoC").hidden = c.formato!=="vertical";
+  $("#vFormato").textContent = c.formato==="vertical" ? `Em pé · ${c.lado==="dir"?"direita":"esquerda"}` : "Deitada";
+  for(const id of ["#tlOferta","#vvOferta"]) $(id).setAttribute("aria-checked",!!c.oferta);
+  const ofTxt = c.oferta ? "Painel com o preço e o QR ao lado do vídeo" : "Só o vídeo, com as logos por cima e o QR no canto quando já está à venda";
+  $("#tlOfTxt").textContent=ofTxt; $("#vvOfTxt").textContent=c.oferta?"Ligada":"Só vídeos";
+  $("#vOferta").textContent = c.oferta ? (a.preco_codigo?`Com oferta · R$ ${realTxt(a.preco_codigo)}`:"Com oferta") : "Só vídeos";
+  if(document.activeElement!==$("#tlLink")) $("#tlLink").value=a.url_galeria||"";
+  if(document.activeElement!==$("#tlPreco")) $("#tlPreco").value=realTxt(a.preco_codigo);
+  if(document.activeElement!==$("#tlCheio")) $("#tlCheio").value=realTxt(a.preco_cheio);
+  if(document.activeElement!==$("#tlFrase")) $("#tlFrase").value=c.frase||"";
+  $("#tlParcImg").src = a.parceiro_v ? `/api/imagem?baile=${enc(E.baile)}&tipo=parceiro&v=${a.parceiro_v}` : "";
+  $("#tlParcTxt").hidden = !!a.parceiro_v;
+  $$("#tlFonte button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fonte===(a.telao_fonte||"brutos")));
+  $("#tlSeg").value=c.seg; $("#tlSegO").textContent=`${c.seg} s`;
+  $("#vVideos").textContent = `${(a.telao_fonte||"brutos")==="prontos"?"Editados":"Brutos"} · ${c.seg} s`;
+  $$("#tlEsc input").forEach(i=>{ i.value=c.escalas[i.dataset.esc]; i.previousElementSibling.querySelector("output").textContent=Math.round(c.escalas[i.dataset.esc]*100)+"%" });
+  $("#vvGiro").hidden = c.formato!=="vertical";
+  $("#tlSub").textContent = c.formato==="vertical" ? "TV em pé" : "TV deitada";
+}
+$("#tlFormato").onclick=e=>{const b=e.target.closest("button"); if(b) salvarCfgTelao({formato:b.dataset.f},true)};
+$("#tlLado").onclick=e=>{const b=e.target.closest("button"); if(b) salvarCfgTelao({lado:b.dataset.l},true)};
+$("#tlOferta").onclick=$("#vvOferta").onclick=()=>salvarCfgTelao({oferta:!TL.cfg.oferta},true);
+$("#vvGiro").onclick=()=>salvarCfgTelao({lado:TL.cfg.lado==="dir"?"esq":"dir"},true);
+$("#tlSeg").oninput=()=>salvarCfgTelao({seg:Number($("#tlSeg").value)});
+$("#tlFrase").onchange=()=>salvarCfgTelao({frase:$("#tlFrase").value},true);
+$$("#tlEsc input").forEach(i=>i.oninput=()=>salvarCfgTelao({escalas:{[i.dataset.esc]:Number(i.value)}}));
+$("#tlEscPadrao").onclick=()=>salvarCfgTelao({escalas:{...PADRAO_ESC}},true);
+$("#tlLink").onchange=()=>salvarAjTelao({url_galeria:$("#tlLink").value.trim()}).then(()=>{ $("#aGal").value=TL.aj.url_galeria; E.publicados=null });
+$("#tlPreco").onchange=()=>salvarAjTelao({preco_codigo:centavos($("#tlPreco").value)});
+$("#tlCheio").onchange=()=>salvarAjTelao({preco_cheio:centavos($("#tlCheio").value)});
+$("#tlFonte").onclick=e=>{const b=e.target.closest("button"); if(b) salvarAjTelao({telao_fonte:b.dataset.fonte}).then(desenharFilaTelao)};
+$("#tlParcBt").onclick=()=>{ irPara(2); const d=document.querySelector("aside.ajustes details.ac"); if(d){ d.open=true; d.scrollIntoView({block:"start"}) } };
+$("#tlIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
+
+function desenharFilaTelao(){
+  if(!E.dados||!TL.aj) return;
+  const prontos=(TL.aj.telao_fonte||"brutos")==="prontos", fora=new Set(TL.aj.telao_fora||[]);
+  const L=E.dados.brutos.filter(b=>!prontos||b.final);
+  const passam=L.filter(b=>!fora.has(b.arquivo)).length;
+  $("#tlFilaInfo").textContent = L.length ? `${passam} de ${L.length} passam` : "";
+  const chave=L.map(b=>b.arquivo+fora.has(b.arquivo)).join("|")+prontos;
+  if(chave===desenharFilaTelao.u) return; desenharFilaTelao.u=chave;
+  $("#tlFila").innerHTML = L.length ? L.slice().reverse().map(b=>`<label class="it ${fora.has(b.arquivo)?"fora":""}"><b>${nn(b.num)}</b><span class="a">${esc(b.arquivo)}</span><span class="d">${b.duracao?dur(b.duracao):""}</span><input type="checkbox" data-arq="${esc(b.arquivo)}" ${fora.has(b.arquivo)?"":"checked"} aria-label="Passar o Nº ${nn(b.num)}" style="accent-color:var(--gold);width:16px;height:16px"></label>`).join("")
+    : `<div class="vazio">${prontos?"Nenhum vídeo editado ainda.":"Nenhum vídeo em 1. Brutos ainda. Arraste os do cartão na Operação."}</div>`;
+}
+$("#tlFila").onchange=e=>{ const a=e.target.dataset.arq; if(a==null) return;
+  const f=new Set(TL.aj.telao_fora||[]); e.target.checked?f.delete(a):f.add(a); salvarAjTelao({telao_fora:[...f]}).then(desenharFilaTelao) };
+
+// ---------- telas conectadas ----------
+async function lerTelas(forcar){
+  try{ const d=await (await fetch(`/api/telas${forcar?"?forcar=1":""}`,{cache:"no-store"})).json(); TL.telas=d.telas||[]; TL.chrome=d.chrome; TL.mac=d.mac }catch{ TL.telas=[] }
+  desenharTelas();
+}
+function telaDaJanela(){
+  const cx=window.screenX+window.outerWidth/2, cy=window.screenY+window.outerHeight/2;
+  return TL.telas.find(t=>cx>=t.left&&cx<t.left+t.w&&cy>=t.top&&cy<t.top+t.h) || TL.telas.find(t=>t.principal);
+}
+function desenharTelas(){
+  const m=$("#mapa"), T=TL.telas, minha=telaDaJanela(), vivo=TL.vivo&&TL.vivo.vivo?TL.vivo.tela:null;
+  if(!T.length){
+    m.innerHTML=`<div class="vz">${TL.mac?"Não consegui ler as telas do Mac. Confira o cabo da TV e espere alguns segundos.":"As telas só aparecem no Mac."}</div>`;
+    $("#tlTelasInfo").textContent=""; $("#tlEscolha").textContent=""; $("#btAbrirTl").disabled=!vivo; avisoTelas(); return;
+  }
+  // escolha: a do telão no ar > a escolhida antes > a última usada > outra que não seja a do editor
+  if(!T.some(t=>t.id===TL.sel)) TL.sel = (vivo&&T.some(t=>t.id===vivo.id)&&vivo.id) || (T.find(t=>t.nome===TL.cfg?.tela&&t!==minha)||T.find(t=>t!==minha)||T[0]).id;
+  const x0=Math.min(...T.map(t=>t.left)), y0=Math.min(...T.map(t=>t.top)), x1=Math.max(...T.map(t=>t.left+t.w)), y1=Math.max(...T.map(t=>t.top+t.h));
+  const W=m.clientWidth-32, H=m.clientHeight-32, k=Math.min(W/(x1-x0), H/(y1-y0)), ox=(m.clientWidth-(x1-x0)*k)/2, oy=(m.clientHeight-(y1-y0)*k)/2;
+  m.innerHTML=T.map(t=>{ const sel=t.id===TL.sel;
+    const selos=[minha===t?`<span class="selo-t voce">Editor aqui</span>`:"", vivo&&vivo.id===t.id?`<span class="selo-t ar">Telão no ar</span>`:""].join("");
+    return `<button type="button" class="tela-b" role="radio" aria-checked="${sel}" data-id="${esc(t.id)}" style="left:${ox+(t.left-x0)*k+3}px;top:${oy+(t.top-y0)*k+3}px;width:${t.w*k-6}px;height:${t.h*k-6}px" aria-label="${esc(t.nome)}, ${t.px_w} por ${t.px_h}">
+      <span class="n">${esc(t.nome)}</span><span><span class="selos">${selos}</span><span class="r">${t.px_w} × ${t.px_h}</span></span></button>` }).join("");
+  $("#tlTelasInfo").textContent = `${T.length} tela${T.length>1?"s":""} conectada${T.length>1?"s":""}`;
+  const s=T.find(t=>t.id===TL.sel);
+  const noAr = vivo && vivo.id===s.id;
+  $("#tlEscolha").innerHTML = noAr ? `O telão está no ar em <b>${esc(s.nome)}</b>.` : `Escolhida: <b>${esc(s.nome)}</b>${minha===s?" · é a tela deste editor":""}`;
+  $("#btAbrirTl").disabled = !!noAr;
+  $("#btAbrirTl").textContent = noAr ? "No ar nesta tela" : vivo ? "Mover o telão para esta tela" : "Abrir telão nesta tela";
+  avisoTelas();
+}
+function avisoTelas(){
+  const T=TL.telas, s=T.find(t=>t.id===TL.sel), minha=telaDaJanela(), v=TL.vivo;
+  let a="";
+  if(!TL.chrome) a="<b>Falta o Google Chrome.</b> Ele abre o telão direto na TV, em tela cheia. Sem ele, use “Abrir numa janela” e arraste para a TV.";
+  else if(v&&v.vivo&&!v.respondendo&&Date.now()/1000-v.aberto_em>12) a="<b>O telão não está respondendo.</b> Feche e abra de novo nesta tela.";
+  else if(v&&v.vivo&&v.respondendo&&Date.now()/1000-v.aberto_em>8&&v.status&&v.status.janela&&v.tela&&!dentro(v.status.janela,v.tela)) a=`<b>O Mac abriu o telão em outra tela.</b> Toque em “Mover o telão para esta tela” para tentar de novo.`;
+  else if(T.length===1) a="<b>Só a tela deste Mac está conectada.</b> Ligue a TV no cabo HDMI e ela aparece aqui em alguns segundos. Se abrir aqui mesmo, o telão cobre o editor (para voltar: ⌘ Tab).";
+  else if(s&&minha===s&&!(v&&v.vivo)) a="<b>Esta é a tela do editor.</b> O telão vai cobrir o editor; escolha a TV para operar daqui.";
+  $("#tlAviso").innerHTML=a+(!TL.chrome?` <button class="btn p" id="btJanelaTl" type="button" style="margin-top:6px;align-self:flex-start">Abrir numa janela</button>`:"");
+  $("#tlAviso").hidden=!a;
+  const bj=$("#btJanelaTl"); if(bj) bj.onclick=()=>window.open(`/telao?baile=${enc(E.baile)}`,"telao","popup,width=1280,height=760");
+}
+const dentro=(j,t)=>{ const cx=j.x+j.w/2, cy=j.y+j.h/2; return cx>=t.left&&cx<t.left+t.w&&cy>=t.top&&cy<t.top+t.h };
+$("#mapa").onclick=e=>{ const b=e.target.closest(".tela-b"); if(!b) return; TL.sel=b.dataset.id; desenharTelas() };
+$("#mapa").onkeydown=e=>{ if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return; e.preventDefault();
+  const i=TL.telas.findIndex(t=>t.id===TL.sel), n=TL.telas.length, d=["ArrowLeft","ArrowUp"].includes(e.key)?-1:1;
+  TL.sel=TL.telas[(i+d+n)%n].id; desenharTelas(); $(`.tela-b[data-id="${CSS.escape(TL.sel)}"]`)?.focus() };
+$("#btAbrirTl").onclick=async()=>{
+  const b=$("#btAbrirTl"); b.disabled=true; b.textContent="Abrindo…";
+  try{ TL.vivo=await api("/api/telao/abrir",{tela:TL.sel,baile:E.baile}); toast("Telão aberto. Confira a TV.") }catch(e){ toast(e.message) }
+  desenharVivo(); desenharTelas();
+};
+$("#btFecharTl").onclick=async()=>{
+  if(!confirm("Encerrar o telão? A TV fica preta até abrir de novo.")) return;
+  try{ TL.vivo=await api("/api/telao/fechar",{}) }catch(e){ toast(e.message) }
+  desenharVivo(); desenharTelas();
+};
+
+// ---------- ao vivo ----------
+async function lerVivo(){
+  try{ TL.vivo=await (await fetch("/api/telao/vivo",{cache:"no-store"})).json() }catch{ return }
+  desenharVivo();
+}
+function desenharVivo(){
+  const v=TL.vivo, no=!!(v&&v.vivo), st=(v&&v.status)||{};
+  $("#pTelao").hidden=!no;
+  if(no) $("#pTelao span").textContent = v.tela ? `Telão no ar · ${v.tela.nome}` : "Telão no ar";
+  if(E.tela!==4) return;
+  const e=$("#tlEstado"); e.className="pilula "+(no?(v.respondendo?"ok":"aviso"):"");
+  e.querySelector("span").textContent = no ? (v.respondendo?(st.pausado?"No ar · pausado":"No ar"):"Abrindo…") : "Desligado";
+  $("#btFecharTl").hidden=!no;
+  $("#tlVivo").hidden=!no; $("#tlPrevW").hidden=no;
+  if(!no){ ajustarPrevia(); return }
+  descarregarPrevia();
+  if(v.baile&&v.baile!==E.baile) $("#tlEscolha").innerHTML+=` <span class="muted">· passando ${esc(nomeBaile(v.baile))}</span>`;
+  if(st.num){
+    $("#vvNum").textContent=`Nº ${nn(st.num)}`; $("#vvNn").textContent=`Nº ${nn(st.num)}`;
+    const tg=$("#vvTag"); tg.className="tag-v "+(st.disp?"ok":"ed"); tg.textContent=st.disp?"Já disponível":"Em edição";
+    $("#vvArq").textContent=st.arquivo+(st.pronto?" · editado":"");
+    const src=`/api/miniatura?baile=${enc(v.baile||E.baile)}&arquivo=${enc(st.arquivo)}`;
+    if($("#vvImg").dataset.src!==src){ $("#vvImg").dataset.src=src; $("#vvImg").src=src }
+    TL.resta={ms:st.restante, seg:st.seg, quando:performance.now(), pausado:st.pausado};
+    $("#vvPos").textContent = st.total ? `${st.pos+1} de ${st.total}` : "";
+  } else {
+    $("#vvNum").textContent="—"; $("#vvNn").textContent=""; $("#vvTag").textContent=""; $("#vvTag").className="tag-v";
+    $("#vvArq").textContent = st.comecou===false ? "Esperando o clique na janela do telão" : "Esperando o primeiro vídeo em 1. Brutos";
+    $("#vvImg").removeAttribute("src"); $("#vvImg").dataset.src=""; TL.resta=null; $("#vvPos").textContent="";
+  }
+  $("#vvPausa").hidden=!st.pausado;
+  $("#vvPausar").innerHTML = st.pausado
+    ? `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2l9 5-9 5z" fill="#040404"/></svg>Continuar`
+    : `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2v10M10.5 2v10" stroke="#040404" stroke-width="2.4" stroke-linecap="round"/></svg>Pausar`;
+}
+// barra do vídeo ao vivo (anda sozinha entre uma leitura e outra)
+(function barraVivo(){ requestAnimationFrame(barraVivo); const r=TL.resta; if(!r||E.tela!==4) return;
+  const ms=Math.max(0,r.ms-(r.pausado?0:performance.now()-r.quando)), tot=Math.max(1,(r.seg||20)*1000);
+  $("#vvBar").style.width=`${Math.min(100,(1-ms/tot)*100)}%`; $("#vvResta").textContent=`${Math.ceil(ms/1000)} s`; })();
+async function cmdTelao(acao,num){ try{ const r=await api("/api/telao/cmd",{acao,num}); if(!r.respondendo) toast("O telão não está respondendo"); setTimeout(lerVivo,350) }catch(e){ toast(e.message) } }
+$("#vvPausar").onclick=()=>cmdTelao("pausar");
+$("#vvAnt").onclick=()=>cmdTelao("anterior");
+$("#vvProx").onclick=()=>cmdTelao("proximo");
+const passarN=()=>{ const n=parseInt($("#vvN").value,10); if(!n){ $("#vvN").focus(); return }
+  if(!E.dados.brutos.some(b=>b.num===n)){ toast(`Não há Nº ${nn(n)} neste baile`); return } cmdTelao("tocar",n); $("#vvN").value="" };
+$("#vvTocar").onclick=passarN; $("#vvN").onkeydown=e=>{ if(e.key==="Enter") passarN() };
+$("#pTelao").onclick=()=>irPara(4);
+
+// ---------- pré-visualização (só com o telão desligado: não toca um 4K escondido à toa) ----------
+function ajustarPrevia(){
+  if(E.tela!==4||!TL.cfg) return;
+  const f=$("#prev"), cx=$("#prevCaixa"), pal=$("#tlPalco"), vert=TL.cfg.formato==="vertical";
+  const W=pal.clientWidth-40, H=pal.clientHeight-70;
+  const [w,h] = vert ? [Math.min(W,H*9/16), Math.min(W,H*9/16)*16/9] : [Math.min(W,H*16/9), Math.min(W,H*16/9)*9/16];
+  cx.style.width=`${Math.max(120,w)}px`; cx.style.height=`${Math.max(68,h)}px`;
+  const esc_ = vert ? Math.min(w/720,h/1280) : Math.min(w/1280,h/720);
+  const giro = vert ? (TL.cfg.lado==="dir"?-90:90) : 0;
+  f.style.transform=`translate(-50%,-50%) rotate(${giro}deg) scale(${esc_})`;
+  $("#prevNota").textContent = vert ? "Pré-visualização · TV em pé, como o público vê" : "Pré-visualização · TV deitada";
+  if(!f.getAttribute("src")){ f.src=`/telao?previa=1&baile=${enc(E.baile)}`; TL.ultPrev=""; f.onload=empurrarPrevia }
+}
+function empurrarPrevia(){
+  const f=$("#prev"); if(E.tela===4&&!(TL.vivo&&TL.vivo.vivo)) ajustarPrevia();
+  try{ if(f.contentWindow&&f.contentWindow.receber) f.contentWindow.receber({cfg:TL.cfg,aj:TL.aj}) }catch{}
+}
+function descarregarPrevia(){ const f=$("#prev"); if(f.getAttribute("src")){ f.removeAttribute("src"); f.src="about:blank"; f.removeAttribute("src") } }
+window.addEventListener("resize",()=>{ if(E.tela===4){ ajustarPrevia(); desenharTelas() } });
+setInterval(()=>{ if(document.hidden) return; lerVivo(); if(E.tela===4){ lerTelas(); desenharFilaTelao() } },1500);
 
 setInterval(lerFila,1000);
 setInterval(()=>{ if(!document.hidden&&E.baile&&E.tela!==1) carregarBaile(false) },4000);

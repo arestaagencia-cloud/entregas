@@ -4,66 +4,24 @@
 <link rel="icon" href="/recursos/mark.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#040404">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<meta name="robots" content="noindex, nofollow">
-<title>Telão · Editor de Bailes</title>
+<title>Telão · Editor Dançante</title>
 <script src="/recursos/qrcode.min.js"></script>
 <style>
   :root{
-    --bg:#040404; --ink:#F8F4F2; --ink-2:#d9d2ce; --muted:#8f8784;
-    --line:#232323; --line-2:#3a3a3a; --line-3:#5a5a5a; --erro:#ff8b7b; --card:#0f0f0f; --card-2:#161616; --accent:#882725; --accent-dark:#3c1e1e; --gold:#F6AD03;
+    --bg:#000; --ink:#F8F4F2; --ink-2:#d9d2ce; --muted:#8f8784;
+    --line:#232323; --line-2:#3a3a3a; --line-3:#5a5a5a; --erro:#ff8b7b; --card:#0f0f0f; --card-2:#161616; --gold:#F6AD03;
     --sans:-apple-system,BlinkMacSystemFont,"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
     --serif:"Instrument Serif",Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.45;overflow:hidden}
-  button,input,select{font:inherit;color:inherit}
-  button{cursor:pointer;border:0;background:none}
+  html,body{height:100%;background:#000}
+  body{color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.45;overflow:hidden}
+  body.na-tela{cursor:none}
+  button{font:inherit;cursor:pointer;border:0}
   [hidden]{display:none!important}
   #tDe{font-weight:400;opacity:.7} #tDe s{text-decoration-thickness:.08em}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
-
-  /* ---------- configuração ---------- */
-  .config{position:fixed;inset:0;overflow-y:auto;z-index:20;background:var(--bg)}
-  .config-in{max-width:980px;margin:0 auto;padding:36px 28px 60px}
-  .marca{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px}
-  .marca img{width:30px;height:30px;object-fit:contain}
-  .config h1{font-weight:700;font-size:clamp(30px,4vw,44px);letter-spacing:-.01em;margin-top:26px}
-  .config h1 em{font-style:normal;color:var(--gold)}
-  .config .lead{color:var(--ink-2);margin-top:8px;max-width:680px}
-  .grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
-  .caixa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  .caixa h2{font-weight:600;font-size:16px;margin-bottom:4px}
-  .caixa p.sub{font-size:13px;color:var(--muted);margin-bottom:12px}
-  .campo{display:block;margin-top:12px}
-  .campo>span{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-  .campo input,.campo select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:15px;outline:none}
-  .campo input:focus,.campo select:focus{border-color:var(--gold)}
-  .duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:500}
-  .btn.ouro{background:var(--gold);color:#0b0b0b;font-weight:600}
-  .btn.sec{border:1px solid var(--line-2);color:#fff}
-  .btn.sec:hover{border-color:var(--line-3)}
-  .btn[disabled]{opacity:.45;cursor:not-allowed}
-  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .iniciar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
-  .iniciar .btn.ouro{padding:15px 28px;font-size:16px}
-  .iniciar small{color:var(--muted);font-size:13px}
-  .fila{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
-  .fila table{width:100%;border-collapse:collapse;font-size:13px}
-  .fila th{font-weight:500;text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line)}
-  .fila td{padding:7px 16px;border-bottom:1px solid #161616;color:var(--ink-2)}
-  .fila td input{width:70px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:600;text-align:center}
-  .fila td .x{color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:12px}
-  .fila .vazio{padding:28px 16px;text-align:center;color:var(--muted)}
-  .ruim{color:var(--erro)}
-  .dicas{margin-top:22px;font-size:13px;color:var(--muted);line-height:1.6}
-  .dicas b{color:var(--ink-2);font-weight:500}
-  .dicas kbd{display:inline-block;border:1px solid var(--line-2);border-radius:5px;padding:0 6px;font:inherit;font-size:12px;color:var(--ink-2)}
-  @media (max-width:820px){.grade{grid-template-columns:1fr}}
-
   /* ---------- telão ----------
      .quadro = a imagem que vai para a TV. Na TV deitada ocupa a tela do Mac; na TV em pé é desenhado girado 90°
      (o Mac e a TV não precisam de nenhum ajuste: só se coloca a TV em pé no suporte).
@@ -144,98 +102,27 @@
   .telao.sem-oferta .marca-agua{display:flex}
   .telao.ja-tem-logo .marca-agua{display:none}
   .fonte .on{}
-  .ajuste-telao{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:24px;margin-top:16px}
-  .aj-linha{display:grid;grid-template-columns:140px 1fr 48px;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--ink-2)}
-  .aj-linha input{accent-color:var(--gold);width:100%}
-  .aj-linha output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-  .prev-caixa{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
-  .prev-caixa.vert{aspect-ratio:9/16;width:auto;height:min(560px,70vh);margin:0 auto}
-  .prev-caixa iframe{position:absolute;left:50%;top:50%;width:1280px;height:720px;border:0;transform-origin:center;pointer-events:none}
-  @media (max-width:900px){.ajuste-telao{grid-template-columns:1fr}}
-  body.modo-previa{overflow:hidden} body.modo-previa .telao{cursor:default}
-
-  td.st{color:var(--muted);font-size:12px} td.st.ok{color:#57c47b} tr.fora td{opacity:.45}
   .marca-agua img.ag{height:calc(8cqh*var(--k-marca,1));width:auto}
   .marca-agua .x{font-weight:400;opacity:.6;letter-spacing:0;font-size:calc(2.4cqh*var(--k-marca,1));color:#fff}
   .marca-agua img.parc{height:calc(8cqh*var(--k-marca,1));width:auto;max-width:calc(34cqw*var(--k-marca,1));object-fit:contain}
   .telao.sem-oferta .barra-v{display:block}
   .barra-v{display:none;position:absolute;left:0;right:0;bottom:0;height:.5cqh;z-index:2;background:rgba(255,255,255,.12)}
   .barra-v i{display:block;height:100%;width:0;background:var(--gold)}
-  .lado{display:none;margin-top:8px}
-  .lado.on{display:grid}
-  .formato{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .formato button{border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:14px;color:var(--ink-2);background:var(--bg);min-height:44px}
-  .formato button.on{border-color:var(--ink);color:#fff;background:var(--card-2)}
-  .formato.lado:not(.on){display:none}
   .pausa{position:absolute;inset:auto 0 0 0;z-index:3;text-align:center;padding:1.2cqmin;font-size:max(13px,1.8cqmin);color:var(--gold);background:rgba(0,0,0,.6)}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:#1b1b1b;border:1px solid var(--line-2);border-radius:10px;padding:10px 16px;font-size:14px;color:#fff;display:none}
+  body.modo-previa .telao{cursor:default}
+  /* janela avulsa: um clique para tela cheia */
+  .comecar{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:#040404;z-index:30}
+  .comecar div{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .comecar img{height:64px}
+  .comecar p{color:var(--muted);font-size:14px;max-width:380px}
+  .comecar button{height:52px;padding:0 30px;border-radius:999px;background:var(--gold);color:#040404;font-weight:700;font-size:16px}
+  /* sem vídeos ainda: tela preta com a logo (nada de texto técnico na TV) */
+  .espera{position:fixed;inset:0;display:grid;place-items:center;z-index:25;background:#000;pointer-events:none}
+  .espera img{height:min(18vh,160px);opacity:.85}
 </style>
 </head>
 <body>
-
-<!-- ========== configuração ========== -->
-<section class="config" id="config">
-  <div class="config-in">
-    <div class="marca"><img src="/recursos/mark.png" alt=""><span>ARESTAGÊNCIA</span></div>
-    <h1>Telão do <em>baile</em></h1>
-
-    <div class="grade">
-      <div class="caixa">
-        <h2>Baile e oferta</h2>
-        <p class="sub">Funciona sem internet. O QR leva para o "Me avise" da galeria (quem escaneia usa a internet do celular).</p>
-        <label class="campo"><span>Baile</span><select id="cEv"></select></label>
-        <label class="campo"><span>Link da galeria deste baile</span><input id="cLink" list="galerias" placeholder="https://entregas.arestagencia.com.br/bailes/..."></label>
-        <datalist id="galerias"></datalist>
-        <div class="campo"><span>Logo do parceiro (versão branca, PNG sem fundo)</span>
-          <div style="display:flex;align-items:center;gap:12px;min-height:44px"><img id="cParcImg" alt="" style="height:44px;max-width:160px;object-fit:contain;display:none"><span id="cParcTxt" class="sub" style="margin:0">Sem logo do parceiro: o telão mostra só a ArestAgência.</span>
-          <label class="btn sec" for="cParcArq" style="margin-left:auto">Escolher PNG</label><input type="file" id="cParcArq" accept="image/png" hidden></div></div>
-        <div class="duas">
-          <label class="campo"><span>Preço do código (R$)</span><input id="cPreco" inputmode="decimal" placeholder="35"></label>
-          <label class="campo"><span>Segundos por vídeo</span><input id="cSeg" inputmode="numeric" value="20"></label>
-        </div>
-        <label class="campo"><span>Preço "de" riscado na oferta (R$, opcional)</span><input id="cCheio" inputmode="decimal" placeholder="ex.: 5"></label>
-        <label class="campo"><span>Frase da oferta</span><input id="cOferta" maxlength="80" value="Fale com a nossa equipe e garanta o seu código"></label>
-        <div class="campo"><span>Formato do telão</span><div class="formato" id="cFormato"><button type="button" data-f="horizontal" class="on">TV deitada</button><button type="button" data-f="vertical">TV em pé</button></div>
-          <div class="formato lado" id="cLado"><button type="button" data-l="esq">TV girada para a esquerda ↺</button><button type="button" data-l="dir">TV girada para a direita ↻</button></div>
-          <div class="formato" id="cComOferta" style="margin-top:8px"><button type="button" data-o="1" class="on">Com oferta e QR</button><button type="button" data-o="0">Só vídeos (logos por cima)</button></div></div>
-      </div>
-      <div class="caixa">
-        <h2>Vídeos</h2>
-        <p class="sub">O telão lê a pasta 1. Brutos do baile sozinho: cada vídeo novo entra na fila em poucos segundos, com o mesmo número da edição.</p>
-        <div class="campo"><span>O que passa no telão</span>
-          <div class="formato fonte" id="cFonte"><button type="button" data-fonte="brutos" class="on">Todos os brutos, assim que chegam</button><button type="button" data-fonte="prontos">Só os já editados</button></div></div>
-        <p class="sub" id="cResumo" style="margin-top:10px"></p>
-        <button class="btn ouro" type="button" id="cIniciarTopo" disabled style="width:100%;margin-top:14px;padding:14px 18px;font-size:15px">Iniciar telão em tela cheia</button>
-      </div>
-    </div>
-
-    <div class="caixa ajuste-telao">
-      <div class="aj-esq">
-        <h2>Tamanhos</h2>
-        <p class="sub">A pré-visualização ao lado mostra o telão como vai aparecer na TV.</p>
-        <div class="aj-linha"><span>Logos do painel</span><input type="range" min="0.5" max="1.8" step="0.05" data-esc="logo"><output></output></div>
-        <div class="aj-linha"><span>Textos do painel</span><input type="range" min="0.6" max="1.6" step="0.05" data-esc="texto"><output></output></div>
-        <div class="aj-linha"><span>QR Code</span><input type="range" min="0.6" max="1.8" step="0.05" data-esc="qr"><output></output></div>
-        <div class="aj-linha"><span>Largura da oferta</span><input type="range" min="0.75" max="1.35" step="0.01" data-esc="painel"><output></output></div>
-        <div class="aj-linha"><span>Logos sobre o vídeo</span><input type="range" min="0.5" max="2" step="0.05" data-esc="marca"><output></output></div>
-        <div class="aj-linha"><span>Número do vídeo</span><input type="range" min="0.6" max="2.2" step="0.05" data-esc="num"><output></output></div>
-        <button class="btn sec" type="button" id="cEscPadrao" style="margin-top:12px">Voltar ao padrão</button>
-      </div>
-      <div class="aj-dir">
-        <div class="prev-caixa" id="prevCaixa"><iframe id="prev" title="Pré-visualização do telão" tabindex="-1"></iframe></div>
-        <p class="sub" id="prevNota" style="text-align:center;margin-top:8px"></p>
-      </div>
-    </div>
-
-    <div class="fila"><table><thead><tr><th>Nº</th><th>Arquivo</th><th>Duração</th><th>Situação</th><th></th></tr></thead><tbody id="cFila"></tbody></table></div>
-
-    <div class="dicas">
-      <b>No telão:</b> <kbd>espaço</kbd> pausa · <kbd>←</kbd> <kbd>→</kbd> vídeo anterior / próximo · <kbd>F</kbd> tela cheia · <kbd>R</kbd> inverte o giro da TV em pé · <kbd>O</kbd> liga/desliga a oferta · <kbd>S</kbd> volta para esta tela (o telão continua de onde parou).
-      <br>Arraste esta janela para a TV antes de iniciar.
-    </div>
-  </div>
-</section>
-
 <!-- ========== telão ========== -->
 <section class="telao" id="telao" hidden>
   <div class="quadro"><div class="palco">
@@ -274,103 +161,66 @@
   </aside>
   </div>
 </section>
+<div class="comecar" id="comecar" hidden><div><img src="/recursos/mark.png" alt=""><p>O telão abre em tela cheia nesta janela. Arraste-a para a TV antes de começar.</p><button id="btComecar" type="button">Começar em tela cheia</button></div></div>
+<div class="espera" id="espera" hidden><img src="/recursos/mark.png" alt=""></div>
 <div class="toast" id="toast"></div>
-
 <script>
-// Telão do baile dentro do Editor de Bailes: lê a pasta do baile pelo editor (127.0.0.1), sem internet.
-// A numeração é a mesma da edição (numeracao.csv): o Nº 07 do telão é o F. 07 / P. 07.
-const GALERIAS = [{"nome": "Dance.com", "chave": "dancecom", "url": "https://entregas.arestagencia.com.br/bailes/dancecom", "preco": 3000}, {"nome": "Tardezinha", "chave": "tardezinha", "url": "https://entregas.arestagencia.com.br/bailes/tardezinha", "preco": 3000}, {"nome": "I Dá-lhe Samba", "chave": "idalhesamba", "url": "https://entregas.arestagencia.com.br/bailes/idalhesamba", "preco": 3500}];
-
+// Telão do Editor Dançante (15/12/2026): só a projeção. Abre na TV, em tela cheia, pelo próprio editor
+// (/api/telao/abrir) e é operado de lá: a cada 0,6 s esta página conta o que está passando (/api/telao/ping) e
+// recebe os ajustes, os comandos (pausar, anterior, próximo, tocar Nº) e o pedido do iPad.
+// ?modo=tela = aberto na TV pelo editor · ?previa=1 = pré-visualização dentro do editor · sem nada = janela avulsa.
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const Q = new URLSearchParams(location.search);
+const PREVIA = Q.has("previa"), NA_TELA = Q.get("modo") === "tela", AVULSA = !PREVIA && !NA_TELA;
+const BAILE = Q.get("baile") || "";
+const enc = encodeURIComponent;
 const reais = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: c % 100 ? 2 : 0 });
 const dois = (n) => String(n).padStart(2, "0");
-const mmss = (s) => s ? `${Math.floor(s / 60)}:${dois(Math.round(s % 60))}` : "";
-const enc = encodeURIComponent;
-const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } };
+const nomeExibido = () => BAILE.replace(/^\d{4}-\d{2}-\d{2}\s*-?\s*/, "");
 function aviso(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(aviso.t); aviso.t = setTimeout(() => (el.style.display = "none"), 2600); }
 async function api(caminho, corpo) {
-  const op = corpo === undefined ? {} : { method: "POST", headers: { "X-Editor": "1", "Content-Type": "application/json" }, body: JSON.stringify(corpo) };
+  const op = corpo === undefined ? { cache: "no-store" } : { method: "POST", headers: { "X-Editor": "1", "Content-Type": "application/json" }, body: JSON.stringify(corpo) };
   const r = await fetch(caminho, op); const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.erro || "Erro"); return d;
 }
 
-// ---------- bailes (pastas do editor) ----------
-let BAILES = [], DADOS = null, TEM_PARCEIRO = false;
-try { for (const g of JSON.parse(localStorage.getItem("telao-galerias") || "[]")) if (!GALERIAS.some((x) => x.url === g.url)) GALERIAS.push(g); } catch {}
-fetch("https://jlogxdjttufiiikiezfe.supabase.co/rest/v1/eventos?select=nome,url_galeria,preco_codigo_centavos,preco_cheio_centavos&url_galeria=not.is.null",
-  { headers: { apikey: "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR" } }).then((r) => r.ok ? r.json() : []).then((ev) => {
-  const lista = ev.map((e) => ({ nome: e.nome, chave: e.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, ""), url: e.url_galeria, preco: e.preco_codigo_centavos || 0, cheio: e.preco_cheio_centavos || 0 }));
-  guardar("telao-galerias", lista);
-  for (const g of lista) if (!GALERIAS.some((x) => x.url === g.url)) GALERIAS.push(g);
-  $("#galerias").innerHTML = GALERIAS.map((g) => `<option value="${esc(g.url)}">${esc(g.nome)}</option>`).join("");
-}).catch(() => {});
-$("#galerias").innerHTML = GALERIAS.map((g) => `<option value="${esc(g.url)}">${esc(g.nome)}</option>`).join("");
-async function carregarBailes() {
-  const d = await api("/api/inicio");
-  BAILES = d.bailes;
-  const sel = $("#cEv"), pedido = new URLSearchParams(location.search).get("baile");
-  sel.innerHTML = BAILES.map((b) => `<option>${esc(b)}</option>`).join("") || `<option value="">Nenhum baile na pasta</option>`;
-  if (pedido && BAILES.includes(pedido)) sel.value = pedido; else if (d.baile_atual) sel.value = d.baile_atual;
-  await aoTrocarBaile();
+// ---------- ajustes (vêm do editor) ----------
+let CFG = null, AJ = null, DADOS = null, ultimoEst = "";
+const segundos = () => Math.min(120, Math.max(5, parseInt(CFG && CFG.seg, 10) || 20));
+const baseGaleria = () => ((AJ && AJ.url_galeria) || "https://entregas.arestagencia.com.br/bailes").trim().replace(/\/+$/, "");
+let FORA = new Set(), FONTE = "brutos";
+function aplicar(est) {
+  if (!est || !est.cfg) return false;
+  const s = JSON.stringify({ c: est.cfg, a: est.aj });
+  if (s === ultimoEst) return true;
+  ultimoEst = s;
+  const fonte = (est.aj && est.aj.telao_fonte) || "brutos", trocouFonte = fonte !== FONTE;
+  CFG = est.cfg; AJ = est.aj || {}; FONTE = fonte; FORA = new Set(AJ.telao_fora || []);
+  montarFila(trocouFonte);
+  montarPainel();
+  return true;
 }
-const baileNome = () => $("#cEv").value;
-const nomeExibido = () => baileNome().replace(/^\d{4}-\d{2}-\d{2}\s*-?\s*/, "");
-async function aoTrocarBaile() {
-  if (!baileNome()) return;
-  await lerBaile();
-  const a = DADOS.ajustes;
-  // link e preço guardados no baile; na primeira vez, tenta achar a galeria pelo nome do baile
-  let link = a.url_galeria || "", preco = a.preco_codigo || 0, cheio = a.preco_cheio || 0;
-  if (!link) {
-    const n = nomeExibido().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
-    const g = GALERIAS.find((g) => n.includes(g.chave) || g.chave.includes(n));
-    if (g) { link = g.url; if (!preco) preco = g.preco; if (!cheio) cheio = g.cheio || 0; salvarBaile({ url_galeria: link, preco_codigo: preco, preco_cheio: cheio }); }
-  }
-  $("#cLink").value = link;
-  $("#cPreco").value = preco ? (preco / 100).toLocaleString("pt-BR") : "";
-  $("#cCheio").value = cheio ? (cheio / 100).toLocaleString("pt-BR") : "";
-  FONTE = a.telao_fonte || "brutos"; marcarFonte();
-  const of = ler("telao-oferta", null); if (of) $("#cOferta").value = of;
-  const sg = ler("telao-seg", null); if (sg) $("#cSeg").value = sg;
-  FORA = new Set(ler(`telao-fora-${baileNome()}`, []));
-  verParceiro();
-  montarFila();
-}
-function verParceiro() {
-  const src = `/api/imagem?baile=${enc(baileNome())}&tipo=parceiro&v=${Date.now()}`, im = new Image();
-  im.onload = () => { TEM_PARCEIRO = true; $("#cParcImg").src = src; $("#cParcImg").style.display = ""; $("#cParcTxt").style.display = "none"; };
-  im.onerror = () => { TEM_PARCEIRO = false; $("#cParcImg").style.display = "none"; $("#cParcTxt").style.display = ""; };
-  im.src = src;
-}
-$("#cParcArq").addEventListener("change", (e) => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  const fr = new FileReader();
-  fr.onload = async () => { try { await api("/api/upload-json", { baile: baileNome(), tipo: "parceiro", dados: String(fr.result).split(",")[1] }); verParceiro(); aviso("Logo do parceiro salvo."); } catch (er) { aviso(er.message); } };
-  fr.readAsDataURL(f);
-});
-async function lerBaile() { DADOS = await api(`/api/baile?nome=${enc(baileNome())}`); }
-function salvarBaile(aj) {
-  if (new URLSearchParams(location.search).has("previa")) return; api("/api/ajustes", { baile: baileNome(), ajustes: aj }).catch((e) => aviso(e.message)); }
-$("#cEv").addEventListener("change", () => { FILA = []; ATUAL = -1; aoTrocarBaile(); });
-$("#cLink").addEventListener("change", () => salvarBaile({ url_galeria: $("#cLink").value.trim() }));
-$("#cCheio").addEventListener("change", () => { const c = Math.round(Number(String($("#cCheio").value).replace(/\./g, "").replace(",", ".")) * 100); salvarBaile({ preco_cheio: c > 0 ? c : 0 }); });
-$("#cPreco").addEventListener("change", () => { const c = Math.round(Number(String($("#cPreco").value).replace(/\./g, "").replace(",", ".")) * 100); salvarBaile({ preco_codigo: c > 0 ? c : 0 }); });
+window.receber = aplicar;   // a pré-visualização do editor chama direto, sem esperar
 
-// ---------- fila: vem da pasta do baile ----------
-let FILA = [];   // { nome, num, dur, h, url, pronto }
-let FORA = new Set();
-let FONTE = "brutos";
-function marcarFonte() { $("#cFonte").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.fonte === FONTE)); }
-$("#cFonte").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; FONTE = b.dataset.fonte; marcarFonte(); salvarBaile({ telao_fonte: FONTE }); montarFila(); });
-function montarFila() {
+function aplicarModo() {
+  if (!CFG) return;
+  const t = $("#telao");
+  t.classList.toggle("vertical", CFG.formato === "vertical");
+  t.classList.toggle("dir", CFG.lado === "dir");
+  t.classList.toggle("sem-oferta", !CFG.oferta);
+  for (const k in CFG.escalas || {}) t.style.setProperty(`--k-${k}`, CFG.escalas[k]);
+}
+
+// ---------- fila: vem da pasta 1. Brutos do baile ----------
+let FILA = [];   // { nome, num, dur, h, url, pronto, ok, bytes }
+async function lerBaile() { if (BAILE) DADOS = await api(`/api/baile?nome=${enc(BAILE)}`); }
+function montarFila(recomecar) {
   if (!DADOS) return;
   const novos = [];
   for (const b of DADOS.brutos) {
     if (FONTE === "prontos" && !b.final) continue;
     const pronto = FONTE === "prontos";
-    const url = pronto ? `/api/video?baile=${enc(baileNome())}&num=${b.num}&tipo=final` : `/api/video?baile=${enc(baileNome())}&arquivo=${enc(b.arquivo)}`;
+    const url = pronto ? `/api/video?baile=${enc(BAILE)}&num=${b.num}&tipo=final` : `/api/video?baile=${enc(BAILE)}&arquivo=${enc(b.arquivo)}`;
     const velho = FILA.find((x) => x.url.split("&v=")[0] === url);
     // arquivo que ainda estava sendo copiado do cartão (ou deu erro) volta a ser tentado: quando o tamanho muda ou a cada 20 s
     const tentarDeNovo = velho && velho.ok === false && (velho.bytes !== b.bytes || Date.now() - (velho.falhou || 0) > 20000);
@@ -380,114 +230,18 @@ function montarFila() {
   const atual = tocaveis()[ATUAL];
   FILA = novos.sort((a, b) => a.num - b.num);
   if (atual) { const i = tocaveis().indexOf(atual); if (i >= 0) ATUAL = i; }
-  desenharFila();
+  if (recomecar && ATUAL >= 0) { ATUAL = -1; proximo(1); }
+  else if (ATUAL < 0 && COMECOU && tocaveis().length) proximo(1);
+  $("#espera").hidden = !!tocaveis().length || !COMECOU || PREVIA;
 }
-function desenharFila() {
-  if (!DADOS) return;
-  const prontos = DADOS.brutos.filter((b) => b.final).length;
-  $("#cResumo").textContent = `${DADOS.brutos.length} vídeo${DADOS.brutos.length === 1 ? "" : "s"} na pasta · ${prontos} já editado${prontos === 1 ? "" : "s"}`;
-  $("#cFila").innerHTML = FILA.length ? FILA.map((x, i) => `<tr class="${FORA.has(x.nome) ? "fora" : ""}">
-      <td>${dois(x.num)}</td>
-      <td>${esc(x.nome)}${x.ok === false ? ` <span class="ruim">· não tocou</span>` : ""}</td>
-      <td>${mmss(x.dur)}</td>
-      <td class="st ${x.pronto ? "ok" : ""}">${x.pronto ? "editado" : (DADOS.brutos.find((b) => b.arquivo === x.nome) || {}).final ? "bruto · já editado" : "bruto"}</td>
-      <td><button class="x" type="button" data-tirar="${i}">${FORA.has(x.nome) ? "voltar" : "tirar"}</button></td></tr>`).join("")
-    : `<tr><td colspan="5" class="vazio">${FONTE === "prontos" ? "Nenhum vídeo editado ainda." : "Nenhum vídeo em 1. Brutos ainda. Copie os arquivos do cartão para essa pasta."}</td></tr>`;
-  $("#cIniciarTopo").disabled = !tocaveis().length;
-}
-$("#cFila").addEventListener("click", (e) => {
-  const i = e.target.dataset.tirar; if (i == null) return;
-  const n = FILA[i].nome; FORA.has(n) ? FORA.delete(n) : FORA.add(n);
-  guardar(`telao-fora-${baileNome()}`, [...FORA]); desenharFila();
-});
-// vídeos novos entram sozinhos (a cada 5 s)
-setInterval(async () => { if (!baileNome()) return; try { await lerBaile(); montarFila(); } catch {} }, 5000);
-let FORMATO = ler("telao-formato", "horizontal");
-function marcarFormato() { $("#cFormato").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === FORMATO)); }
-$("#cFormato").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; FORMATO = b.dataset.f; guardar("telao-formato", FORMATO); marcarFormato(); });
-let LADO = ler("telao-lado", "esq");
-let COM_OFERTA = ler("telao-com-oferta", true);
-function aplicarModo() {
-  const t = $("#telao");
-  t.classList.toggle("vertical", FORMATO === "vertical");
-  t.classList.toggle("dir", LADO === "dir");
-  t.classList.toggle("sem-oferta", !COM_OFERTA);
-  if (typeof aplicarEscalas === "function") aplicarEscalas();
-}
-function marcarLado() {
-  $("#cLado").classList.toggle("on", FORMATO === "vertical");
-  $("#cLado").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.l === LADO));
-  $("#cComOferta").querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.o === "1") === COM_OFERTA));
-  aplicarModo();
-}
-$("#cComOferta").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; COM_OFERTA = b.dataset.o === "1"; guardar("telao-com-oferta", COM_OFERTA); marcarLado(); });
-$("#cLado").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; LADO = b.dataset.l; guardar("telao-lado", LADO); marcarLado(); });
-$("#cFormato").addEventListener("click", marcarLado);
-marcarFormato(); marcarLado();
-const segundos = () => Math.min(120, Math.max(5, parseInt($("#cSeg").value, 10) || 20));
-$("#cSeg").addEventListener("change", () => { guardar("telao-seg", segundos()); desenharFila(); });
-$("#cOferta").addEventListener("change", () => guardar("telao-oferta", $("#cOferta").value));
-$("#cCheio").addEventListener("change", () => { const e = baile(); const c = Math.round(Number(String($("#cCheio").value).replace(/\./g, "").replace(",", ".")) * 100) || 0; if (e) guardar(`telao-cheio-${e.slug}`, c); });
-$("#cPreco").addEventListener("change", () => { const e = baile(); const c = Math.round(Number(String($("#cPreco").value).replace(",", ".")) * 100); if (e && c > 0) guardar(`telao-preco-${e.slug}`, c); });
-
-// ---------- tamanhos + pré-visualização ----------
-var PADRAO_ESC = { logo: 0.65, texto: 0.85, qr: 1, painel: 1.16, marca: 0.75, num: 1.8 }; // padrão escolhido pela Aresta (25/11/2026)
-var ESC = Object.assign({}, PADRAO_ESC, ler("telao-escalas", {}));
-function aplicarEscalas() { if (!ESC) return; const t = $("#telao"); for (const k in ESC) t.style.setProperty(`--k-${k}`, ESC[k]); }
-function marcarEscalas() {
-  document.querySelectorAll("[data-esc]").forEach((i) => { i.value = ESC[i.dataset.esc]; i.nextElementSibling.value = Math.round(ESC[i.dataset.esc] * 100) + "%"; });
-}
-document.querySelectorAll("[data-esc]").forEach((i) => i.addEventListener("input", () => {
-  ESC[i.dataset.esc] = Number(i.value); i.nextElementSibling.value = Math.round(i.value * 100) + "%"; guardar("telao-escalas", ESC); aplicarEscalas();
-}));
-$("#cEscPadrao").onclick = () => { ESC = Object.assign({}, PADRAO_ESC); guardar("telao-escalas", ESC); marcarEscalas(); aplicarEscalas(); };
-marcarEscalas();
-const PREVIA = new URLSearchParams(location.search).has("previa");
-function estadoPrevia() {
-  return { baile: baileNome(), link: $("#cLink").value, preco: $("#cPreco").value, cheio: $("#cCheio").value, oferta: $("#cOferta").value,
-    formato: FORMATO, lado: LADO, comOferta: COM_OFERTA, esc: ESC, fonte: FONTE, parceiro: TEM_PARCEIRO, fora: [...FORA] };
-}
-let ultimoEstado = "", ultimoTam = "";
-function sincronizarPrevia() {
-  const f = $("#prev"); if (!f || !baileNome()) return;
-  const caixa = $("#prevCaixa"), vert = FORMATO === "vertical";
-  caixa.classList.toggle("vert", vert);
-  const W = caixa.clientWidth, H = caixa.clientHeight;
-  // o iframe desenha a tela do Mac (1280x720); na TV em pé, gira de volta para ficar como quem olha a TV
-  const esc = vert ? Math.min(W / 720, H / 1280) : Math.min(W / 1280, H / 720);
-  const giro = vert ? (LADO === "dir" ? -90 : 90) : 0;
-  const tam = `translate(-50%,-50%) rotate(${giro}deg) scale(${esc})`;
-  if (tam !== ultimoTam) { f.style.transform = tam; ultimoTam = tam; }
-  $("#prevNota").textContent = vert ? "TV em pé, como o público vê" : "TV deitada";
-  if (!f.getAttribute("src")) { f.src = `/telao?previa=1&baile=${enc(baileNome())}`; ultimoEstado = ""; }
-  const est = JSON.stringify(estadoPrevia());
-  if (est === ultimoEstado) return;
-  try { if (f.contentWindow && f.contentWindow.receberPrevia && f.contentWindow.receberPrevia(JSON.parse(est))) ultimoEstado = est; } catch {}
-}
-// com o telão rodando, a pré-visualização é descarregada (não toca um segundo vídeo 4K escondido)
-if (!PREVIA) setInterval(() => {
-  if (!$("#config").hidden) return sincronizarPrevia();
-  const f = $("#prev"); if (f && f.getAttribute("src")) { f.removeAttribute("src"); ultimoEstado = ""; }
-}, 400);
-$("#cEv").addEventListener("change", () => { const f = $("#prev"); if (f) { f.removeAttribute("src"); ultimoEstado = ""; } });
-// dentro do iframe: recebe o estado da configuração e redesenha (devolve true quando aplicou)
-window.receberPrevia = (d) => {
-  if (!PREVIA || !DADOS || d.baile !== baileNome()) return false;
-  $("#cLink").value = d.link; $("#cPreco").value = d.preco; $("#cCheio").value = d.cheio; $("#cOferta").value = d.oferta;
-  FORMATO = d.formato; LADO = d.lado; COM_OFERTA = d.comOferta; ESC = d.esc; FORA = new Set(d.fora);
-  if (FONTE !== d.fonte) { FONTE = d.fonte; montarFila(); }
-  if (d.parceiro !== TEM_PARCEIRO) verParceiro();
-  montarPainel(); aplicarEscalas();
-  if (tocaveis().length && ATUAL < 0) proximo(1);
-  return true;
-};
+setInterval(async () => { try { await lerBaile(); montarFila(); } catch {} }, 5000);
 
 // ---------- reprodução ----------
-let ATUAL = -1, pausado = false, timer = null, inicioTrecho = 0, restante = 0, wake = null, ativo = $("#vA"), reserva = $("#vB");
+let ATUAL = -1, pausado = false, timer = null, inicioTrecho = 0, restante = 0, wake = null, ativo = $("#vA"), reserva = $("#vB"), COMECOU = false;
 const tocaveis = () => FILA.filter((x) => x.ok !== false && !FORA.has(x.nome));
 
-let DISPONIVEIS = new Set(), ID_EVENTO = {};
-const filtroEvento = () => { const u = ($("#cLink").value || "").trim().replace(/\/+$/, ""); return u ? `or=(url_galeria.eq.${encodeURIComponent(u)},url_galeria.eq.${encodeURIComponent(u + "/")})` : ""; };
+let DISPONIVEIS = new Set(), DISP_SITE = new Set(), ID_EVENTO = {};
+const filtroEvento = () => { const u = ((AJ && AJ.url_galeria) || "").trim().replace(/\/+$/, ""); return u ? `or=(url_galeria.eq.${enc(u)},url_galeria.eq.${enc(u + "/")})` : ""; };
 async function lerDisponiveis() {
   const novo = new Set(DISP_SITE);
   const f = filtroEvento();
@@ -502,14 +256,12 @@ async function lerDisponiveis() {
       if (Array.isArray(vs)) { DISP_SITE = new Set(vs.map((v) => String(v.codigo).replace(/^0+(?=\d)/, "").padStart(2, "0"))); novo.clear(); DISP_SITE.forEach((c) => novo.add(c)); }
     }
   } catch {}
-  try { const d = await api("/api/fila"); for (const j of d.fila || []) if (j.galeria === "publicado" && j.baile === baileNome()) novo.add(dois(j.num)); } catch {}
+  try { const d = await api("/api/fila"); for (const j of d.fila || []) if (j.galeria === "publicado" && j.baile === BAILE) novo.add(dois(j.num)); } catch {}
   const mudou = novo.size !== DISPONIVEIS.size || [...novo].some((c) => !DISPONIVEIS.has(c));
   DISPONIVEIS = novo;
   if (mudou && ITEM_ATUAL) situacao(ITEM_ATUAL);
 }
-let DISP_SITE = new Set();
 setInterval(lerDisponiveis, 10000);
-const baseGaleria = () => ($("#cLink").value.trim() || "https://entregas.arestagencia.com.br/bailes").replace(/\/+$/, "");
 let ITEM_ATUAL = null, QR_ATUAL = "";
 // Já disponível: QR abre o vídeo do casal na galeria. Em edição: QR leva para a página do "Me avise".
 function situacao(item) {
@@ -528,43 +280,31 @@ function situacao(item) {
   }
   $("#tQrCanto").classList.toggle("on", disp);
 }
-
 function montarPainel() {
-  const parc = TEM_PARCEIRO ? `<span class="x">×</span><img class="parc" src="/api/imagem?baile=${enc(baileNome())}&tipo=parceiro" alt="">` : "";
+  if (!CFG) return;
+  const pv = AJ.parceiro_v || 0;
+  const parc = pv ? `<span class="x">×</span><img class="parc" src="/api/imagem?baile=${enc(BAILE)}&tipo=parceiro&v=${pv}" alt="">` : "";
   $("#tMarca").innerHTML = `<img class="ag" src="/recursos/aresta.png" alt="ArestAgência">${parc}`;
   $("#tMarcaAgua").innerHTML = `<img class="ag" src="/recursos/aresta.png" alt="">${parc}`;
   aplicarModo();
   $("#tBaile").textContent = nomeExibido();
-  const c = Math.round(Number(String($("#cPreco").value).replace(/\./g, "").replace(",", ".")) * 100);
+  const c = AJ.preco_codigo || 0, ch = AJ.preco_cheio || 0;
   $("#tPreco").textContent = c > 0 ? reais(c) : "";
-  const ch = Math.round(Number(String($("#cCheio").value).replace(/\./g, "").replace(",", ".")) * 100) || 0;
   $("#tDe").innerHTML = ch > c && c > 0 ? `de <s>${reais(ch)}</s> ` : "";
-  $("#tOferta").textContent = $("#cOferta").value;
+  $("#tOferta").textContent = CFG.frase || "";
   QR_ATUAL = "";
   if (ITEM_ATUAL) situacao(ITEM_ATUAL);
   else { try { const q = qrcode(0, "M"); q.addData(`${baseGaleria()}/avise/?de=telao`); q.make(); $("#tQR").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch {} }
   lerDisponiveis();
 }
 
-async function iniciar() {
-  if (!tocaveis().length) return;
-  montarPainel();
-  $("#config").hidden = true; $("#telao").hidden = false;
-  try { await document.documentElement.requestFullscreen(); } catch {}
-  try { wake = await navigator.wakeLock.request("screen"); } catch {}
-  if (ATUAL < 0 || ATUAL >= tocaveis().length) ATUAL = -1;
-  pausado = false; $("#tPausa").hidden = true;
-  proximo(1);
-}
-$("#cIniciarTopo").onclick = iniciar;
-
 function proximo(passo) {
-  const L = tocaveis(); if (!L.length) return;
+  const L = tocaveis(); if (!L.length) { ATUAL = -1; return; }
   ATUAL = (ATUAL + passo + L.length) % L.length;
-  tocar(L[ATUAL], L[(ATUAL + 1) % L.length]);
+  tocar(L[ATUAL]);
 }
 let geracao = 0;
-function tocar(item, depois) {
+function tocar(item) {
   clearTimeout(timer);
   const seg = segundos(), minha = ++geracao, v = reserva;
   let foi = false;
@@ -577,10 +317,9 @@ function tocar(item, depois) {
     $("#telao").classList.toggle("vid-h", !!item.h);
     $("#telao").classList.toggle("ja-tem-logo", !!item.pronto);
     situacao(item);
-    const L = tocaveis();
-    $("#tPos").textContent = ""; $("#tProx").textContent = "";
     inicioTrecho = performance.now(); restante = Math.min(seg, v.duration || seg) * 1000;
     if (!pausado) timer = setTimeout(() => proximo(1), restante);
+    enviarStatus();
   };
   v.onloadedmetadata = () => {
     if (minha !== geracao) return;
@@ -592,7 +331,7 @@ function tocar(item, depois) {
     } else if (v.readyState >= 3) comecar();
     else v.addEventListener("canplay", comecar, { once: true });
   };
-  v.onerror = () => { if (minha !== geracao) return; item.ok = false; item.falhou = Date.now(); aviso(`Não consegui tocar ${item.nome}. Pulando.`); setTimeout(() => proximo(1), 300); };
+  v.onerror = () => { if (minha !== geracao) return; item.ok = false; item.falhou = Date.now(); if (!NA_TELA) aviso(`Não consegui tocar ${item.nome}. Pulando.`); setTimeout(() => proximo(1), 300); };
   v.src = item.url;
 }
 
@@ -600,7 +339,6 @@ function tocar(item, depois) {
 const ctx = $("#fundo").getContext("2d");
 function quadro() {
   requestAnimationFrame(quadro);
-  if ($("#telao").hidden) return;
   if (!pausado && restante) {
     const p = Math.min(1, (performance.now() - inicioTrecho) / restante);
     $("#tBarra").style.width = $("#tBarraV").style.width = `${p * 100}%`;
@@ -609,66 +347,98 @@ function quadro() {
 }
 requestAnimationFrame(quadro);
 
-function pausar() {
+function pausar(querPausa) {
+  if (querPausa === pausado) return;
   pausado = !pausado;
-  $("#tPausa").hidden = !pausado;
+  $("#tPausa").hidden = !pausado || NA_TELA;   // na TV a pausa não escreve nada por cima (o público não vê o aviso)
   if (pausado) { clearTimeout(timer); ativo.pause(); restante -= performance.now() - inicioTrecho; }
   else { ativo.play().catch(() => {}); inicioTrecho = performance.now(); timer = setTimeout(() => proximo(1), Math.max(500, restante)); }
+  enviarStatus();
 }
-function voltarConfig() {
-  clearTimeout(timer); ativo.pause();
-  $("#telao").hidden = true; $("#config").hidden = false;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  try { wake && wake.release(); } catch {}
-  desenharFila();
+function seguir(passo) { if (pausado) pausar(false); proximo(passo); }
+function tocarNumero(num) {
+  const L = tocaveis(), i = L.findIndex((x) => Number(x.num) === Number(num));
+  if (i < 0) return false;
+  if (pausado) pausar(false);
+  ATUAL = i; tocar(L[i]); return true;
 }
-document.addEventListener("keydown", (e) => {
-  if ($("#telao").hidden || document.body.classList.contains("modo-previa")) return;
-  if (e.key === " ") { e.preventDefault(); pausar(); }
-  else if (e.key === "ArrowRight") { pausado = false; $("#tPausa").hidden = true; proximo(1); }
-  else if (e.key === "ArrowLeft") { pausado = false; $("#tPausa").hidden = true; proximo(-1); }
-  else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
-  else if (e.key === "s" || e.key === "S") voltarConfig();
-  else if ((e.key === "r" || e.key === "R") && FORMATO === "vertical") { LADO = LADO === "dir" ? "esq" : "dir"; guardar("telao-lado", LADO); marcarLado(); }
-  else if (e.key === "o" || e.key === "O") { COM_OFERTA = !COM_OFERTA; guardar("telao-com-oferta", COM_OFERTA); marcarLado(); }
-});
-// se o Mac acordar ou a aba voltar, pede de novo para a tela não apagar
-document.addEventListener("visibilitychange", async () => { if (!document.hidden && !$("#telao").hidden) { try { wake = await navigator.wakeLock.request("screen"); } catch {} } });
 
-carregarBailes().then(() => {
-  if (!PREVIA) return;
-  // pré-visualização (dentro do iframe da configuração): mostra o telão direto, sem tela cheia
-  document.body.classList.add("modo-previa");
-  montarPainel(); aplicarEscalas();
-  $("#config").hidden = true; $("#telao").hidden = false;
-  pausado = false; ATUAL = -1;
-  (function espera() { if (tocaveis().length) proximo(1); else setTimeout(espera, 2000); })();
-}).catch((e) => aviso(e.message));
-
-// ---------- iPad: tocar num vídeo troca o telão NA HORA; depois volta para a sequência normal ----------
-// (sem fila: cada toque substitui o anterior). O iPad fala com este Mac pela rede local (/ipad).
-let PED_ID = -1, ITEM_IPAD = null, VOLTAR_PARA = null;
-const _proximoNormal = proximo;
+// ---------- conversa com o editor ----------
+function statusAtual() {
+  const it = ITEM_ATUAL, L = tocaveis();
+  return { num: it ? it.num : null, arquivo: it ? it.nome : "", pronto: !!(it && it.pronto), disp: !!(it && DISPONIVEIS.has(dois(it.num))),
+    pausado, comecou: COMECOU, total: L.length, pos: ATUAL, seg: segundos(),
+    restante: Math.max(0, Math.round(pausado ? restante : restante - (performance.now() - inicioTrecho))),
+    janela: { x: screenX, y: screenY, w: outerWidth, h: outerHeight, cheia: !!document.fullscreenElement || (innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2) } };
+}
+let CMD_ID = -1, PED_ID = -1, VOLTAR_PARA = null;
+let PARADO = false;
+async function enviarStatus() {
+  if (PREVIA || PARADO) return;
+  let est;
+  try { est = await api("/api/telao/ping", { baile: BAILE, status: statusAtual() }); } catch { return; }
+  aplicar(est);
+  // comandos do editor (os que já existiam antes de abrir não contam)
+  const c = est.cmd || { id: 0 };
+  if (CMD_ID < 0) CMD_ID = c.id;
+  else if (c.id !== CMD_ID) {
+    CMD_ID = c.id;
+    if (c.acao === "pausar") pausar(!pausado);
+    else if (c.acao === "proximo") seguir(1);
+    else if (c.acao === "anterior") seguir(-1);
+    else if (c.acao === "tocar") { VOLTAR_PARA = null; tocarNumero(c.num); }
+    else if (c.acao === "recarregar") location.reload();
+    else if (c.acao === "fechar") { PARADO = true; clearTimeout(timer); ativo.pause(); reserva.pause(); $("#telao").hidden = true; try { window.close(); } catch {} }
+  }
+  // iPad: troca NA HORA para o vídeo tocado; quando ele termina, volta para o que foi interrompido
+  const d = est.pedido || { id: 0 };
+  if (PED_ID < 0) PED_ID = d.id;
+  else if (d.id !== PED_ID) {
+    PED_ID = d.id;
+    if (COMECOU && Date.now() / 1000 - d.quando <= 15) {
+      const anterior = ATUAL;
+      if (tocarNumero(d.num) && VOLTAR_PARA === null) VOLTAR_PARA = anterior - 1;   // proximo(1) volta exatamente para o interrompido
+    }
+  }
+}
+const _proximo = proximo;
 proximo = function (passo) {
-  ITEM_IPAD = null;
   if (VOLTAR_PARA !== null) { ATUAL = VOLTAR_PARA; VOLTAR_PARA = null; }   // volta para o vídeo que foi interrompido
-  return _proximoNormal(passo);
+  return _proximo(passo);
 };
-async function lerPedidoIpad() {
-  let d;
-  try { const r = await fetch(`/api/controle/pedido?baile=${enc(baileNome())}`, { cache: "no-store" }); d = await r.json(); } catch { return; }
-  if (PED_ID < 0) { PED_ID = d.id; return; }        // pedidos de antes de abrir o telão não contam
-  if (d.id === PED_ID) return;
-  PED_ID = d.id;
-  if ($("#telao").hidden || Date.now() / 1000 - d.quando > 15) return;
-  const L = tocaveis(), i = L.findIndex((x) => Number(x.num) === Number(d.num));
-  if (i < 0) return;
-  if (VOLTAR_PARA === null) VOLTAR_PARA = ATUAL - 1;  // proximo(1) volta exatamente para o interrompido
-  if (pausado) { pausado = false; $("#tPausa").hidden = true; }
-  ITEM_IPAD = L[i];
-  tocar(L[i], L[(i + 1) % L.length]);
+if (!PREVIA) setInterval(enviarStatus, 600);
+
+// teclado (para quem estiver no Mac da TV): espaço pausa, setas trocam, F tela cheia, R giro, O oferta
+document.addEventListener("keydown", (e) => {
+  if (PREVIA || !COMECOU) return;
+  if (e.key === " ") { e.preventDefault(); pausar(!pausado); }
+  else if (e.key === "ArrowRight") seguir(1);
+  else if (e.key === "ArrowLeft") seguir(-1);
+  else if ((e.key === "f" || e.key === "F") && AVULSA) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  else if ((e.key === "r" || e.key === "R") && CFG && CFG.formato === "vertical") api("/api/telao/cfg", { cfg: { lado: CFG.lado === "dir" ? "esq" : "dir" } }).catch(() => {});
+  else if ((e.key === "o" || e.key === "O") && CFG) api("/api/telao/cfg", { cfg: { oferta: !CFG.oferta } }).catch(() => {});
+});
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && COMECOU && !PREVIA) { try { wake = await navigator.wakeLock.request("screen"); } catch {} } });
+
+async function comecar() {
+  COMECOU = true;
+  $("#comecar").hidden = true; $("#telao").hidden = false;
+  if (!PREVIA) { try { wake = await navigator.wakeLock.request("screen"); } catch {} }
+  montarFila();
+  if (ATUAL < 0 && tocaveis().length) proximo(1);
+  $("#espera").hidden = !!tocaveis().length || PREVIA;
 }
-setInterval(lerPedidoIpad, 500);
+
+(async () => {
+  if (PREVIA) document.body.classList.add("modo-previa");
+  if (NA_TELA) document.body.classList.add("na-tela");
+  try { await lerBaile(); aplicar(await api(`/api/telao/estado?baile=${enc(BAILE)}`)); } catch (e) { aviso(e.message); }
+  if (AVULSA) {
+    // janela avulsa (sem Chrome para abrir direto na TV): um clique põe em tela cheia e começa
+    $("#comecar").hidden = false;
+    $("#btComecar").onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch {} comecar(); };
+  } else comecar();
+})();
 </script>
 </body>
 </html>
