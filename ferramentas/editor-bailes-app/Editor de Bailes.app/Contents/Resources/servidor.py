@@ -560,7 +560,7 @@ def saida(baile, num, tipo):
 # O iPad entra pela rede local (hotspot do iPhone, sem precisar de internet): http://<ip do Mac>:8765/ipad
 # Pela rede só valem a página do iPad, a lista, as miniaturas e o pedido "tocar". O resto do editor é só no Mac.
 CONTROLE = {"baile": "", "visto": 0.0, "pedido": {"id": 0, "num": None, "baile": "", "quando": 0.0}}
-LIVRE_NA_REDE_GET = ("/ipad", "/api/controle/lista", "/api/miniatura", "/favicon.ico")
+LIVRE_NA_REDE_GET = ("/ipad", "/ipad.webmanifest", "/api/controle/lista", "/api/miniatura", "/favicon.ico")
 LIVRE_NA_REDE_POST = ("/api/controle/tocar",)
 
 
@@ -587,6 +587,25 @@ def enderecos_rede():
             except Exception:
                 pass
     return [i for i in ips if i and not i.startswith("127.")]
+
+
+def nome_local():
+    """Nome do Mac na rede (Bonjour), ex.: ArestAgencia-M4-Pro.local"""
+    if not EH_MAC:
+        return ""
+    try:
+        r = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True, timeout=3)
+        n = r.stdout.strip()
+        return n + ".local" if n else ""
+    except Exception:
+        return ""
+
+
+# app da Tela de Início do iPad: abre em tela cheia, sem a barra do Safari
+MANIFESTO_IPAD = {"name": "Encontre o seu vídeo", "short_name": "Seu vídeo", "start_url": "/ipad", "scope": "/",
+                  "display": "fullscreen", "orientation": "any", "background_color": "#0b0b0c",
+                  "theme_color": "#0b0b0c",
+                  "icons": [{"src": "/recursos/ipad-icone.png", "sizes": "512x512", "type": "image/png"}]}
 
 
 def lista_controle():
@@ -869,7 +888,7 @@ def estado_vivo():
     return {"vivo": telao_vivo(), "tela": t, "baile": TELAO["baile"] if telao_vivo() else "",
             "status": TELAO["status"] if time.time() - TELAO["visto"] < 4 else {},
             "respondendo": time.time() - TELAO["visto"] < 4, "aberto_em": TELAO["aberto_em"],
-            "chrome": bool(achar_chrome())}
+            "chrome": bool(achar_chrome()), "ipad": time.time() - CONTROLE.get("ipad_visto", 0) < 20}
 
 
 def comando_telao(acao, num=None):
@@ -1728,7 +1747,11 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/ipad":
                 with open(os.path.join(AQUI, "ipad.html"), "rb") as f:
                     return self.responder(200, f.read(), "text/html; charset=utf-8")
+            if u.path == "/ipad.webmanifest":
+                return self.responder(200, json.dumps(MANIFESTO_IPAD, ensure_ascii=False), "application/manifest+json")
             if u.path == "/api/controle/lista":
+                if not eh_local(self.client_address[0]):
+                    CONTROLE["ipad_visto"] = time.time()   # o iPad pergunta a lista a cada 8 s
                 return self.responder(200, lista_controle())
             if u.path == "/api/controle/pedido":
                 # o telão pergunta várias vezes por segundo: diz qual baile está tocando e recebe o último pedido
@@ -1742,7 +1765,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.responder(200, {"telas": listar_telas(q.get("forcar") == "1"), "mac": EH_MAC,
                                             "chrome": bool(achar_chrome())})
             if u.path == "/api/controle/endereco":
-                return self.responder(200, {"ips": enderecos_rede()})
+                return self.responder(200, {"ips": enderecos_rede(), "nome": nome_local()})
             if u.path in ("/", "/index.html"):
                 with open(os.path.join(AQUI, "index.html"), "rb") as f:
                     return self.responder(200, f.read(), "text/html; charset=utf-8")

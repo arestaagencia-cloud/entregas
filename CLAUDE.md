@@ -488,6 +488,15 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   `--use-mock-keychain` (perfil novo sem pedir as Chaves); o PID vem de `pid_chrome()` (ps, perfil Telao, sem Helper) e
   `ProcPid` faz o papel do Popen. Mensagens do Chrome em `~/Library/Logs/Editor de Bailes - telão.log`. Fechar/abrir
   também mata Chrome do telão que ficou aberto de tentativa anterior.
+  **Etapa 4 = "Visualização" (15/12/2026, pedido da Aresta):** telão + iPad no mesmo lugar; os botões "Telão" e "Tela do
+  iPad" saíram da Operação e o diálogo do iPad virou o acordeão "Tela do iPad" (QR, endereço, `nome_local()` = nome
+  Bonjour do Mac, passos, e "Conectado" quando o iPad pediu a lista nos últimos 20 s: `CONTROLE["ipad_visto"]`).
+  **iPad em tela cheia:** `ipad.html` tem `/ipad.webmanifest` (display fullscreen, livre na rede), apple-touch-icon
+  (`recursos/ipad-icone-180.png`, logo no quadrado escuro), status bar black-translucent e título "Seu vídeo". Pelo Safari:
+  Compartilhar > Adicionar à Tela de Início e abrir pelo ícone = sem a barra do Safari. Aberta pelo Safari, a página mostra
+  uma dica dispensável (guardada em `dica-tela-cheia`). Prender o iPad: Acesso Guiado. Se o IP do Mac mudar, o ícone
+  precisa ser recriado pelo QR. Ícone do app agora em `ferramentas/editor-bailes-app/icone-editor-dancante.png` (estava
+  dentro do pacote por engano).
 - **Nome dos arquivos editados (26/11/2026):** `F. <SIGLA> <AAAA-MM-DD> - NN.mp4` e `P. <SIGLA> <AAAA-MM-DD> - NN.mp4`
   (ex.: `F. IDLS 2026-11-28 - 01.mp4`, `P. BTADSP 2026-11-25 - 01.mp4`). Sigla = inicial de TODAS as palavras do nome do
   baile, sem acento, hífen separa (`sigla_auto()`; "I Dá-lhe Samba" = IDLS, "Baile Teste - Aula de Samba Planet" = BTADSP),

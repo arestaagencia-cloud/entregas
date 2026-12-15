@@ -282,7 +282,7 @@
   .tela-b{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line-2);background:#141414;color:var(--ink);text-align:left;overflow:hidden;transition:border-color .15s,background .15s}
   .tela-b:hover{border-color:var(--line-3)}
   .tela-b[aria-checked="true"]{border-color:var(--gold);background:#1a160c}
-  .tela-b .n{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tela-b .n{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tela-b .r{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tela-b .selos{display:flex;gap:4px;flex-wrap:wrap}
   .selo-t{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card-2);color:var(--ink-2);white-space:nowrap}
@@ -328,6 +328,12 @@
   .kbd{display:inline-block;border:1px solid var(--line-2);border-radius:5px;padding:0 6px;font-size:12px;color:var(--ink-2)}
   .seg.cheio{display:grid;grid-template-columns:1fr 1fr}
   .duas .campo{min-width:0}.duas .campo-txt{width:100%;min-width:0}
+  .ipad-qr{display:flex;gap:14px;align-items:center}
+  .ipad-qr #ipQr{background:#fff;border-radius:10px;padding:8px;width:128px;flex:none}
+  .ipad-qr #ipQr svg{display:block;width:100%;height:auto}
+  .ipad-url{font:600 15px/1.3 ui-monospace,Menlo,monospace;word-break:break-all}
+  .passos{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.5;display:flex;flex-direction:column;gap:6px}
+  .passos b{color:var(--ink);font-weight:600}
   .parc-l{display:flex;align-items:center;gap:12px}
   .parc-l .xadrez{flex:1;min-height:64px;padding:8px}
   .parc-l .xadrez img{max-height:48px}
@@ -361,7 +367,7 @@
     <span class="traco"></span>
     <button class="etapa" id="e3" type="button"><span class="bola">3</span><span class="nome">Operação</span></button>
     <span class="traco"></span>
-    <button class="etapa" id="e4" type="button"><span class="bola">4</span><span class="nome">Telão</span></button>
+    <button class="etapa" id="e4" type="button"><span class="bola">4</span><span class="nome">Visualização</span></button>
   </nav>
   <div class="direita">
     <button class="pilula ok" id="pTelao" type="button" hidden title="Ir para o telão"><i></i><span>Telão no ar</span></button>
@@ -576,8 +582,6 @@
     <div class="op-h">
       <h1 class="tit" id="opBaile"></h1>
       <div class="botoes">
-        <button class="btn" id="btIpad" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/></svg>Tela do iPad</button>
-        <button class="btn" id="btTelao" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="#F8F4F2" stroke-width="1.3"/><path d="M5.5 14h5" stroke="#F8F4F2" stroke-width="1.3" stroke-linecap="round"/></svg>Telão</button>
       </div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -624,11 +628,11 @@
   </aside>
 </main>
 
-<!-- ======================= 4. TELÃO ======================= -->
+<!-- ======================= 4. VISUALIZAÇÃO (telão + iPad) ======================= -->
 <main class="tela" id="t4" hidden>
   <section class="tl" aria-label="Telão">
     <div class="op-h">
-      <h1 class="tit">Telão <span class="sub" id="tlSub"></span></h1>
+      <h1 class="tit">Visualização <span class="sub" id="tlSub"></span></h1>
       <span class="pilula" id="tlEstado"><i></i><span>Desligado</span></span>
     </div>
     <div class="pain telas-p">
@@ -668,7 +672,7 @@
     </div>
   </section>
 
-  <aside class="ajustes" aria-label="Ajustes do telão">
+  <aside class="ajustes" aria-label="Ajustes do telão e do iPad">
     <div class="acord">
       <details class="ac" open>
         <summary>Formato da TV <span class="v"><span id="vFormato"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
@@ -677,6 +681,20 @@
           <div class="campo" id="tlLadoC"><div class="cab"><label>Para que lado a TV foi girada</label></div>
             <div class="seg cheio" id="tlLado" role="group" aria-label="Lado do giro"><button type="button" data-l="esq">Esquerda ↺</button><button type="button" data-l="dir">Direita ↻</button></div>
             <div class="nota">Em pé, o Mac e a TV ficam sem nenhum ajuste: o telão desenha a imagem girada e a TV vai em pé no suporte.</div></div>
+        </div>
+      </details>
+      <details class="ac" id="acIpad">
+        <summary>Tela do iPad <span class="v"><span id="vIpad"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="nota">As pessoas veem os vídeos do baile com número e horário e tocam no delas: ele passa na hora no telão e depois o telão volta para a sequência.</div>
+          <div class="ipad-qr"><div id="ipQr"></div><div><div class="ipad-url" id="ipUrl"></div><div class="nota" id="ipNota"></div><button class="leve" id="ipAtual" type="button" style="padding-left:0">Atualizar endereço</button></div></div>
+          <ol class="passos">
+            <li>Ligue o <b>hotspot do iPhone</b> e conecte nele este Mac e o iPad (não precisa de dados móveis).</li>
+            <li>No iPad, aponte a câmera para o QR. Abre no Safari.</li>
+            <li><b>Tela cheia, sem a barra do Safari:</b> toque em Compartilhar e em <b>Adicionar à Tela de Início</b>. Abra pelo ícone “Seu vídeo”.</li>
+            <li>Para prender o iPad na página: Ajustes &gt; Acessibilidade &gt; <b>Acesso Guiado</b>, depois três cliques no botão lateral.</li>
+          </ol>
+          <div class="nota">Se o Mac perguntar se aceita conexões de rede, clique em Permitir. Se o ícone da Tela de Início parar de abrir num baile novo, o endereço do Mac mudou: apague o ícone e adicione de novo pelo QR.</div>
         </div>
       </details>
       <details class="ac">
@@ -716,10 +734,9 @@
         </div>
       </details>
       <details class="ac">
-        <summary>Teclado e iPad <span class="v"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <summary>Teclado do telão <span class="v"><span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
         <div class="ac-in">
           <div class="nota" style="line-height:1.9">Tudo se opera daqui, sem encostar na TV. Se alguém estiver no teclado do telão: <span class="kbd">espaço</span> pausa · <span class="kbd">←</span> <span class="kbd">→</span> troca o vídeo · <span class="kbd">R</span> inverte o giro · <span class="kbd">O</span> liga/desliga a oferta. Para fechar o telão por lá: <span class="kbd">⌘ Q</span>.</div>
-          <button class="btn p" id="tlIpad" type="button">Tela do iPad</button>
         </div>
       </details>
     </div>
@@ -742,19 +759,6 @@
   </div>
   <div class="nota" id="nNota"></div>
   <div class="botoes"><button class="leve" id="nCanc" type="button">Cancelar</button><button class="btn ouro p" id="nOk" type="button">Criar e ir para a Aparência</button></div>
-</dialog>
-<dialog id="dlgIpad" style="max-width:520px">
-  <h3>Tela do iPad</h3>
-  <p class="muted" style="margin:0 0 14px">As pessoas veem todos os vídeos do baile, com o número e o horário, e tocam no delas: ele passa na hora no telão e depois o telão volta para a sequência normal.</p>
-  <ol style="margin:0 0 14px;padding-left:20px;line-height:1.6">
-    <li>Ligue o <b>hotspot do iPhone</b> e conecte nele <b>este Mac e o iPad</b> (não precisa de dados móveis).</li>
-    <li>Abra o telão aqui no Mac.</li>
-    <li>No iPad, aponte a câmera para o QR (ou digite o endereço no Safari).</li>
-  </ol>
-  <div id="ipQr" style="background:#fff;border-radius:12px;padding:12px;width:220px;margin:0 auto 10px"></div>
-  <div id="ipUrl" style="text-align:center;font:600 20px/1.3 ui-monospace,Menlo,monospace;margin-bottom:8px"></div>
-  <div class="nota" id="ipNota">Dica: no iPad, ative o Acesso Guiado (Ajustes > Acessibilidade) para ele ficar preso nessa página. Se o Mac perguntar se aceita conexões de rede, clique em Permitir.</div>
-  <div class="botoes" style="justify-content:flex-end;margin-top:12px"><button class="leve" id="ipAtual" type="button">Atualizar endereço</button><button class="btn ouro p" id="ipOk" type="button">Fechar</button></div>
 </dialog>
 <input type="file" id="fileLogos" accept="image/png" hidden>
 <input type="file" id="fileParc" accept="image/png" hidden>
@@ -1506,16 +1510,18 @@ setInterval(()=>{ if(E.tela===3&&!document.hidden) lerPublicados() },30000);
 
 // telão, iPad, sair
 async function mostrarIpad(){
-  let ips=[]; try{ips=(await (await fetch("/api/controle/endereco")).json()).ips||[]}catch{}
-  if(!ips.length){ $("#ipUrl").textContent="Sem rede"; $("#ipQr").innerHTML=""; $("#ipQr").style.display="none";
+  let d={ips:[]}; try{d=await (await fetch("/api/controle/endereco",{cache:"no-store"})).json()}catch{}
+  const ips=d.ips||[];
+  if(!ips.length){ $("#ipUrl").textContent="Sem rede"; $("#ipQr").innerHTML=""; $("#ipQr").hidden=true;
     $("#ipNota").textContent="Este Mac não está em nenhuma rede. Conecte o Mac e o iPad no hotspot do iPhone e toque em Atualizar endereço."; return }
   const url=`http://${ips[0]}:8765/ipad`;
-  $("#ipUrl").textContent=url.replace("http://",""); $("#ipQr").style.display="";
-  try{const q=qrcode(0,"M");q.addData(url);q.make();$("#ipQr").innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$("#ipQr").innerHTML=""}
+  $("#ipUrl").textContent=url.replace("http://",""); $("#ipQr").hidden=false;
+  $("#ipNota").textContent = d.nome ? `Também funciona por ${d.nome}:8765/ipad` : "";
+  if($("#ipQr").dataset.url!==url){ $("#ipQr").dataset.url=url;
+    try{const q=qrcode(0,"M");q.addData(url);q.make();$("#ipQr").innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$("#ipQr").innerHTML=""} }
 }
-$("#btIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
-$("#ipAtual").onclick=mostrarIpad; $("#ipOk").onclick=()=>$("#dlgIpad").close();
-$("#btTelao").onclick=()=>irPara(4);
+$("#ipAtual").onclick=mostrarIpad;
+$("#acIpad").addEventListener("toggle",()=>{ if($("#acIpad").open) mostrarIpad() });
 $("#btSair").onclick=async()=>{
   if(E.fila.some(j=>ATIVOS.includes(j.estado))&&!confirm("Ainda tem vídeo na fila. Fechar mesmo assim? A edição em andamento será cancelada."))return;
   try{await api("/api/sair",{})}catch(e){}
@@ -1611,7 +1617,6 @@ $("#tlPreco").onchange=()=>salvarAjTelao({preco_codigo:centavos($("#tlPreco").va
 $("#tlCheio").onchange=()=>salvarAjTelao({preco_cheio:centavos($("#tlCheio").value)});
 $("#tlFonte").onclick=e=>{const b=e.target.closest("button"); if(b) salvarAjTelao({telao_fonte:b.dataset.fonte}).then(desenharFilaTelao)};
 $("#tlParcBt").onclick=()=>{ irPara(2); const d=document.querySelector("aside.ajustes details.ac"); if(d){ d.open=true; d.scrollIntoView({block:"start"}) } };
-$("#tlIpad").onclick=()=>{$("#dlgIpad").showModal();mostrarIpad()};
 
 function desenharFilaTelao(){
   if(!E.dados||!TL.aj) return;
@@ -1694,6 +1699,7 @@ async function lerVivo(){
 function desenharVivo(){
   const v=TL.vivo, no=!!(v&&v.vivo), st=(v&&v.status)||{};
   $("#pTelao").hidden=!no;
+  const ip=$("#vIpad"); if(ip){ const on=!!(v&&v.ipad); ip.textContent=on?"Conectado":"Desligado"; ip.style.color=on?"var(--ok)":"" }
   if(no) $("#pTelao span").textContent = v.tela ? `Telão no ar · ${v.tela.nome}` : "Telão no ar";
   if(E.tela!==4) return;
   const e=$("#tlEstado"); e.className="pilula "+(no?(v.respondendo?"ok":"aviso"):"");

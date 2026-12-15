@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seu vídeo">
+<link rel="manifest" href="/ipad.webmanifest">
+<link rel="apple-touch-icon" href="/recursos/ipad-icone-180.png">
 <meta name="theme-color" content="#0b0b0c">
 <title>Encontre o seu vídeo</title>
 <style>
@@ -40,6 +45,10 @@
   .aviso small{display:block;margin-top:10px;color:var(--muted);font-size:16px}
   .off{background:#3a2a00;color:#ffd77a;text-align:center;padding:10px;font-size:15px;display:none}
   .off.on{display:block}
+  .dica-tc{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;
+    background:rgba(23,23,26,.96);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 18px;font-size:15px;color:var(--ink);max-width:calc(100% - 40px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .dica-tc b{color:var(--gold)}
+  .dica-tc button{border:0;background:var(--card);color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:20px;flex:none}
 </style>
 </head>
 <body>
@@ -111,6 +120,16 @@ setInterval(() => {
   if (parado && Date.now() - parado > 60000) { parado = 0; $("#busca").value = ""; $("#limpar").hidden = true; desenhar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 }, 5000);
 carregar(); setInterval(carregar, 8000);
+</script>
+<div class="dica-tc" id="dicaTc" hidden><span>Para usar em tela cheia: toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>, e abra pelo ícone.</span><button type="button" id="dicaX" aria-label="Fechar">×</button></div>
+<script>
+// aberto pelo Safari (não pelo ícone da Tela de Início): mostra a dica de tela cheia uma vez
+(function(){ const app = navigator.standalone || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+  let visto = false; try { visto = localStorage.getItem("dica-tela-cheia") === "1"; } catch (e) {}
+  if (app || visto) return;
+  const d = document.getElementById("dicaTc"); d.hidden = false;
+  document.getElementById("dicaX").onclick = () => { d.hidden = true; try { localStorage.setItem("dica-tela-cheia", "1"); } catch (e) {} };
+})();
 </script>
 </body>
 </html>
