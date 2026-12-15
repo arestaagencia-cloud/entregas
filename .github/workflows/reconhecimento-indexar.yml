@@ -13,6 +13,7 @@ jobs:
   indexar:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    concurrency: { group: reconhecimento-banco-${{ inputs.evento }}, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,4 +38,4 @@ jobs:
       - name: Gravar no Supabase
         env:
           ID_TOKEN: ${{ steps.auth.outputs.id_token }}
-        run: cd reconhecimento && python indexar.py "${{ inputs.evento }}" --gravar && rm -f rostos.json
+        run: cd reconhecimento && python indexar.py "${{ inputs.evento }}" --gravar

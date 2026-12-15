@@ -65,6 +65,23 @@ def gravar(evento, itens, substituir):
         return json.loads(r.read())
 
 
+def precisam():
+    """Bailes cujo banco está desatualizado (vídeos novos ou tirados), parados há pelo menos 1 h."""
+    req = urllib.request.Request(f"{SUPA}/rest/v1/rpc/rostos_situacao", data=b"{}", method="POST",
+                                 headers={"apikey": CHAVE, "Authorization": f"Bearer {CHAVE}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        sit = json.loads(r.read())
+    agora = time.time()
+    out = []
+    for s in sit:
+        print(f"{s['evento']}: {s['videos_no_banco']}/{s['videos_ativos']} vídeos no banco", flush=True)
+        ult = s.get("ultimo_video")
+        parado = not ult or agora - time.mktime(time.strptime(ult[:19], "%Y-%m-%dT%H:%M:%S")) + time.timezone > 3600
+        if s["videos_ativos"] and s["videos_no_banco"] != s["videos_ativos"] and parado:
+            out.append(s["evento"])
+    return out
+
+
 def main(evento):
     ev = rest(f"eventos?slug=eq.{evento}&select=id,drive_finais")
     if not ev or not ev[0].get("drive_finais"):
@@ -103,16 +120,30 @@ def main(evento):
     E, C = E[~coringa], C[~coringa]
     print(f"rostos: {len(C)} mantidos, {int(coringa.sum())} descartados (limite {lim} vídeos)", flush=True)
     itens = [{"codigo": str(c), "e": [round(float(x), 5) for x in e]} for c, e in zip(C, E)]
-    json.dump(itens, open("rostos.json", "w"))
+    json.dump(itens, open(f"rostos-{evento}.json", "w"))
     sem = sorted(set(arqs) - set(C.tolist()), key=int)
     print("vídeos sem nenhum rosto aproveitável:", sem or "nenhum")
 
 
 def enviar(evento):
-    itens = json.load(open("rostos.json"))
+    itens = json.load(open(f"rostos-{evento}.json"))
     for i in range(0, len(itens), 250):
         print(gravar(evento, itens[i:i + 250], i == 0), flush=True)
+    os.remove(f"rostos-{evento}.json")
 
 
 if __name__ == "__main__":
-    (enviar if "--gravar" in sys.argv else main)(sys.argv[1])
+    import glob
+    if sys.argv[1] == "--auto":  # monta o banco de todos os bailes desatualizados
+        for ev in precisam():
+            try:
+                main(ev)
+            except SystemExit as e:
+                print("pulando", ev, e, flush=True)
+    elif sys.argv[1] == "--gravar-tudo":
+        for f in sorted(glob.glob("rostos-*.json")):
+            enviar(f[len("rostos-"):-len(".json")])
+    elif "--gravar" in sys.argv:
+        enviar(sys.argv[1])
+    else:
+        main(sys.argv[1])

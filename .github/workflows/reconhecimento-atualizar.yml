@@ -1,0 +1,39 @@
+name: Reconhecimento · atualizar bancos de rostos
+# A cada 6 horas: refaz o banco de rostos dos bailes com vídeos novos (ou retirados), parados há pelo menos 1 hora.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+permissions:
+  contents: read
+  id-token: write
+concurrency: { group: reconhecimento-banco, cancel-in-progress: false }
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Dependências e modelos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy onnxruntime opencv-python-headless
+          cd reconhecimento && MODELOS=modelos sh baixar_modelos.sh
+      - name: Montar os bancos desatualizados
+        env: { MODELOS: modelos }
+        run: cd reconhecimento && python indexar.py --auto
+      - id: auth
+        if: hashFiles('reconhecimento/rostos-*.json') != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/256356066322/locations/global/workloadIdentityPools/github/providers/github
+          service_account: publicar-reconhecimento@hub-entregas.iam.gserviceaccount.com
+          token_format: id_token
+          id_token_audience: rostos-arestagencia
+          id_token_include_email: true
+      - name: Gravar no Supabase
+        if: hashFiles('reconhecimento/rostos-*.json') != ''
+        env: { ID_TOKEN: "${{ steps.auth.outputs.id_token }}" }
+        run: cd reconhecimento && python indexar.py --gravar-tudo

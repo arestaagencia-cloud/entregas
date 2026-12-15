@@ -14,8 +14,12 @@ R = Rosto(threads=2)
 
 
 def buscar(evento, emb):
-    corpo = json.dumps({"p_evento": evento, "p_emb": "[" + ",".join(f"{x:.5f}" for x in emb) + "]"}).encode()
-    req = urllib.request.Request(f"{SUPA}/rest/v1/rpc/buscar_rostos", data=corpo, method="POST", headers={
+    vet = "[" + ",".join(f"{x:.5f}" for x in emb) + "]"
+    if evento == "*":  # hub público: todos os bailes
+        fn, corpo = "buscar_rostos_todos", json.dumps({"p_emb": vet}).encode()
+    else:
+        fn, corpo = "buscar_rostos", json.dumps({"p_evento": evento, "p_emb": vet}).encode()
+    req = urllib.request.Request(f"{SUPA}/rest/v1/rpc/{fn}", data=corpo, method="POST", headers={
         "apikey": CHAVE, "Authorization": f"Bearer {CHAVE}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read())
@@ -27,7 +31,7 @@ def classificar(res):
     melhor = res[0]["sim"]
     corte = max(LIM_FORTE, melhor - JANELA)
     seus = [x for x in res if x["sim"] >= corte]
-    talvez = [x for x in res if LIM_TALVEZ <= x["sim"] < corte][:6]
+    talvez = [x for x in res if LIM_TALVEZ <= x["sim"] < corte][:8]
     return seus, talvez
 
 
@@ -62,7 +66,7 @@ class H(BaseHTTPRequestHandler):
                 return self.resp(413, {"erro": "Foto grande demais."})
             b = json.loads(self.rfile.read(n))
             evento = str(b.get("evento", ""))
-            if not re.fullmatch(r"[a-z0-9-]{2,60}", evento):
+            if evento != "*" and not re.fullmatch(r"[a-z0-9-]{2,60}", evento):
                 return self.resp(400, {"erro": "Baile inválido."})
             raw = base64.b64decode(str(b.get("imagem", "")).split(",")[-1])
             img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
