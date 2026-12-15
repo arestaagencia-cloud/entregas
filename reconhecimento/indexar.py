@@ -57,8 +57,11 @@ def quadros(arq):
     p.wait()
 
 
-def gravar(evento, itens, substituir):
-    corpo = json.dumps({"evento": evento, "substituir": substituir, "itens": itens}).encode()
+def gravar(evento, itens, substituir, processados=None):
+    d = {"evento": evento, "substituir": substituir, "itens": itens}
+    if processados is not None:
+        d["processados"] = processados
+    corpo = json.dumps(d).encode()
     req = urllib.request.Request(f"{SUPA}/functions/v1/rostos-gravar", data=corpo, method="POST", headers={
         "Authorization": f"Bearer {os.environ['ID_TOKEN']}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
@@ -111,24 +114,32 @@ def main(evento):
             E.append(v); C += [cod] * len(v)
             print(f"  {cod}: {len(v)} rostos ({time.time() - t0:.0f} s)", flush=True)
     if not C:
-        sys.exit("Nenhum rosto encontrado")
+        json.dump({"processados": sorted(arqs, key=int), "itens": []}, open(f"rostos-{evento}.json", "w"))
+        print("Nenhum rosto encontrado", flush=True)
+        return
     E = np.concatenate(E); C = np.array(C)
-    # rostos "coringa" (perfil, cabelo na frente, desfocados) batem fraco com muitos vídeos: saem do banco
+    # rostos "coringa" (perfil, cabelo na frente, desfocados) batem FRACO (0,30 a 0,45) com muitos vídeos: saem do banco.
+    # Quem dança várias músicas bate FORTE com os próprios vídeos e fica (a regra antiga descartava essas pessoas).
     S = E @ E.T
-    lim = max(6, round(0.18 * len(arqs)))
-    coringa = np.array([len(set(C[(S[i] >= 0.3) & (C != C[i])])) >= lim for i in range(len(E))])
+    vids = sorted(set(C.tolist()), key=int)
+    melhor = np.stack([np.where(C == v, -1.0, S[:, C == v].max(axis=1)) for v in vids], axis=1)
+    fracos = ((melhor >= 0.30) & (melhor < 0.45)).sum(axis=1)
+    lim = max(8, round(0.18 * len(arqs)))
+    coringa = fracos >= lim
     E, C = E[~coringa], C[~coringa]
     print(f"rostos: {len(C)} mantidos, {int(coringa.sum())} descartados (limite {lim} vídeos)", flush=True)
     itens = [{"codigo": str(c), "e": [round(float(x), 5) for x in e]} for c, e in zip(C, E)]
-    json.dump(itens, open(f"rostos-{evento}.json", "w"))
+    json.dump({"processados": sorted(arqs, key=int), "itens": itens}, open(f"rostos-{evento}.json", "w"))
     sem = sorted(set(arqs) - set(C.tolist()), key=int)
     print("vídeos sem nenhum rosto aproveitável:", sem or "nenhum")
 
 
 def enviar(evento):
-    itens = json.load(open(f"rostos-{evento}.json"))
-    for i in range(0, len(itens), 250):
-        print(gravar(evento, itens[i:i + 250], i == 0), flush=True)
+    d = json.load(open(f"rostos-{evento}.json"))
+    itens = d["itens"]
+    print(gravar(evento, itens[:250], True, d["processados"]), flush=True)
+    for i in range(250, len(itens), 250):
+        print(gravar(evento, itens[i:i + 250], False), flush=True)
     os.remove(f"rostos-{evento}.json")
 
 
