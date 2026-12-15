@@ -688,6 +688,28 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (nulo = sem limite), `usos` e `criado_por`; o gatilho `trg_promo_uso_unico` (função `desativar_promo_uso_unico`) soma
   `usos` a cada pedido pago e desliga o link ao chegar em `max_usos`. Ações `promos`, `promo_criar`, `promo_ativo` na
   `codigos-admin`. Os tokens só passam pela função (página com login); nada no repositório.
+- **Busca por selfie / reconhecimento facial (15/12/2026, pedido da Aresta):** na galeria, botão "Encontrar com selfie"
+  (por enquanto só com `?rosto=1`; `CONFIG.rostoLiberado = true` em `galeria_template.html` libera para todos). Consentimento
+  obrigatório na janela; a foto é reduzida no celular (900 px) e vai para o servidor **busca-rostos** (Cloud Run, projeto
+  Google `hub-entregas`, região São Paulo, `https://busca-rostos-jrvxuqqfga-rj.a.run.app/buscar`), que acha o rosto (YuNet,
+  MIT), calcula a assinatura (AuraFace v1 `glintr100.onnx`, Apache 2.0, ArcFace R100) e chama a função SQL pública
+  `buscar_rostos(evento, vetor)` (devolve só número do vídeo + semelhança, só vídeos `ativo`). Nada é guardado: sem log de
+  acesso, a foto é descartada. Classificação (`servidor.py`): "Encontramos você" = nota ≥ max(0,40; melhor − 0,25);
+  "Pode ser você também" = 0,30 até o corte. Código em `reconhecimento/` (rosto.py, servidor.py, indexar.py, Dockerfile).
+  **Banco:** tabela `rostos` (evento_id, codigo, emb vector(512); RLS sem políticas), apagada pelo pg_cron
+  `lgpd-apagar-rostos` 12 meses após `eventos.data`. **Montar o banco de um baile:** workflow "Reconhecimento · montar
+  banco de rostos de um baile" (`reconhecimento-indexar.yml`, input `evento`): baixa os Finais à venda (pasta pública
+  `drive_finais`), 1 quadro a cada 1,5 s sem os 2,5 s do branco do efeito, rostos com ≥ 36 px, descarta "coringas"
+  (batem ≥ 0,3 com ≥ max(6, 18% dos vídeos)) e grava pela função `rostos-gravar` (substitui o baile inteiro). Sem senha:
+  o GitHub entra no Google por Workload Identity (pool/provedor `github`, só o repo entregas) como
+  `publicar-reconhecimento@hub-entregas.iam.gserviceaccount.com`, e a `rostos-gravar` só aceita o ID token dessa conta
+  (aud `rostos-arestagencia`). A organização Google bloqueia chaves de conta de serviço (não tente criar). O servidor é
+  publicado pelo workflow `reconhecimento-servidor.yml` (push em `reconhecimento/`); `--no-invoker-iam-check` deixa público.
+  Tardezinha: 1.961 rostos de 55 vídeos. Teste real com 3 selfies (gabarito da Aresta): todos os vídeos certos em
+  "Encontramos você", nenhum errado ali. Atenção: selfie que ocupa a foto toda só é achada porque a foto é reduzida a
+  640 px antes do YuNet (`Rosto.selfie`). O SFace (OpenCV) foi testado e descartado (errou a selfie de boné).
+  Protótipo antigo e as selfies de teste ficam só no Mac em `~/Movies/Bailes/_Reconhecimento` (nunca no Drive/GitHub).
+  Pedido de "tire meu rosto": calcular a assinatura da foto da pessoa e apagar as linhas do baile com semelhança ≥ 0,45.
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.
