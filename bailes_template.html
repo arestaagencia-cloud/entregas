@@ -161,10 +161,14 @@
   @keyframes gira{to{transform:rotate(360deg)}}
 
   /* códigos de resgate */
-  .cod{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;display:none}
-  .cod.open{display:block}
-  .cod-in{max-width:1100px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 80px}
-  .cod-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .cod{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow-y:auto;overscroll-behavior:contain;display:none;padding:clamp(16px,5vh,56px) clamp(10px,4vw,48px)}
+  .cod.open{display:block;animation:codF .18s ease-out}
+  .cod-in{max-width:1100px;margin:0 auto;padding:24px clamp(16px,3vw,36px) 36px;background:var(--bg);border:1px solid var(--line-2,#2a2a2a);border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:codS .22s ease-out}
+  .cod-top{position:sticky;top:calc(-1 * clamp(16px,5vh,56px));z-index:2;background:var(--bg);margin:-24px -12px 22px;padding:20px 12px 12px;border-radius:20px 20px 0 0}
+  @keyframes codF{from{opacity:0}}
+  @keyframes codS{from{opacity:0;transform:translateY(14px) scale(.985)}}
+  @media (prefers-reduced-motion:reduce){.cod.open,.cod-in{animation:none}}
+  .cod-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .cod-top .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
   .cod-top h3{font-weight:700;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em;margin-top:4px}
   .cod-x{width:44px;height:44px;font-size:24px;color:#fff;opacity:.8;flex:none}
@@ -491,8 +495,23 @@ function barras() {
 $("#metrica").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
   METRICA = b.dataset.m; $("#metrica").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); barras(); });
 
+// número do vídeo com link para o FINAL no Drive (quando o painel sabe qual é)
+const linkVideo = (c, fid) => fid ? `<a class="vid" href="https://drive.google.com/file/d/${encodeURIComponent(fid)}/view" target="_blank" rel="noopener" title="Abrir o vídeo">Nº ${esc(c)}</a>` : `Nº ${esc(c)}`;
+function tabelaVendas(lista, titulo) {
+  if (!lista.length) return "";
+  return `<details class="mais"><summary>${titulo}</summary>
+      <div class="dica-rolar">Arraste a tabela para o lado para ver tudo →</div>
+      <div class="rolar"><table class="tab"><thead><tr><th>Quando</th><th>Vídeo</th><th>Cliente</th><th>Pagou com</th><th>E-mail</th><th>Envio</th></tr></thead><tbody>
+      ${lista.map((v) => `<tr><td>${new Date(v.quando).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+        <td>${linkVideo(v.codigo, v.final)}</td>
+        <td>${esc(v.nome)}</td><td>${esc(v.metodo)}</td><td>${v.email ? `<a href="mailto:${esc(v.email)}" style="color:inherit">${esc(v.email)}</a>` : "—"}</td><td class="${v.email_ok ? "ok" : "nok"}">${v.email_ok ? "Enviado" : "Pendente"}</td></tr>`).join("")}
+      </tbody></table></div></details>`;
+}
 function card(b) {
   const conv = pct(b.videos_vendidos, b.videos);
+  // cortesia não é venda: sai da lista "Vendas" e aparece numa lista própria
+  const vendas = b.ultimas.filter((v) => v.metodo !== "Cortesia"), cortes = b.ultimas.filter((v) => v.metodo === "Cortesia");
+  const finalDe = {}; for (const v of b.ultimas) if (v.final && v.codigo) finalDe[v.codigo] = v.final;
   const metodo = b.pix + b.cartao + (b.dinheiro || 0);
   const maxDia = Math.max(1, ...b.por_dia.map((d) => d.n));
   return `<article class="baile">
@@ -519,20 +538,15 @@ function card(b) {
       <div class="linha"><span>Checkouts online</span><b>${num(b.checkouts)} (${pct(b.vendas_online, b.checkouts)}% viraram venda)</b></div>
       <div class="linha"><span>Downloads</span><b>${num(b.downloads)}</b></div>
       ${b.estornos ? `<div class="linha"><span>Estornos</span><b>${num(b.estornos)} · ${brl(b.estornado_centavos)}</b></div>` : ""}
-      ${b.mais_vendidos.length ? `<div class="linha"><span>Vendidos</span><b>${b.mais_vendidos.map((m) => String(m.codigo || "")).filter(Boolean).sort((x, y) => x.localeCompare(y, "pt-BR", { numeric: true })).map((c) => `Nº ${esc(c)}`).join(" · ")}</b></div>` : ""}
+      ${b.mais_vendidos.length ? `<div class="linha"><span>Vendidos</span><b>${b.mais_vendidos.map((m) => String(m.codigo || "")).filter(Boolean).sort((x, y) => x.localeCompare(y, "pt-BR", { numeric: true })).map((c) => linkVideo(c, finalDe[c])).join(" · ")}</b></div>` : ""}
     </div>
     <div class="baile-f">
       <a class="btn pri" href="${esc(b.link)}" target="_blank" rel="noopener">Abrir galeria →</a>
       <button class="btn sec" type="button" data-copiar="${esc(b.link)}">Copiar link</button>
       <button class="btn sec" type="button" data-inter="${esc(b.slug)}">Interessados${b.avisos && b.avisos.total ? ` (${num(b.avisos.total)})` : ""}</button>
     </div>
-    ${b.ultimas.length ? `<details class="mais"><summary>Vendas (${b.ultimas.length})</summary>
-      <div class="dica-rolar">Arraste a tabela para o lado para ver tudo →</div>
-      <div class="rolar"><table class="tab"><thead><tr><th>Quando</th><th>Vídeo</th><th>Cliente</th><th>Pagou com</th><th>E-mail</th><th>Envio</th></tr></thead><tbody>
-      ${b.ultimas.map((v) => `<tr><td>${new Date(v.quando).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
-        <td>${v.final ? `<a class="vid" href="https://drive.google.com/file/d/${encodeURIComponent(v.final)}/view" target="_blank" rel="noopener" title="Abrir o vídeo comprado">Nº ${esc(v.codigo)}</a>` : `Nº ${esc(v.codigo)}`}</td>
-        <td>${esc(v.nome)}</td><td>${esc(v.metodo)}</td><td>${v.email ? `<a href="mailto:${esc(v.email)}" style="color:inherit">${esc(v.email)}</a>` : "—"}</td><td class="${v.email_ok ? "ok" : "nok"}">${v.email_ok ? "Enviado" : "Pendente"}</td></tr>`).join("")}
-      </tbody></table></div></details>` : ""}
+    ${tabelaVendas(vendas, `Vendas (${vendas.length})`)}
+    ${tabelaVendas(cortes, `Cortesias (${cortes.length}) · não contam como venda`)}
   </article>`;
 }
 
@@ -689,6 +703,8 @@ $("#gBtnCod").onclick = async () => { const m = $("#pMsg"), b = $("#gBtnCod"); m
 $("#codFiltro").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; COD.filtro = b.dataset.f;
   $("#codFiltro").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); tabelaCod(); });
 $("#codX").onclick = fecharCodigos;
+$("#cod").addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharCodigos(); });
+$("#inter").addEventListener("click", (e) => { if (e.target === e.currentTarget) $("#interX").click(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#cod").classList.contains("open")) fecharCodigos(); });
 $("#impQuais").onchange = () => { $("#remLote").hidden = !$("#impQuais").value; };
 $("#remLote").onclick = async () => {

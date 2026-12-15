@@ -292,6 +292,12 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   Lista "Vendas (N)" no card (01/12/2026): todas as vendas (até 300), com nome completo e e-mail inteiro (painel só da
   equipe), tabela que rola/arrasta para o lado (`.rolar`; mouse arrasta, celular rola com o dedo) e o "Nº NN" é link
   para o vídeo FINAL comprado no Drive (`ultimas[].final` = `videos_finais.final_drive_id`).
+- **Ajustes de 15/12/2026 (pedido da Aresta):** card "Bailes" na página inicial do Hub (`renderInicio()` em admin_template.html,
+  para quem tem a Operação) → `/operacao/bailes/`; o card "Bailes" da Operação (`hub.json` → `extras`) abre a página
+  pública `https://bailes.arestagencia.com.br`. No card de cada baile: "Vendas (N)" sem cortesias e lista à parte
+  "Cortesias (N) · não contam como venda" (`tabelaVendas()`); os números em "Vendidos" abrem o FINAL no Drive
+  (`linkVideo()`, id vindo de `ultimas[].final`). Janelas "Códigos de resgate" e "Interessados" viraram pop-up
+  (`.cod` com fundo escurecido e a página visível atrás; clicar fora, Esc ou × fecha).
 - **Números ao vivo:** função `painel-bailes` do Supabase (projeto `arestagencia-bailes`, id `jlogxdjttufiiikiezfe`).
   A página manda o token Google no cabeçalho `x-google-token`; a função só responde se essa conta abre a
   "Chave do Hub" no Drive (mesmo controle de acesso do HUB). Devolve totais e, por baile: vídeos publicados,

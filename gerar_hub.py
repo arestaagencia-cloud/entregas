@@ -158,7 +158,7 @@ def metricas(cfgs, paineis, extras=None):
             u[i["tipo"]] += 1
             u["t"].append([nome_conteudo(i), i["id"], i["tipo"][0]])  # nome que aparece ao clicar no dia
     nb = 0
-    bailes = next((e for e in (extras or []) if "/bailes/" in e.get("url", "")), None)
+    bailes = next((e for e in (extras or []) if "bailes" in e.get("url", "")), None)
     if bailes:  # vídeos entregues nos bailes entram na contagem geral e no calendário (dia em que foram publicados)
         vb = videos_bailes()
         nb = len(vb)
