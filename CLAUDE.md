@@ -688,8 +688,11 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   (nulo = sem limite), `usos` e `criado_por`; o gatilho `trg_promo_uso_unico` (função `desativar_promo_uso_unico`) soma
   `usos` a cada pedido pago e desliga o link ao chegar em `max_usos`. Ações `promos`, `promo_criar`, `promo_ativo` na
   `codigos-admin`. Os tokens só passam pela função (página com login); nada no repositório.
-- **Busca por selfie / reconhecimento facial (15/12/2026, pedido da Aresta):** na galeria, botão "Encontrar com selfie"
-  (por enquanto só com `?rosto=1`; `CONFIG.rostoLiberado = true` em `galeria_template.html` libera para todos). Consentimento
+- **Busca por selfie / reconhecimento facial (15/12/2026, pedido da Aresta; LIBERADA para todos no mesmo dia):** na galeria,
+  botão "Selfie"/"Encontrar com selfie" na barra (`CONFIG.rostoLiberado`; false = só com `?rosto=1`). No **hub público**
+  (`/bailes/` e bailes.arestagencia.com.br) a caixa "Encontre seus vídeos com uma selfie" busca em TODOS os bailes de uma vez
+  (servidor com `evento: "*"` → SQL `buscar_rostos_todos(vetor)`, devolve evento, nome, data, url_galeria, video_id, codigo,
+  sim; resultado agrupado por baile, card leva a `<galeria>/?v=NN`; baile encerrado leva ao WhatsApp com o número). Consentimento
   obrigatório na janela; a foto é reduzida no celular (900 px) e vai para o servidor **busca-rostos** (Cloud Run, projeto
   Google `hub-entregas`, região São Paulo, `https://busca-rostos-jrvxuqqfga-rj.a.run.app/buscar`), que acha o rosto (YuNet,
   MIT), calcula a assinatura (AuraFace v1 `glintr100.onnx`, Apache 2.0, ArcFace R100) e chama a função SQL pública
@@ -705,6 +708,10 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   `publicar-reconhecimento@hub-entregas.iam.gserviceaccount.com`, e a `rostos-gravar` só aceita o ID token dessa conta
   (aud `rostos-arestagencia`). A organização Google bloqueia chaves de conta de serviço (não tente criar). O servidor é
   publicado pelo workflow `reconhecimento-servidor.yml` (push em `reconhecimento/`); `--no-invoker-iam-check` deixa público.
+  **Automático:** workflow "Reconhecimento · atualizar bancos de rostos" (`reconhecimento-atualizar.yml`, a cada 6 h, minuto 23)
+  chama a SQL pública `rostos_situacao()` (só contagens: vídeos ativos x vídeos no banco, por baile dos últimos 12 meses) e
+  refaz o banco de todo baile desatualizado cujo último vídeo foi publicado há mais de 1 h (`indexar.py --auto` e
+  `--gravar-tudo`). Baile novo entra sozinho (precisa de `drive_finais`); vídeos novos entram em até ~6 h.
   Tardezinha: 1.961 rostos de 55 vídeos. Teste real com 3 selfies (gabarito da Aresta): todos os vídeos certos em
   "Encontramos você", nenhum errado ali. Atenção: selfie que ocupa a foto toda só é achada porque a foto é reduzida a
   640 px antes do YuNet (`Rosto.selfie`). O SFace (OpenCV) foi testado e descartado (errou a selfie de boné).
