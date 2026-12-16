@@ -6,7 +6,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 DOCS = RAIZ / "docs" / "legal"
-ATUALIZADO = "15 de dezembro de 2026"
+ATUALIZADO = "16 de dezembro de 2026"
 
 EMPRESA = {
     "razao": "ARESTAGENCIA MARKETING E COMUNICACAO LTDA",
@@ -52,7 +52,7 @@ qualquer assunto de privacidade: <a href="mailto:{E['email']}">{E['email']}</a>.
 <tr><td>Compra de código no baile</td><td>Nome e WhatsApp ou e-mail (opcionais), forma de pagamento</td><td>Enviar o código e o link da galeria</td><td>Execução de contrato (art. 7º, V)</td></tr>
 <tr><td>"Me avise" (quando os vídeos ainda não chegaram)</td><td>Nome, WhatsApp e/ou e-mail, número do vídeo que estava no telão (se você veio pelo QR do telão)</td><td>Avisar uma vez que os vídeos do baile foram publicados</td><td>Consentimento (art. 7º, I), que você pode retirar quando quiser</td></tr>
 <tr><td>Sua imagem nos vídeos do baile</td><td>Imagem e voz captadas durante o evento</td><td>Produzir, mostrar a prévia na galeria e no telão do evento e vender o vídeo de cada dança</td><td>Legítimo interesse (art. 7º, IX), com aviso no local do evento e direito de pedir a retirada a qualquer momento</td></tr>
-<tr><td>Busca por selfie ("Encontrar com selfie" na galeria)</td><td>A foto que você envia e as características do rosto calculadas a partir dela (dado biométrico, sensível)</td><td>Encontrar os vídeos do baile em que você aparece. A foto e as características dela são usadas só durante a busca e apagadas em seguida: não guardamos a sua selfie</td><td>Seu consentimento específico, dado ao marcar a autorização antes da busca (art. 11, I)</td></tr>
+<tr><td>Busca por selfie ("Encontrar com selfie" na galeria, na página dos bailes ou no iPad ao lado do telão, durante o evento)</td><td>A foto que você envia e as características do rosto calculadas a partir dela (dado biométrico, sensível)</td><td>Encontrar os vídeos do baile em que você aparece. A foto e as características dela são usadas só durante a busca e apagadas em seguida: não guardamos a sua selfie</td><td>Seu consentimento específico, dado ao marcar a autorização antes da busca (art. 11, I)</td></tr>
 <tr><td>Rostos que aparecem nos vídeos (para a busca por selfie)</td><td>Características dos rostos de quem dança nos vídeos do baile, calculadas a partir de quadros dos vídeos (sem guardar imagens). Não guardamos nome nem qualquer outro dado junto delas</td><td>Permitir que cada pessoa encontre os próprios vídeos com uma selfie</td><td>Tratamento informado por aviso no local do evento, com apagamento automático em 12 meses e direito de pedir a exclusão a qualquer momento (veja "Seus direitos")</td></tr>
 <tr><td>Proteção contra abuso</td><td>Endereço IP</td><td>Limitar tentativas de código e cadastros repetidos</td><td>Legítimo interesse (art. 7º, IX). Apagado em até 2 dias</td></tr>
 <tr><td>Registros de acesso</td><td>IP, data e hora de acesso guardados pelos nossos provedores</td><td>Segurança e cumprimento do Marco Civil da Internet (Lei 12.965/2014, art. 15)</td><td>Obrigação legal (art. 7º, II)</td></tr>
@@ -101,6 +101,7 @@ configurações do seu navegador; as prévias podem deixar de tocar.</p>
 <li><b>Link de download:</b> vale por 30 dias após a compra (depois disso, peça um novo link pelo nosso contato);</li>
 <li><b>"Me avise":</b> até o aviso ser enviado e, no máximo, 12 meses após o baile, ou antes, se você pedir;</li>
 <li><b>Selfie da busca:</b> não é guardada; é descartada assim que a busca termina;</li>
+<li><b>Busca no iPad do evento:</b> a selfie é processada só no computador do telão, sem ir para a internet, e apagada logo depois da busca; as características dos rostos dos vídeos usadas ali ficam só nesse computador e são apagadas em até 15 dias;</li>
 <li><b>Características dos rostos dos vídeos:</b> apagadas automaticamente 12 meses após o baile, ou antes, se você pedir;</li>
 <li><b>Endereço IP</b> usado contra abuso: até 2 dias;</li>
 <li><b>Registros de acesso:</b> pelo menos 6 meses, como exige o Marco Civil da Internet;</li>
@@ -318,7 +319,7 @@ AVISO_JS = """// Aviso de privacidade dos sites públicos da ArestAgência (gera
 // Os sites não usam cookies de propaganda nem rastreamento; o aviso informa o armazenamento essencial e os serviços de
 // terceiros (player do Google Drive, Mercado Pago). Fica escondido depois de "Entendi" (localStorage aviso-privacidade).
 (function () {
-  var CHAVE = "aviso-privacidade", VERSAO = "2026-12-15";
+  var CHAVE = "aviso-privacidade", VERSAO = "2026-12-16";
   try { if (localStorage.getItem(CHAVE) === VERSAO) return; } catch (e) {}
   function mostrar() {
     var d = document.createElement("div");

@@ -2,7 +2,7 @@
 // Os sites não usam cookies de propaganda nem rastreamento; o aviso informa o armazenamento essencial e os serviços de
 // terceiros (player do Google Drive, Mercado Pago). Fica escondido depois de "Entendi" (localStorage aviso-privacidade).
 (function () {
-  var CHAVE = "aviso-privacidade", VERSAO = "2026-12-15";
+  var CHAVE = "aviso-privacidade", VERSAO = "2026-12-16";
   try { if (localStorage.getItem(CHAVE) === VERSAO) return; } catch (e) {}
   function mostrar() {
     var d = document.createElement("div");

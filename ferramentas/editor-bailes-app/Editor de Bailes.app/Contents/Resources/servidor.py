@@ -591,7 +591,7 @@ def saida(baile, num, tipo):
 # Pela rede só valem a página do iPad, a lista, as miniaturas e o pedido "tocar". O resto do editor é só no Mac.
 CONTROLE = {"baile": "", "visto": 0.0, "pedido": {"id": 0, "num": None, "baile": "", "quando": 0.0}}
 LIVRE_NA_REDE_GET = ("/ipad", "/ipad.webmanifest", "/api/controle/lista", "/api/miniatura", "/favicon.ico")
-LIVRE_NA_REDE_POST = ("/api/controle/tocar",)
+LIVRE_NA_REDE_POST = ("/api/controle/tocar", "/api/controle/selfie")
 
 
 def eh_local(ip):
@@ -655,7 +655,230 @@ def lista_controle():
             hora = ""
         vids.append({"num": n, "arquivo": nfc(a), "hora": hora})
     vids.sort(key=lambda x: -x["num"])
-    return {"baile": baile, "telao": time.time() - CONTROLE["visto"] < 6, "videos": vids}
+    return {"baile": baile, "telao": time.time() - CONTROLE["visto"] < 6, "videos": vids,
+            "selfie": selfie_disponivel(baile)}
+
+
+# ---------------------------------------------------------------- busca por selfie no iPad (16/12/2026)
+# O reconhecimento roda num Python à parte (numpy + OpenCV num venv em Application Support/Editor de Bailes/
+# Reconhecimento), instalado uma vez pelo botão da etapa Visualização (precisa de internet só nessa hora).
+# rostos_local.py "indexar" analisa cada bruto que chega; "buscar" responde às selfies do iPad. O mais provável toca
+# na hora no telão (mesmo pedido do toque no iPad). Banco = números, nunca fotos, em Application Support/Editor de
+# Bailes/Rostos/<baile>, apagado 15 dias depois da última mudança. A selfie é apagada logo depois da busca.
+RF_DIR = os.path.join(CONF_DIR, "Reconhecimento")
+RF_PY = os.path.join(RF_DIR, "venv", "bin", "python")
+RF_MOD = os.path.join(RF_DIR, "modelos")
+RF_BANCOS = os.path.join(CONF_DIR, "Rostos")
+RF_PRONTO = os.path.join(RF_DIR, "pronto.txt")
+RF_MODELOS = {
+    "yunet.onnx": ("https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/"
+                   "face_detection_yunet_2023mar.onnx", 200000),
+    "glintr100.onnx": ("https://huggingface.co/fal/AuraFace-v1/resolve/main/glintr100.onnx", 250000000),
+}
+RF_PROTOTIPO = os.path.join(HOME, "Movies", "Bailes", "_Reconhecimento", "glintr100.onnx")
+RF_DIAS = 15
+RF = {"instalando": False, "msg": "", "erro": "", "idx": None, "idx_baile": "", "busca": None, "busca_baile": "",
+      "trava": threading.Lock(), "trava_proc": threading.Lock(), "ultima": 0.0, "ultimo_res": None}
+
+
+def rf_instalado():
+    return os.path.isfile(RF_PRONTO) and os.path.isfile(RF_PY) and all(
+        os.path.isfile(os.path.join(RF_MOD, m)) for m in RF_MODELOS)
+
+
+def rf_ativo():
+    return config().get("selfie_ipad", True) is not False
+
+
+def rf_banco(baile):
+    return os.path.join(RF_BANCOS, re.sub(r"[^\w.-]+", "_", nfc(baile)))
+
+
+def rf_contagem(baile):
+    try:
+        ind = ler_json(os.path.join(rf_banco(baile), "indice.json"), {})
+        feitos = ind.get("feitos") or {}
+    except Exception:
+        feitos = {}
+    try:
+        brutos = {nfc(a) for a in arquivos_brutos(baile)}
+    except Exception:
+        brutos = set()
+    return {"analisados": len(brutos & set(feitos)), "total": len(brutos),
+            "rostos": sum(int(v.get("rostos") or 0) for k, v in feitos.items() if k in brutos)}
+
+
+def selfie_disponivel(baile):
+    return bool(baile and rf_ativo() and rf_instalado() and rf_contagem(baile)["analisados"] > 0)
+
+
+def rf_instalar():
+    """Cria o Python do reconhecimento e baixa os dois modelos (uma vez, com internet)."""
+    if RF["instalando"]:
+        return
+    RF.update(instalando=True, erro="", msg="Preparando…")
+
+    def rodar():
+        try:
+            os.makedirs(RF_MOD, exist_ok=True)
+            if not os.path.isfile(RF_PY):
+                RF["msg"] = "Criando o ambiente do reconhecimento…"
+                subprocess.run([sys.executable, "-m", "venv", os.path.join(RF_DIR, "venv")], check=True,
+                               capture_output=True, timeout=300)
+            RF["msg"] = "Instalando os componentes (uns 60 MB)…"
+            r = subprocess.run([RF_PY, "-m", "pip", "install", "-q", "--disable-pip-version-check", "--upgrade",
+                                "numpy", "opencv-python-headless"], capture_output=True, text=True, timeout=1200)
+            if r.returncode:
+                raise RuntimeError("não consegui instalar os componentes: " + (r.stderr or r.stdout)[-300:])
+            for nome, (url, minimo) in RF_MODELOS.items():
+                dest = os.path.join(RF_MOD, nome)
+                if os.path.isfile(dest) and os.path.getsize(dest) >= minimo:
+                    continue
+                if nome == "glintr100.onnx" and os.path.isfile(RF_PROTOTIPO) and os.path.getsize(RF_PROTOTIPO) >= minimo:
+                    RF["msg"] = "Copiando o modelo de reconhecimento…"
+                    shutil.copyfile(RF_PROTOTIPO, dest + ".parte")
+                else:
+                    RF["msg"] = "Baixando o modelo %s (%s)…" % (
+                        "de reconhecimento" if nome.startswith("glint") else "de detecção",
+                        "260 MB" if nome.startswith("glint") else "0,2 MB")
+                    r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", dest + ".parte", url],
+                                       capture_output=True, text=True, timeout=1800)
+                    if r.returncode:
+                        raise RuntimeError("não consegui baixar %s (confira a internet)" % nome)
+                if os.path.getsize(dest + ".parte") < minimo:
+                    raise RuntimeError("o arquivo %s veio incompleto" % nome)
+                os.replace(dest + ".parte", dest)
+            RF["msg"] = "Testando…"
+            r = subprocess.run([RF_PY, "-I", os.path.join(AQUI, "rostos_local.py"), "testar", "--modelos", RF_MOD],
+                               capture_output=True, text=True, timeout=300)
+            if r.returncode or "ok" not in r.stdout:
+                raise RuntimeError("o teste falhou: " + (r.stderr or r.stdout)[-300:])
+            with open(RF_PRONTO, "w") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M"))
+            RF["msg"] = ""
+            registrar("reconhecimento instalado")
+        except Exception as e:
+            RF["erro"] = str(e)
+            registrar("instalação do reconhecimento falhou: %s" % e)
+        finally:
+            RF["instalando"] = False
+    threading.Thread(target=rodar, daemon=True).start()
+
+
+def rf_parar(qual):
+    p = RF.get(qual)
+    RF[qual] = None
+    if p:
+        try:
+            p.stdin.close()
+        except Exception:
+            pass
+        try:
+            p.terminate()
+        except Exception:
+            pass
+
+
+def rf_baile_atual():
+    return CONTROLE["baile"] if CONTROLE["baile"] and time.time() - CONTROLE["visto"] < 30 else config().get("baile_atual", "")
+
+
+def rf_garantir_indexador():
+    """Mantém um analisador ligado para o baile em uso (o do telão ou o último aberto no editor)."""
+    with RF["trava_proc"]:
+        baile = rf_baile_atual() if (rf_ativo() and rf_instalado()) else ""
+        p = RF["idx"]
+        if p and (p.poll() is not None or RF["idx_baile"] != baile):
+            rf_parar("idx")
+        if not baile or RF["idx"]:
+            return
+        try:
+            brutos = pastas(baile)["brutos"]
+        except Exception:
+            return
+        log = open(os.path.join(HOME, "Library", "Logs", "Editor de Bailes - rostos.log"), "a") if EH_MAC else subprocess.DEVNULL
+        RF["idx"] = subprocess.Popen(
+            [RF_PY, "-I", os.path.join(AQUI, "rostos_local.py"), "indexar", "--brutos", brutos, "--banco", rf_banco(baile),
+             "--modelos", RF_MOD, "--ffmpeg", FFMPEG or "ffmpeg", "--ffprobe", FFPROBE or "ffprobe"] + (["--hw"] if EH_MAC else []),
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
+        RF["idx_baile"] = baile
+
+
+def rf_limpar_antigos():
+    """Apaga bancos de rostos parados há mais de 15 dias (dado biométrico: não guarda além do necessário)."""
+    try:
+        for n in os.listdir(RF_BANCOS):
+            d = os.path.join(RF_BANCOS, n)
+            ind = os.path.join(d, "indice.json")
+            t = os.path.getmtime(ind) if os.path.isfile(ind) else os.path.getmtime(d)
+            if time.time() - t > RF_DIAS * 86400:
+                shutil.rmtree(d, ignore_errors=True)
+                registrar("banco de rostos apagado (mais de %d dias): %s" % (RF_DIAS, n))
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        registrar("limpeza dos bancos de rostos: %s" % e)
+
+
+def motor_rostos():
+    rf_limpar_antigos()
+    while True:
+        try:
+            rf_garantir_indexador()
+        except Exception as e:
+            registrar("reconhecimento: %s" % e)
+        time.sleep(8)
+
+
+def rf_buscar(baile, jpg):
+    """Procura a selfie no banco do baile. Devolve {fortes, talvez} com Nº e horário, ou {sem_rosto}/{erro}."""
+    with RF["trava"]:
+        p = RF["busca"]
+        if p and (p.poll() is not None or RF["busca_baile"] != baile):
+            rf_parar("busca")
+        if not RF["busca"]:
+            p = subprocess.Popen([RF_PY, "-I", os.path.join(AQUI, "rostos_local.py"), "buscar", "--banco", rf_banco(baile),
+                                  "--modelos", RF_MOD], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True, bufsize=1)
+            if '"pronto"' not in (p.stdout.readline() or ""):
+                p.kill()
+                raise RuntimeError("o reconhecimento não abriu")
+            RF["busca"], RF["busca_baile"] = p, baile
+        tmp = os.path.join(tempfile.gettempdir(), "selfie-%s.jpg" % uuid.uuid4().hex)
+        try:
+            with open(tmp, "wb") as f:
+                f.write(jpg)
+            RF["busca"].stdin.write(json.dumps({"img": tmp}) + "\n")
+            RF["busca"].stdin.flush()
+            linha = RF["busca"].stdout.readline()
+        finally:
+            try:
+                os.remove(tmp)   # a selfie não fica guardada
+            except OSError:
+                pass
+        if not linha:
+            rf_parar("busca")
+            raise RuntimeError("o reconhecimento parou; tente de novo")
+        r = json.loads(linha)
+    if r.get("erro"):
+        raise RuntimeError(r["erro"])
+    if r.get("sem_rosto"):
+        return {"sem_rosto": True}
+    nums = numeracao(baile)
+    br = pastas(baile)["brutos"]
+
+    def vid(x):
+        n = nums.get(nfc(x["arquivo"]))
+        if not n:
+            return None
+        try:
+            hora = time.strftime("%H:%M", time.localtime(os.path.getmtime(os.path.join(br, x["arquivo"]))))
+        except OSError:
+            hora = ""
+        return {"num": n, "arquivo": nfc(x["arquivo"]), "hora": hora, "sim": x["sim"]}
+    fortes = [v for v in map(vid, r.get("fortes") or []) if v]
+    talvez = [v for v in map(vid, r.get("talvez") or []) if v]
+    return {"fortes": fortes, "talvez": talvez}
 
 
 # ---------------------------------------------------------------- telão numa outra tela (15/12/2026)
@@ -1964,6 +2187,39 @@ class Handler(BaseHTTPRequestHandler):
     def erro(self, e, codigo=400):
         self.responder(codigo, {"erro": str(e)})
 
+    def selfie(self, n):
+        if n > 8 * 1024 * 1024:
+            return self.erro("Foto grande demais")
+        try:
+            d = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            jpg = base64.b64decode(d.get("imagem", "").split(",")[-1])
+        except Exception:
+            return self.erro("Foto inválida")
+        if len(jpg) < 2000:
+            return self.erro("Foto inválida")
+        baile = rf_baile_atual()
+        if not selfie_disponivel(baile):
+            return self.erro("A busca por selfie não está disponível agora", 409)
+        if time.time() - RF["ultima"] < 1.5:
+            return self.erro("Aguarde um instante e tente de novo", 429)
+        RF["ultima"] = time.time()
+        t0 = time.time()
+        try:
+            r = rf_buscar(baile, jpg)
+        except Exception as e:
+            registrar("selfie: %s" % e)
+            return self.erro("Não consegui procurar agora. Tente de novo.", 500)
+        r["telao"] = time.time() - CONTROLE["visto"] < 6
+        if r.get("fortes"):
+            # o mais provável já passa no telão (mesmo caminho do toque no iPad)
+            ped = CONTROLE["pedido"]
+            CONTROLE["pedido"] = {"id": ped["id"] + 1, "num": r["fortes"][0]["num"], "baile": CONTROLE["baile"],
+                                  "quando": time.time()}
+            r["tocando"] = r["fortes"][0]["num"]
+        registrar("selfie: %d encontrados, %d aproximados (%.1f s)" % (
+            len(r.get("fortes") or []), len(r.get("talvez") or []), time.time() - t0))
+        return self.responder(200, r)
+
     def do_GET(self):
         ULTIMO_ACESSO[0] = time.time()
         u = urlparse(self.path)
@@ -1991,6 +2247,13 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/telas":
                 return self.responder(200, {"telas": listar_telas(q.get("forcar") == "1"), "mac": EH_MAC,
                                             "chrome": bool(achar_chrome())})
+            if u.path == "/api/rostos/estado":
+                baile = nfc(q.get("baile", "")) or rf_baile_atual()
+                c = rf_contagem(baile) if baile else {"analisados": 0, "total": 0, "rostos": 0}
+                return self.responder(200, dict(c, baile=baile, instalado=rf_instalado(), instalando=RF["instalando"],
+                                                msg=RF["msg"], erro=RF["erro"], ativo=rf_ativo(),
+                                                analisando=bool(RF["idx"] and RF["idx"].poll() is None),
+                                                disponivel=selfie_disponivel(baile)))
             if u.path == "/api/controle/endereco":
                 return self.responder(200, {"ips": enderecos_rede(), "nome": nome_local()})
             if u.path in ("/", "/index.html"):
@@ -2123,6 +2386,8 @@ class Handler(BaseHTTPRequestHandler):
             ped = CONTROLE["pedido"]
             CONTROLE["pedido"] = {"id": ped["id"] + 1, "num": num, "baile": CONTROLE["baile"], "quando": time.time()}
             return self.responder(200, {"ok": True, "telao": time.time() - CONTROLE["visto"] < 6})
+        if u.path == "/api/controle/selfie":
+            return self.selfie(n)
         if u.path == "/api/brutos/receber":
             return self.receber_bruto(q, n)
         corpo = self.rfile.read(n) if n else b""
@@ -2164,6 +2429,14 @@ class Handler(BaseHTTPRequestHandler):
                 c["baile_atual"] = nome
                 salvar_config(c)
                 return self.responder(200, {"nome": nome})
+            if u.path == "/api/rostos/instalar":
+                rf_instalar()
+                return self.responder(200, {"ok": True})
+            if u.path == "/api/rostos/ativo":
+                c = config()
+                c["selfie_ipad"] = bool(d.get("ativo"))
+                salvar_config(c)
+                return self.responder(200, {"ativo": rf_ativo()})
             if u.path == "/api/upload-ativo":
                 c = config()
                 c["upload_ativo"] = bool(d.get("ativo"))
@@ -2283,6 +2556,8 @@ def registrar(msg):
 
 def desligar(motivo="botão Fechar editor"):
     registrar("encerrando: " + motivo)
+    for qual in ("idx", "busca"):
+        rf_parar(qual)
     try:
         fechar_telao()
     except Exception:
@@ -2342,6 +2617,7 @@ def main():
     s.daemon_threads = True
     SERVIDOR["s"] = s
     threading.Thread(target=trabalhador, daemon=True).start()
+    threading.Thread(target=motor_rostos, daemon=True).start()
     # --app: o servidor é o próprio app (fica aberto enquanto a janela estiver aberta)
     threading.Thread(target=vigia, args=(120 if "--app" in sys.argv else 20 * 60,), daemon=True).start()
     for sig in (signal.SIGTERM, signal.SIGINT):

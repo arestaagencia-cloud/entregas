@@ -733,6 +733,26 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   640 px antes do YuNet (`Rosto.selfie`). O SFace (OpenCV) foi testado e descartado (errou a selfie de boné).
   Protótipo antigo e as selfies de teste ficam só no Mac em `~/Movies/Bailes/_Reconhecimento` (nunca no Drive/GitHub).
   Pedido de "tire meu rosto": calcular a assinatura da foto da pessoa e apagar as linhas do baile com semelhança ≥ 0,45.
+- **Selfie no iPad do telão (16/12/2026, pedido da Aresta):** no iPad ao lado do telão, botão dourado "Encontrar com selfie"
+  (só aparece quando a busca está ligada, instalada e há brutos analisados: `lista.selfie`). Aviso de privacidade + "Concordo,
+  tirar a selfie" (consentimento), câmera frontal (`<input capture=user>`, funciona em http), foto reduzida a 900 px e enviada
+  ao Mac (`POST /api/controle/selfie`, livre na rede local). Pop-up com "Encontramos você" (+ "Pode ser você também"): o 1º
+  encontrado já vai para o telão pelo MESMO pedido do toque no iPad (troca na hora, toca o tempo padrão de 20 s e volta para a
+  fila), selo "No telão agora"; tocar em outro troca; o pop-up fecha sozinho 20 s depois do último toque. Só "talvez" = não
+  toca sozinho. Tudo NO MAC, sem internet: `Resources/rostos_local.py` roda com um Python próprio
+  (`Application Support/Editor de Bailes/Reconhecimento/venv`, só numpy + opencv-python-headless: o reconhecimento usa
+  `cv2.dnn`, idêntico ao onnxruntime do site até a 5ª casa, e funciona com o Python 3.14 do Homebrew) e os modelos em
+  `Reconhecimento/modelos` (YuNet do GitHub; glintr100 copiado de `~/Movies/Bailes/_Reconhecimento` ou baixado do Hugging Face).
+  Instalação UMA vez pelo botão em Visualização > "Busca por selfie no iPad" (precisa de internet; `pronto.txt` marca ok), que
+  também liga/desliga (`config.json` → `selfie_ipad`) e mostra "N de M vídeos analisados". `motor_rostos()` mantém o
+  `indexar` ligado para o baile do telão (ou o último aberto): analisa cada bruto que parou de crescer (1 quadro a cada 1,5 s,
+  720x1280, `-hwaccel videotoolbox`, `nice 10`, 2 threads), grava um `.npy` (float16) por bruto + `indice.json` em
+  `Application Support/Editor de Bailes/Rostos/<baile>`; o `buscar` fica aberto e responde por linha (filtro de coringas e
+  limites iguais aos do site: forte ≥ max(0,40; melhor − 0,25), talvez 0,36, até 8). Bancos parados há 15 dias são apagados
+  (`rf_limpar_antigos`). A selfie vai para um arquivo temporário e é apagada logo depois. Registro do analisador em
+  `~/Library/Logs/Editor de Bailes - rostos.log`. Testado no Linux com clipes do Tardezinha: 8 clipes de 22 s analisados em
+  45 s enquanto chegavam; busca em ~1 s; rosto da pessoa 2 achou 23 e 18, rosto da pessoa 3 achou 12 (gabarito da Aresta).
+  Política de privacidade atualizada (selfie no iPad, banco local apagado em 15 dias).
 - **Novo baile** = criar o evento no Supabase (tabela `eventos`, com `url_galeria`, `aberto` e o preço do código),
   acrescentar em `bailes.json`, rodar `gerar_bailes.py` e cadastrar os vídeos; ele aparece sozinho na página pública
   (se `aberto`), no painel interno e na lista de bailes da venda de códigos.

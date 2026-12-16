@@ -49,6 +49,33 @@
     background:rgba(23,23,26,.96);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 18px;font-size:15px;color:var(--ink);max-width:calc(100% - 40px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .dica-tc b{color:var(--gold)}
   .dica-tc button{border:0;background:var(--card);color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:20px;flex:none}
+  /* busca por selfie */
+  .bt-selfie{display:none;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--gold);color:#111;font:700 19px/1 inherit;padding:14px 22px 14px 18px;cursor:pointer}
+  .bt-selfie.on{display:inline-flex}
+  .bt-selfie svg{width:26px;height:26px}
+  .bt-selfie:active{transform:scale(.97)}
+  .rf{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .rf.on{display:flex}
+  .rf-c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;width:min(900px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:30px 32px 32px}
+  .rf-c h2{margin:0 48px 6px 0;font-size:30px;line-height:1.15}
+  .rf-c h2 em{font-style:normal;color:var(--gold)}
+  .rf-c .txt{margin:0;color:var(--muted);font-size:18px}
+  .rf-c h3{margin:26px 0 12px;font-size:18px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .rf-x{position:absolute;top:16px;right:16px;border:0;background:#222226;color:var(--ink);width:48px;height:48px;border-radius:50%;font-size:26px;line-height:1}
+  .rf-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .rf-acoes button{border:0;border-radius:999px;font:700 18px/1 inherit;padding:16px 26px}
+  .rf-acoes .pri{background:var(--gold);color:#111}
+  .rf-acoes .sec{background:#222226;color:var(--ink)}
+  .rf .grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:16px}
+  .v .selo{position:absolute;top:10px;left:10px;right:10px;background:var(--gold);color:#111;font:700 13px/1.2 inherit;padding:6px 8px;border-radius:999px;text-align:center;display:none}
+  .v.tocando .selo{display:block}
+  .rf-barra{position:absolute;left:0;right:0;bottom:0;height:5px;background:#222226;border-radius:0 0 26px 26px;overflow:hidden}
+  .rf-barra i{display:block;height:100%;background:var(--gold);width:100%}
+  .rf-priv{margin:18px 0 0;padding:16px 18px;background:#101012;border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:16px;line-height:1.5}
+  .rf-priv b{color:var(--ink)}
+  .girando{width:54px;height:54px;border:5px solid #333;border-top-color:var(--gold);border-radius:50%;animation:gira 1s linear infinite;margin:26px auto 6px}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.girando{animation-duration:3s}}
 </style>
 </head>
 <body>
@@ -59,12 +86,15 @@
     <h1>Encontre o <em>seu vídeo</em></h1>
     <p class="sub">Toque no vídeo de vocês e ele passa agora no telão</p>
   </div>
+  <button class="bt-selfie" id="btSelfie" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="11" r="3"/><path d="M8 17c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/></svg>Encontrar com selfie</button>
   <label class="busca"><span>Nº</span><input id="busca" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="buscar" autocomplete="off"><button type="button" id="limpar" aria-label="Limpar busca" hidden>×</button></label>
 </header>
 <main>
   <div class="grade" id="grade"></div>
   <div class="vazio" id="vazio" hidden>Os vídeos vão aparecer aqui assim que forem gravados.</div>
 </main>
+<div class="rf" id="rf" role="dialog" aria-modal="true" aria-labelledby="rfTit"><div class="rf-c" id="rfC"></div></div>
+<input type="file" id="rfFoto" accept="image/*" capture="user" hidden>
 <div class="aviso" id="aviso" role="status" aria-live="assertive"><div><div class="grande" id="avNum"></div><p id="avTxt"></p><small id="avSub"></small></div></div>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -77,6 +107,7 @@ async function carregar() {
     const r = await fetch("/api/controle/lista", { cache: "no-store" });
     const d = await r.json();
     $("#off").classList.toggle("on", !d.telao);
+    $("#btSelfie").classList.toggle("on", !!d.selfie);
     const ass = d.baile + "|" + d.videos.map((v) => v.num).join(",");
     DADOS = d;
     if (ass !== ASSINATURA) { ASSINATURA = ass; desenhar(); }
@@ -99,17 +130,19 @@ $("#grade").addEventListener("click", async (e) => {
   const num = Number(b.dataset.num);
   document.querySelectorAll(".v.tocando").forEach((x) => x.classList.remove("tocando"));
   b.classList.add("tocando");
-  let ok = false, telao = false;
-  try {
-    const r = await fetch("/api/controle/tocar", { method: "POST", headers: { "Content-Type": "application/json", "X-Editor": "1" }, body: JSON.stringify({ num }) });
-    const d = await r.json(); ok = r.ok; telao = !!d.telao;
-  } catch {}
+  const { ok, telao } = await tocar(num);
   $("#avNum").textContent = `Nº ${dois(num)}`;
   $("#avTxt").textContent = ok && telao ? "Olhe para o telão!" : "Não consegui falar com o telão";
   $("#avSub").textContent = ok && telao ? "Gostou? Aponte a câmera para o QR do telão e garanta o seu vídeo." : "Confira se o telão está ligado e tente de novo.";
   $("#aviso").classList.add("on");
   clearTimeout(window._av); window._av = setTimeout(() => $("#aviso").classList.remove("on"), ok && telao ? 3500 : 3000);
 });
+async function tocar(num) {
+  try {
+    const r = await fetch("/api/controle/tocar", { method: "POST", headers: { "Content-Type": "application/json", "X-Editor": "1" }, body: JSON.stringify({ num }) });
+    const d = await r.json(); return { ok: r.ok, telao: !!d.telao };
+  } catch { return { ok: false, telao: false }; }
+}
 $("#aviso").addEventListener("click", () => $("#aviso").classList.remove("on"));
 $("#busca").addEventListener("input", () => { $("#limpar").hidden = !$("#busca").value; desenhar(); window.scrollTo({ top: 0 }); });
 $("#limpar").addEventListener("click", () => { $("#busca").value = ""; $("#limpar").hidden = true; desenhar(); });
@@ -119,6 +152,103 @@ let parado = 0;
 setInterval(() => {
   if (parado && Date.now() - parado > 60000) { parado = 0; $("#busca").value = ""; $("#limpar").hidden = true; desenhar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 }, 5000);
+
+// ---------------------------------------------------------------- busca por selfie
+// A foto vai só para o Mac do telão (rede local), é comparada com os vídeos deste baile e apagada na hora.
+// O vídeo mais provável já passa no telão; os outros ficam no pop-up, que fecha sozinho depois de 20 s parado.
+const RF_SEG = 20;
+let rfFim = 0, rfTimer = 0, rfTocando = null;
+const rfC = $("#rfC");
+function rfAbrir(html, contar) {
+  rfC.innerHTML = `<button class="rf-x" type="button" id="rfX" aria-label="Fechar">×</button>${html}${contar ? '<div class="rf-barra"><i id="rfBarra"></i></div>' : ""}`;
+  $("#rf").classList.add("on");
+  $("#rfX").onclick = rfFechar;
+  clearInterval(rfTimer);
+  if (contar) { rfFim = Date.now() + RF_SEG * 1000; rfTimer = setInterval(rfContar, 200); rfContar(); }
+}
+function rfContar() {
+  const resto = rfFim - Date.now();
+  const b = $("#rfBarra"); if (b) b.style.width = Math.max(0, resto / (RF_SEG * 10)) + "%";
+  if (resto <= 0) rfFechar();
+}
+function rfFechar() { clearInterval(rfTimer); $("#rf").classList.remove("on"); rfC.innerHTML = ""; $("#rfFoto").value = ""; }
+$("#rf").addEventListener("click", (e) => { if (e.target.id === "rf") rfFechar(); });
+["touchstart", "click", "scroll"].forEach((ev) => rfC.addEventListener(ev, () => { if (rfFim) rfFim = Date.now() + RF_SEG * 1000; }, { passive: true, capture: true }));
+
+$("#btSelfie").addEventListener("click", () => {
+  rfFim = 0;
+  rfAbrir(`<h2 id="rfTit">Encontre seus vídeos <em>com uma selfie</em></h2>
+    <p class="txt">Tire uma foto do seu rosto e procuramos você nos vídeos deste baile. O mais provável já passa no telão.</p>
+    <div class="rf-priv"><b>Sua foto não fica guardada.</b> Ela é usada só para esta busca, aqui no computador do telão, e apagada em seguida. Para encontrar você, comparamos o seu rosto com os rostos dos vídeos gravados neste baile.</div>
+    <div class="rf-acoes"><button class="pri" type="button" id="rfOk">Concordo, tirar a selfie</button><button class="sec" type="button" id="rfNao">Agora não</button></div>`, false);
+  $("#rfOk").onclick = () => $("#rfFoto").click();
+  $("#rfNao").onclick = rfFechar;
+});
+
+function reduzir(arq) {
+  return new Promise((ok, falha) => {
+    const img = new Image(), url = URL.createObjectURL(arq);
+    img.onload = () => {
+      const s = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.88));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error("foto")); };
+    img.src = url;
+  });
+}
+function cartao(v, tocando) {
+  return `<button class="v${tocando ? " tocando" : ""}" type="button" data-num="${v.num}">
+      <div class="img" style="background-image:url('/api/miniatura?baile=${enc(DADOS.baile)}&arquivo=${enc(v.arquivo)}')"></div>
+      <span class="selo">No telão agora</span>
+      <div class="rot"><b>Nº ${dois(v.num)}</b><small>${v.hora || ""}</small></div>
+    </button>`;
+}
+function rfTentar(titulo, texto) {
+  rfAbrir(`<h2 id="rfTit">${titulo}</h2><p class="txt">${texto}</p>
+    <div class="rf-acoes"><button class="pri" type="button" id="rfDeNovo">Tirar outra selfie</button><button class="sec" type="button" id="rfFim">Ver todos os vídeos</button></div>`, true);
+  $("#rfDeNovo").onclick = () => $("#rfFoto").click();
+  $("#rfFim").onclick = rfFechar;
+}
+$("#rfFoto").addEventListener("change", async () => {
+  const arq = $("#rfFoto").files[0]; if (!arq) return;
+  rfFim = 0;
+  rfAbrir(`<h2 id="rfTit">Procurando você…</h2><div class="girando" aria-hidden="true"></div><p class="txt" style="text-align:center">Comparando com os vídeos deste baile</p>`, false);
+  let d;
+  try {
+    const imagem = await reduzir(arq);
+    const r = await fetch("/api/controle/selfie", { method: "POST", headers: { "Content-Type": "application/json", "X-Editor": "1" }, body: JSON.stringify({ imagem }) });
+    d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "erro");
+  } catch (e) {
+    return rfTentar("Não deu certo agora", (e && e.message && e.message !== "erro" && e.message !== "foto") ? e.message : "Tente tirar a selfie de novo.");
+  } finally { $("#rfFoto").value = ""; }
+  if (d.sem_rosto) return rfTentar("Não achamos um rosto na foto", "Tire a selfie de frente, com o rosto todo aparecendo e com luz no rosto.");
+  const fortes = d.fortes || [], talvez = d.talvez || [];
+  if (!fortes.length && !talvez.length) return rfTentar("Ainda não encontramos você", "Pode ser que o seu vídeo ainda não tenha sido gravado ou copiado do cartão. Tente com outra selfie, de frente e com luz, ou procure pelo número na lista.");
+  rfTocando = d.tocando || null;
+  const html = (fortes.length
+      ? `<h2 id="rfTit">Encontramos <em>você</em>${fortes.length > 1 ? ` em ${fortes.length} vídeos` : ""}</h2>
+         <p class="txt">${d.telao ? `O Nº ${dois(fortes[0].num)} já está passando no telão. Toque em outro para ver no telão.` : "Toque num vídeo para ver no telão."}</p>
+         <div class="grade" id="rfFortes">${fortes.map((v) => cartao(v, d.telao && v.num === rfTocando)).join("")}</div>`
+      : `<h2 id="rfTit">Pode ser <em>você?</em></h2><p class="txt">Não temos certeza. Toque no seu vídeo para ver no telão.</p>`)
+    + (talvez.length ? `<h3>${fortes.length ? "Pode ser você também" : "Vídeos parecidos"}</h3><div class="grade">${talvez.map((v) => cartao(v, false)).join("")}</div>` : "")
+    + `<div class="rf-acoes"><button class="sec" type="button" id="rfDeNovo">Tirar outra selfie</button></div>`;
+  rfAbrir(html, true);
+  $("#rfDeNovo").onclick = () => $("#rfFoto").click();
+  rfC.querySelectorAll(".v").forEach((b) => b.addEventListener("click", async () => {
+    if (Date.now() < travado) return;
+    travado = Date.now() + 2500;
+    const num = Number(b.dataset.num);
+    const { ok, telao } = await tocar(num);
+    rfC.querySelectorAll(".v.tocando").forEach((x) => x.classList.remove("tocando"));
+    if (ok && telao) { b.classList.add("tocando"); rfTocando = num; }
+    else { const t = rfC.querySelector(".txt"); if (t) t.textContent = "Não consegui falar com o telão. Confira se ele está ligado."; }
+  }));
+});
 carregar(); setInterval(carregar, 8000);
 </script>
 <div class="dica-tc" id="dicaTc" hidden><span>Para usar em tela cheia: toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>, e abra pelo ícone.</span><button type="button" id="dicaX" aria-label="Fechar">×</button></div>

@@ -728,6 +728,15 @@
           <div class="nota">Se o Mac perguntar se aceita conexões de rede, clique em Permitir. Se o ícone da Tela de Início parar de abrir num baile novo, o endereço do Mac mudou: apague o ícone e adicione de novo pelo QR.</div>
         </div>
       </details>
+      <details class="ac" id="acSelfie">
+        <summary>Busca por selfie no iPad <span class="v"><span id="vSelfie"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+        <div class="ac-in">
+          <div class="linha-sw"><div class="tx"><b style="font-size:14px">Botão “Encontrar com selfie” no iPad</b><span id="sfTxt"></span></div><button class="sw" id="sfSw" role="switch" aria-checked="false" aria-label="Busca por selfie no iPad" type="button"></button></div>
+          <div class="nota" id="sfEstado" style="margin-top:12px"></div>
+          <button class="btn p" id="sfInstalar" type="button" style="margin-top:12px" hidden>Instalar o reconhecimento</button>
+          <div class="nota" style="margin-top:12px">A pessoa tira uma selfie no iPad, o Mac procura o rosto dela nos vídeos deste baile e o mais provável já passa no telão. Os outros aparecem no iPad para ela tocar. Tudo roda neste Mac, sem internet. A selfie é apagada na hora; o que o Mac guarda dos vídeos são números (não fotos), apagados 15 dias depois.</div>
+        </div>
+      </details>
       <details class="ac">
         <summary>Oferta e QR <span class="v"><span id="vOferta"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="#8f8784" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
         <div class="ac-in">
@@ -1587,6 +1596,35 @@ async function mostrarIpad(){
     try{const q=qrcode(0,"M");q.addData(url);q.make();$("#ipQr").innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch{$("#ipQr").innerHTML=""} }
 }
 $("#ipAtual").onclick=mostrarIpad;
+// busca por selfie no iPad: instalação (uma vez, com internet), liga/desliga e quantos brutos já foram analisados
+async function selfieEstado(){
+  let d; try{ d=await api(`/api/rostos/estado?baile=${enc(E.baile||"")}`) }catch(e){ return }
+  const sw=$("#sfSw"); sw.setAttribute("aria-checked", d.ativo);
+  $("#sfTxt").textContent = d.ativo ? "Ligado" : "Desligado";
+  const bt=$("#sfInstalar");
+  let txt="", resumo="";
+  if(d.instalando){ txt=d.msg||"Instalando…"; resumo="instalando"; bt.hidden=true }
+  else if(!d.instalado){
+    txt = d.erro ? `Não deu certo: ${d.erro}` : "Falta instalar o reconhecimento neste Mac (uma vez só, precisa de internet, uns 320 MB).";
+    resumo="não instalado"; bt.hidden=false; bt.textContent = d.erro ? "Tentar instalar de novo" : "Instalar o reconhecimento";
+  } else {
+    bt.hidden=true;
+    if(!d.total){ txt="Os vídeos são analisados assim que chegam do cartão."; resumo=d.ativo?"pronto":"desligado" }
+    else{
+      txt=`${d.analisados} de ${d.total} vídeos analisados` + (d.analisados<d.total ? " · analisando os novos…" : " · tudo pronto") + (d.rostos?` (${d.rostos.toLocaleString("pt-BR")} rostos)`:"") + ".";
+      resumo = d.ativo ? `${d.analisados}/${d.total}` : "desligado";
+    }
+    if(!d.ativo) txt="Desligado: o iPad não mostra o botão. " + txt;
+  }
+  $("#sfEstado").textContent=txt; $("#vSelfie").textContent=resumo;
+  E.sfInstalando = !!d.instalando;
+}
+$("#sfSw").onclick=async()=>{ const on=$("#sfSw").getAttribute("aria-checked")!=="true";
+  try{ await api("/api/rostos/ativo",{ativo:on}); toast(on?"Busca por selfie ligada":"Busca por selfie desligada") }catch(e){ toast(e.message) } selfieEstado() };
+$("#sfInstalar").onclick=async()=>{ try{ await api("/api/rostos/instalar",{}); toast("Instalando o reconhecimento…") }catch(e){ toast(e.message) } selfieEstado() };
+$("#acSelfie").addEventListener("toggle",()=>{ if($("#acSelfie").open) selfieEstado() });
+setInterval(()=>{ if(document.hidden) return; if(E.tela===4 || E.sfInstalando) selfieEstado() },4000);
+
 $("#acIpad").addEventListener("toggle",()=>{ if($("#acIpad").open) mostrarIpad() });
 $("#btSair").onclick=async()=>{
   if(E.fila.some(j=>ATIVOS.includes(j.estado))&&!confirm("Ainda tem vídeo na fila. Fechar mesmo assim? A edição em andamento será cancelada."))return;
