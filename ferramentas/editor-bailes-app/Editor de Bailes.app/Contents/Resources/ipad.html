@@ -178,8 +178,8 @@ $("#rf").addEventListener("click", (e) => { if (e.target.id === "rf") rfFechar()
 $("#btSelfie").addEventListener("click", () => {
   rfFim = 0;
   rfAbrir(`<h2 id="rfTit">Encontre seus vídeos <em>com uma selfie</em></h2>
-    <p class="txt">Tire uma foto do seu rosto e procuramos você nos vídeos deste baile. O mais provável já passa no telão.</p>
-    <div class="rf-priv"><b>Sua foto não fica guardada.</b> Ela é usada só para esta busca, aqui no computador do telão, e apagada em seguida. Para encontrar você, comparamos o seu rosto com os rostos dos vídeos gravados neste baile.</div>
+    <p class="txt">Tire uma selfie e o seu vídeo passa no telão.</p>
+    <div class="rf-priv"><b>Sua foto não fica guardada.</b> Comparamos o seu rosto com os dos vídeos deste baile e apagamos a foto em seguida.</div>
     <div class="rf-acoes"><button class="pri" type="button" id="rfOk">Concordo, tirar a selfie</button><button class="sec" type="button" id="rfNao">Agora não</button></div>`, false);
   $("#rfOk").onclick = () => $("#rfFoto").click();
   $("#rfNao").onclick = rfFechar;

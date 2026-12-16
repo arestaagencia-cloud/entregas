@@ -7,8 +7,7 @@
   function mostrar() {
     var d = document.createElement("div");
     d.className = "aviso-priv"; d.setAttribute("role", "region"); d.setAttribute("aria-label", "Aviso de privacidade");
-    d.innerHTML = '<p>Este site usa só o armazenamento essencial para funcionar, sem propaganda e sem rastreamento. ' +
-      'As prévias tocam pelo player do Google Drive, que pode usar cookies próprios. ' +
+    d.innerHTML = '<p>Sem cookies de propaganda nem rastreamento. O player do Google Drive pode usar cookies próprios. ' +
       '<a href="https://entregas.arestagencia.com.br/legal/privacidade/#cookies">Saiba mais</a></p>' +
       '<button type="button">Entendi</button>';
     var s = document.createElement("style");

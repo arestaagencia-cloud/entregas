@@ -338,10 +338,10 @@
       <label><span>WhatsApp</span><input id="aWhats" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(61) 9 9999-9999"></label>
       <label><span>E-mail</span><input id="aEmail" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="voce@email.com"></label>
     </div>
-    <label class="chk"><input type="checkbox" id="aOk" required> Autorizo a ArestAgência a usar meu nome e contato só para me avisar quando os vídeos deste baile chegarem. Posso cancelar quando quiser.</label>
+    <label class="chk"><input type="checkbox" id="aOk" required> Autorizo o uso do meu contato só para este aviso.</label>
     <p class="erro" id="aErro" role="alert"></p>
     <button class="btn ouro" id="aBtn" type="submit">Me avise</button>
-    <p class="nota">Saiba como tratamos seus dados na <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    <p class="nota"><a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></p>
   </form>
 </div>
 
@@ -391,12 +391,12 @@
         <label for="fEmail">Seu e-mail</label>
         <input id="fEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200">
         <p class="ajuda">O vídeo chega neste e-mail. Confira se está certinho.</p>
-        <label class="chk"><input type="checkbox" id="fLembrar"> Lembrar meu nome e e-mail neste aparelho</label>
+        <label class="chk"><input type="checkbox" id="fLembrar"> Lembrar meus dados neste aparelho</label>
         <p class="erro" id="fErro" role="alert"></p>
         <button class="btn ouro bloco" id="fComprar" type="submit" data-metodo="pix">Pagar com Pix</button>
         <button class="btn sec bloco" id="fCartao" type="submit" data-metodo="cartao">Pagar com cartão</button>
         <p class="seguro" id="fSeguro">Pix na hora, aqui mesmo · Cartão pelo Mercado Pago</p>
-        <p class="legal">Usamos seu nome e e-mail só para entregar o vídeo. Ao continuar, você concorda com os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. Veja também a <a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">Política de Reembolso</a>.</p>
+        <p class="legal">Seus dados servem só para a entrega. Ao continuar, você aceita os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos</a>, a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Privacidade</a> e o <a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">Reembolso</a>.</p>
       </form>
       <button type="button" class="troca-modo" id="lbModo">Tenho um código</button>
     </div>
@@ -409,7 +409,7 @@
     <button type="button" class="rf-x" id="rfX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <h3 id="rfT">Encontre seus vídeos <em>com uma selfie</em></h3>
     <div id="rfPasso">
-      <p>Para procurar você nos vídeos deste baile, vamos comparar o seu rosto com os rostos que aparecem nos vídeos. A sua foto é usada só nesta busca e apagada logo em seguida: não guardamos a sua selfie. As características dos rostos dos vídeos ficam guardadas por até 12 meses e depois são apagadas.</p>
+      <p>Comparamos o seu rosto com os dos vídeos deste baile. Sua foto não fica guardada, e os dados dos rostos dos vídeos são apagados em até 12 meses.</p>
       <label class="chk"><input type="checkbox" id="rfOk"> Autorizo o uso da minha foto para esta busca.</label>
       <div class="btns">
         <button type="button" class="btn ouro" id="rfSelfie">Tirar uma selfie</button>
@@ -906,12 +906,12 @@ function abrirPromo() {
       <label for="pEmail">Seu e-mail</label>
       <input id="pEmail" type="email" inputmode="email" autocomplete="email" required maxlength="200" value="${esc(s.email || "")}">
       <p class="ajuda">${um ? "O código chega" : "Os códigos chegam"} neste e-mail. Confira se está certinho.</p>
-      <label class="chk"><input type="checkbox" id="pLembrar"${s.email ? " checked" : ""}> Lembrar meu nome e e-mail neste aparelho</label>
+      <label class="chk"><input type="checkbox" id="pLembrar"${s.email ? " checked" : ""}> Lembrar meus dados neste aparelho</label>
       <p class="erro" id="pErro" role="alert"></p>
       <button class="btn ouro bloco" id="pPix" type="submit" data-metodo="pix">Pagar com Pix</button>
       <button class="btn sec bloco" id="pCartao" type="submit" data-metodo="cartao" style="margin-top:10px">Pagar com cartão</button>
       <p class="seguro">Pix na hora, aqui mesmo · Cartão pelo Mercado Pago</p>
-      <p class="legal">Usamos seu nome e e-mail só para entregar ${um ? "o código" : "os códigos"}. Ao continuar, você concorda com os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. Códigos não resgatados podem ser reembolsados em até 7 dias (<a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">Política de Reembolso</a>).</p>
+      <p class="legal">Seus dados servem só para a entrega. Ao continuar, você aceita os <a href="https://entregas.arestagencia.com.br/legal/termos/" target="_blank" rel="noopener">Termos</a> e a <a href="https://entregas.arestagencia.com.br/legal/privacidade/" target="_blank" rel="noopener">Privacidade</a>. Código não resgatado tem <a href="https://entregas.arestagencia.com.br/legal/reembolso/" target="_blank" rel="noopener">reembolso</a> em até 7 dias.</p>
     </form>
     <div class="btns"><a class="btn sec" href="${location.pathname}">Voltar para a galeria</a></div>`);
   scrollTo({ top: $("#estado").offsetTop - 20, behavior: "smooth" });
