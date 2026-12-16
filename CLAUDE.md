@@ -733,6 +733,9 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   640 px antes do YuNet (`Rosto.selfie`). O SFace (OpenCV) foi testado e descartado (errou a selfie de boné).
   Protótipo antigo e as selfies de teste ficam só no Mac em `~/Movies/Bailes/_Reconhecimento` (nunca no Drive/GitHub).
   Pedido de "tire meu rosto": calcular a assinatura da foto da pessoa e apagar as linhas do baile com semelhança ≥ 0,45.
+  **Layout (16/12/2026, pedido da Aresta):** botão da galeria sempre dourado (`btn ouro`), no celular "Rec. Facial"
+  (computador: "Encontrar com selfie"). Resultado no hub público SEM grupos por baile: "Encontramos você" e "Pode ser você
+  também" com os vídeos lado a lado na ordem de semelhança (`gradeVideos()`), e o card diz o baile e a data (`dataCurta()`).
 - **Selfie no iPad do telão (16/12/2026, pedido da Aresta):** no iPad ao lado do telão, botão dourado "Encontrar com selfie"
   (só aparece quando a busca está ligada, instalada e há brutos analisados: `lista.selfie`). Aviso de privacidade + "Concordo,
   tirar a selfie" (consentimento), câmera frontal (`<input capture=user>`, funciona em http), foto reduzida a 900 px e enviada

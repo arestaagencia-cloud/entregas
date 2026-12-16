@@ -110,6 +110,7 @@
   .meta{padding:8px 10px 9px}
   .meta b{display:block;font-weight:500;font-size:14px;line-height:1.25}
   .meta>span{display:flex;align-items:center;margin-top:3px;font-size:12px;color:var(--muted)}
+  .meta>span.baile-nome{color:var(--ink-2,#cfcac3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--gold)}
   .empty{padding:80px 0;text-align:center;color:var(--muted)}
   .spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);margin:0 auto 18px;animation:gira 1s linear infinite}
@@ -461,25 +462,22 @@ function cardVideo(x) {
     : `${linkBaile(e)}?v=${encodeURIComponent(x.codigo)}`;
   return `<a class="card" href="${esc(href)}"${e.aberto === false ? ' target="_blank" rel="noopener"' : ""} aria-label="Vídeo ${esc(x.codigo)} do baile ${esc(x.nome)}">
     <div class="thumb"><img src="${capaUrl(x.video_id, 500)}" alt="" loading="lazy"><span class="badge">Nº ${esc(x.codigo)}</span><span class="play"><i></i></span></div>
-    <div class="meta"><b>Vídeo nº ${esc(x.codigo)}</b><span>${esc(x.nome)}</span></div></a>`;
+    <div class="meta"><b>Vídeo nº ${esc(x.codigo)}</b><span class="baile-nome">${esc(x.nome)}</span>${x.data ? `<span>${esc(dataCurta(x.data))}</span>` : ""}</div></a>`;
 }
-function porBaile(lista) {
-  const grupos = [];
-  for (const x of lista) {
-    let g = grupos.find((g) => g.evento === x.evento);
-    if (!g) grupos.push((g = { evento: x.evento, nome: x.nome, data: x.data, itens: [] }));
-    g.itens.push(x);
-  }
-  grupos.sort((a, b) => String(b.data).localeCompare(String(a.data)));
-  return grupos.map((g) => `<div class="grupo"><h4>${esc(g.nome)} <span>${esc(dataLonga(g.data))}</span></h4><div class="grid">${g.itens.map(cardVideo).join("")}</div></div>`).join("");
+// resultado da busca por selfie: os vídeos lado a lado (sem separar por baile), na ordem de semelhança;
+// cada card diz de qual baile é e a data
+function gradeVideos(lista) { return `<div class="grid">${lista.map(cardVideo).join("")}</div>`; }
+function dataCurta(d) {
+  const [a, m, dia] = String(d).split("-").map(Number);
+  return a ? new Date(a, m - 1, dia).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "").replace(/ de /g, " ") : "";
 }
 function mostrarResultado(seus, talvez) {
   const n = seus.length;
   $("#lista").innerHTML = (n
     ? `<section class="month"><h2>Encontramos você <span>${n} ${n === 1 ? "vídeo" : "vídeos"}</span></h2>
-        <div class="rosto-topo"><p>Toque no vídeo para ver a prévia e confirmar que é você.</p><button type="button" class="btn sec" data-todos>Ver todos os bailes</button></div>${porBaile(seus)}</section>`
+        <div class="rosto-topo"><p>Toque no vídeo para ver a prévia e confirmar que é você.</p><button type="button" class="btn sec" data-todos>Ver todos os bailes</button></div>${gradeVideos(seus)}</section>`
     : `<section class="month"><h2>Não temos certeza <span>confira abaixo</span></h2><div class="rosto-topo"><p>Não achamos um vídeo com certeza. Veja se você está em algum destes.</p><button type="button" class="btn sec" data-todos>Ver todos os bailes</button></div></section>`)
-    + (talvez.length ? `<section class="month talvez"><h2>Pode ser você também <span>${talvez.length}</span></h2>${porBaile(talvez)}</section>` : "");
+    + (talvez.length ? `<section class="month talvez"><h2>Pode ser você também <span>${talvez.length}</span></h2>${gradeVideos(talvez)}</section>` : "");
   $("#lista").querySelectorAll("[data-todos]").forEach((b) => b.addEventListener("click", () => { listaBailes(); $("#selfie").scrollIntoView({ behavior: "smooth" }); }));
 }
 function abrirRosto() {
