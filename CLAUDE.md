@@ -715,6 +715,14 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   chama a SQL pública `rostos_situacao()` (só contagens: vídeos ativos x vídeos no banco, por baile dos últimos 12 meses) e
   refaz o banco de todo baile desatualizado cujo último vídeo foi publicado há mais de 1 h (`indexar.py --auto` e
   `--gravar-tudo`). Baile novo entra sozinho (precisa de `drive_finais`); vídeos novos entram em até ~6 h.
+  **Botão no Editor Dançante (16/12/2026, pedido da Aresta; o cron do GitHub às vezes atrasa ou pula rodadas):** painel
+  "Busca por selfie" na lateral da Operação ("55 de 62 vídeos", situação, botão "Atualizar busca por selfie"). A página chama
+  direto a função `rostos-pedir` (verify_jwt off, CORS aberto) com o `url_galeria` do baile: sem `iniciar` devolve só
+  contagens/estado (em_dia | pendente | rodando | falhou | fila | sem_videos | erro); com `iniciar` dispara
+  `reconhecimento-indexar.yml` para o slug (rodadas se chamam "Rostos · <slug>", `run-name`) e grava `rostos_pedidos`
+  (evento_id, pedido_em; RLS sem políticas). Não dispara se o banco já está em dia, se já há rodada daquele baile ou se outra
+  rodada está NA FILA (uma 2ª na fila do mesmo grupo cancelaria a 1ª). Token do GitHub: segredo `GH_ACTIONS_TOKEN` do
+  Supabase bailes (fine-grained, só o repo entregas, Actions: read and write); sem ele o painel mostra a situação e esconde o botão.
   **Cuidado com o Drive (15/12/2026):** três montagens em paralelo (~30 GB em 1 h) fizeram o Drive recusar os downloads
   dos servidores do GitHub (devolve uma página no lugar do vídeo; do Supabase os mesmos arquivos baixam normalmente, então
   clientes não são afetados). Por isso: montagens sempre em fila (grupo `reconhecimento-banco`), 2 s entre downloads, 3
