@@ -1,4 +1,5 @@
 name: Reconhecimento · montar banco de rostos de um baile
+run-name: "Rostos · ${{ inputs.evento }}"
 # Lê os Finais do baile no Drive e grava as assinaturas dos rostos no Supabase (apagadas 12 meses depois do baile).
 on:
   workflow_dispatch:
