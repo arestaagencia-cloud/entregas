@@ -118,7 +118,7 @@ E-mails de entrega e de códigos (`_shared/pagamento.ts`, publicado em mp-webhoo
 
 ## Dashboards
 
-**Rodapé e WhatsApp:** rodapé de todas as páginas (HUB, painéis, páginas de entrega antigas) = "ArestAgência - Produção de Conteúdo". Painéis e páginas de entrega têm botão flutuante do WhatsApp (canto inferior direito, wa.me/5561991283546 com mensagem pronta); o HUB interno não tem.
+**Rodapé e WhatsApp:** rodapé de todas as páginas (HUB, painéis, páginas de entrega antigas) = "ArestAgência - Produção de Conteúdo". Exceção: página dos bailes e galerias SEM essa linha (16/12/2026, pedido da Aresta); lá o rodapé começa por "Não quer que o seu vídeo apareça…?" + quebra de linha + "Fale com a gente e retiramos.", depois os links legais e a razão social. Painéis e páginas de entrega têm botão flutuante do WhatsApp (canto inferior direito, wa.me/5561991283546 com mensagem pronta); o HUB interno não tem.
 
 **Abertura dos painéis:** sempre 80% da altura da tela (`height:80svh`), mosaico ou foto (foto em `object-fit:cover` com degradê para o texto). Título e números se ajustam à altura. No lightbox aparecem só o título e o nome do arquivo (a linha cliente · mês fica escondida).
 
