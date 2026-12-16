@@ -649,6 +649,11 @@
       </div>
       <button class="leve" id="btEnviarProntos" type="button" style="margin-top:8px" hidden>Enviar para o Drive os prontos</button>
     </div>
+    <div class="pain" id="rfPain">
+      <div class="pain-h"><h2>Busca por selfie</h2><span class="muted" style="font-size:12px" id="rfNum"></span></div>
+      <p class="muted" id="rfTxt" style="font-size:13px;line-height:1.45;margin:8px 0 0">Conferindo…</p>
+      <button class="leve" id="btRostos" type="button" style="margin-top:10px" hidden>Atualizar busca por selfie</button>
+    </div>
     <div class="pain disco" id="disco"></div>
     <button class="link-ap" id="linkAp" type="button"><span id="linkApTxt"></span><span style="color:var(--ink)">Ajustar</span></button>
   </aside>
@@ -841,7 +846,7 @@ function irPara(n){
   desenharEtapas();
   if(n===1) desenharT1();
   if(n===2){ carregarTeste().then(()=>{ atualizarExemplo(true); miniaturasLut() }); carregarEfeitos() }
-  if(n===3){ desenharOp(); lerPublicados() }
+  if(n===3){ desenharOp(); lerPublicados(); rostos() }
   if(n===4){ carregarT4().then(desenharVivo).catch(e=>toast(e.message)) }
 }
 function desenharEtapas(){
@@ -1080,7 +1085,7 @@ $("#aSigla").onchange=async()=>{
 };
 $("#aData").onchange=async()=>{ desenharSigla();
   try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{nome_data:$("#aData").checked}}); await carregarBaile(false); desenharSigla()}catch(e){toast(e.message)} };
-$("#aGal").onchange=async()=>{ try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{url_galeria:$("#aGal").value.trim()}}); E.publicados=null; lerPublicados(); toast("Link da galeria salvo")}catch(e){toast(e.message)} };
+$("#aGal").onchange=async()=>{ try{E.dados.ajustes=await api("/api/ajustes",{baile:E.baile,ajustes:{url_galeria:$("#aGal").value.trim()}}); E.publicados=null; lerPublicados(); rostos(); toast("Link da galeria salvo")}catch(e){toast(e.message)} };
 function desenharDriveAp(){
   const a=E.dados.ajustes;
   $("#txtDrive").textContent = a.destino_drive ? a.destino_drive.replace(/^\/Users\/[^/]+/,"~") : "Nenhuma pasta";
@@ -1538,6 +1543,36 @@ async function lerPublicados(){
   }catch(e){}
 }
 setInterval(()=>{ if(E.tela===3&&!document.hidden) lerPublicados() },30000);
+
+// busca por selfie: mostra quantos vídeos já estão no banco de rostos e avisa o robô para incluir os novos
+async function rostos(iniciar){
+  const url=((E.dados&&E.dados.ajustes.url_galeria)||"").trim();
+  const b=$("#btRostos"), txt=$("#rfTxt"), num=$("#rfNum");
+  if(!url){ num.textContent=""; txt.textContent="Coloque o link da galeria do baile na Aparência (Drive e galeria) para usar a busca por selfie."; b.hidden=true; return }
+  if(iniciar){ b.disabled=true; b.textContent="Avisando o sistema…" }
+  try{
+    const r=await fetch(`${SUPA.url}/functions/v1/rostos-pedir`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({galeria:url,iniciar:!!iniciar})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.erro||"Erro");
+    E.rf=d;
+    num.textContent=d.ativos?`${d.banco} de ${d.ativos} vídeos`:"";
+    const quando=d.atualizado?new Date(d.atualizado).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(",",""):"";
+    txt.textContent=d.info+(d.estado==="em_dia"&&quando?` Última atualização: ${quando}.`:"");
+    txt.style.color=d.estado==="falhou"||d.estado==="erro"?"var(--erro)":"";
+    b.hidden=d.configurado===false||d.estado==="em_dia"||d.estado==="sem_videos";
+    b.disabled=d.estado==="rodando";
+    b.textContent=d.estado==="rodando"?"Montando a busca…":"Atualizar busca por selfie";
+    if(iniciar) toast(d.estado==="rodando"?"Busca por selfie: pedido enviado":d.info);
+  }catch(e){
+    if(iniciar) toast(e.message==="Erro"?"Não deu para avisar agora":e.message);
+    txt.textContent=navigator.onLine?"Não consegui conferir agora. Tento de novo em instantes.":"Sem internet. A busca por selfie é atualizada quando o Mac voltar a ficar online.";
+    txt.style.color=""; b.disabled=false; b.textContent="Atualizar busca por selfie";
+  }
+}
+$("#btRostos").onclick=()=>rostos(true);
+// confere a cada minuto (a cada 20 s enquanto o robô está montando)
+let rfUlt=0;
+setInterval(()=>{ if(E.tela!==3||document.hidden) return; const passo=E.rf&&E.rf.estado==="rodando"?20000:60000; if(Date.now()-rfUlt>=passo){ rfUlt=Date.now(); rostos() } },5000);
 
 // telão, iPad, sair
 async function mostrarIpad(){
