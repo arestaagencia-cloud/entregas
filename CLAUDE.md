@@ -698,7 +698,7 @@ Duas páginas, geradas por `python3 gerar_bailes.py`:
   MIT), calcula a assinatura (AuraFace v1 `glintr100.onnx`, Apache 2.0, ArcFace R100) e chama a função SQL pública
   `buscar_rostos(evento, vetor)` (devolve só número do vídeo + semelhança, só vídeos `ativo`). Nada é guardado: sem log de
   acesso, a foto é descartada. Classificação (`servidor.py`): "Encontramos você" = nota ≥ max(0,40; melhor − 0,25);
-  "Pode ser você também" = 0,30 até o corte. Código em `reconhecimento/` (rosto.py, servidor.py, indexar.py, Dockerfile).
+  "Pode ser você também" = 0,36 até o corte (era 0,30 até 16/12/2026; tirou as sobras sem perder vídeos certos), até 8 vídeos. Código em `reconhecimento/` (rosto.py, servidor.py, indexar.py, Dockerfile).
   **Banco:** tabela `rostos` (evento_id, codigo, emb vector(512); RLS sem políticas), apagada pelo pg_cron
   `lgpd-apagar-rostos` 12 meses após `eventos.data`. **Montar o banco de um baile:** workflow "Reconhecimento · montar
   banco de rostos de um baile" (`reconhecimento-indexar.yml`, input `evento`): baixa os Finais à venda (pasta pública

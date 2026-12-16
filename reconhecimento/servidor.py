@@ -9,7 +9,7 @@ from rosto import Rosto
 SUPA = "https://jlogxdjttufiiikiezfe.supabase.co"
 CHAVE = "sb_publishable_ilWt8PPFiHuOBCmiCcsZ3A_CTmqyjmR"  # chave pública (a mesma das galerias)
 ORIGENS = {"https://entregas.arestagencia.com.br", "https://bailes.arestagencia.com.br"}
-LIM_FORTE, LIM_TALVEZ, JANELA = 0.40, 0.30, 0.25
+LIM_FORTE, LIM_TALVEZ, JANELA = 0.40, 0.36, 0.25  # talvez: 0,30 -> 0,36 em 16/12/2026 (pedido da Aresta)
 R = Rosto(threads=2)
 
 
