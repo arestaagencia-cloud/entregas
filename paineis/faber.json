@@ -4067,6 +4067,81 @@
    "pasta": "1hBKI8ZuhmQBT_VFMjd3WT19Je1V7AwH_",
    "fmt": "v",
    "up": "2026-11-06"
+  },
+  {
+   "id": "14nEhFM0v7SV-0sE9bXDPDaGyd_XqqOWx",
+   "nome": "F. Benefício Antecipado - Surgery First - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "14s_lfXfqN9eSDjFbGKerHI5iFqKzd8Jz",
+   "nome": "F. Na Mídia - Research Selection - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "fmt": "v",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "1CeWu9ny2-fp6yVGNX72bfHBMdrXhN0GG",
+   "nome": "F. Na Mídia - Leading Book - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "fmt": "v",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "1DBCm3tklrKtvrtMnfPP0aAM0Zfa5XhcE",
+   "nome": "F. Alinhadores - First in Brazil Graphy - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "fmt": "v",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "1IYRagfFUolB0Qqnxb7D2NxH1mctcb1L1",
+   "nome": "F. Na Mídia - Seleção de Pesquisas - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "1_mjGQU8ZXDk0p7I2unAIP-BFVakFM5JU",
+   "nome": "F. Alinhadores - Keep pacients using - Dr. Jorge - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "fmt": "v",
+   "up": "2026-12-17"
+  },
+  {
+   "id": "1eo0rY1Rc0yjKqQzInrtHkVztJHkVLgj8",
+   "nome": "F. Ortodontia Infantil - Chupar Dedo - Dra. Carol - V.1.mp4",
+   "tipo": "video",
+   "cliente": "Clínica Faber",
+   "mes": "2026-12",
+   "servico": "Clínica Faber - Dezembro.26",
+   "pasta": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+   "fmt": "v",
+   "up": "2026-12-17"
   }
  ],
  "categorias": {
@@ -4227,6 +4302,12 @@
    }
   ],
   "meses": [
+   {
+    "cliente": "Clínica Faber",
+    "mes": "2026-12",
+    "id": "19zuczbrXKxgY4_Hk30EsrUkg9c5UFcWZ",
+    "nome": "12. Clínica Faber - Dezembro.26"
+   },
    {
     "cliente": "Clínica Faber",
     "mes": "2023-12",
