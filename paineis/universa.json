@@ -6108,6 +6108,47 @@
    "pasta": "1OsK7fWsc8l8psCJkyLgj6R4OsFaQfw_c",
    "fmt": "h",
    "up": "2026-12-07"
+  },
+  {
+   "id": "1F9xqXU48KOB_OCDwIQ1VOanOCy_rLV-b",
+   "nome": "F. Vitrinni - Estacionamento Lava Jato - V.1.mov",
+   "tipo": "video",
+   "cliente": "Vitrinni",
+   "mes": "2026-12",
+   "servico": "Vitrinni - Dezembro.26",
+   "pasta": "1tpHbNZkLpiAi43z9ZFaN2LUo3W9Tpsgb",
+   "up": "2026-12-21"
+  },
+  {
+   "id": "1HZefDX4yyk0OnYEbqfgTPkAmgnjWzPhe",
+   "nome": "F. Vitrinni - Ponto de Coleta - V.1.mov",
+   "tipo": "video",
+   "cliente": "Vitrinni",
+   "mes": "2026-12",
+   "servico": "Vitrinni - Dezembro.26",
+   "pasta": "1tpHbNZkLpiAi43z9ZFaN2LUo3W9Tpsgb",
+   "up": "2026-12-21"
+  },
+  {
+   "id": "1XW9bjEsvy8ah5rd6JoslfnPnksN49S21",
+   "nome": "F. Vitrinni - Férias no Vitrinni - V.1.mov",
+   "tipo": "video",
+   "cliente": "Vitrinni",
+   "mes": "2026-12",
+   "servico": "Vitrinni - Dezembro.26",
+   "pasta": "1tpHbNZkLpiAi43z9ZFaN2LUo3W9Tpsgb",
+   "up": "2026-12-21"
+  },
+  {
+   "id": "1vRJQHEUjG0CJ1Qu4qF54eDRnO3I0AJOb",
+   "nome": "F. Vitrinni - Volta às Aulas - V.1.mov",
+   "tipo": "video",
+   "cliente": "Vitrinni",
+   "mes": "2026-12",
+   "servico": "Vitrinni - Dezembro.26",
+   "pasta": "1tpHbNZkLpiAi43z9ZFaN2LUo3W9Tpsgb",
+   "fmt": "v",
+   "up": "2026-12-21"
   }
  ],
  "pastas": {
@@ -6509,6 +6550,12 @@
     "mes": "2026-11",
     "id": "1fCQ_eoOoCc9nUeQf0wI1lHOTZhJsLk9A",
     "nome": "14. Vitrinni - Novembro.26"
+   },
+   {
+    "cliente": "Vitrinni",
+    "mes": "2026-12",
+    "id": "1tpHbNZkLpiAi43z9ZFaN2LUo3W9Tpsgb",
+    "nome": "15. Vitrinni - Dezembro.26"
    },
    {
     "cliente": "Óptica Premium",
