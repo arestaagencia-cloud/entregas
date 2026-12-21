@@ -18,8 +18,9 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://entregas.arestagencia.com.br"
 ACESSO = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/acesso"
 CAPA = "a7408585_1"  # foto da equipe usada como capa do Hub (assets/equipe/, copiada para <raiz>/fotos/equipe/)
+TAR = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/tarefas"
 FIN = "https://oevzlxtyjdqrlvhuysgf.supabase.co/functions/v1/financeiro"
-AREAS = ["inicio", "financeiro", "administrativo", "projetos"]  # inicio = raiz; /operacao/ é o HUB de entregas (gerar_hub.py)
+AREAS = ["inicio", "tarefas", "financeiro", "administrativo", "projetos"]  # inicio = raiz; /operacao/ é o HUB de entregas (gerar_hub.py)
 
 
 def ler(p):
@@ -76,6 +77,7 @@ def main():
         "base": a.base,
         "acesso": ACESSO,
         "fin": FIN,
+        "tar": TAR,
         "img": SITE,
         "paineis": paineis,
         "total": total,

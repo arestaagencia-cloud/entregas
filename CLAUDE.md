@@ -895,6 +895,19 @@ saldo igual de jan/2025 a out/2026 (em 2023–2024 o Notion não somava o saldo 
 entradas + 1.722 saídas (jul/2023 a out/2026; totais conferidos com o Notion), 35 categorias, 2 bancos, 3 reservas,
 11 movimentações. Rodar de novo não altera o que já foi importado. Contas fixas iniciais = lista de out/2026 (R$ 14.850).
 
+## Tarefas (hub.arestagencia.com.br/tarefas/, desde 21/12/2026, pedido da Aresta)
+Lista de afazeres PRIVADA (só a dona vê as próprias tarefas). Acesso: linha `acessos (email,'tarefas','editar')`
+(hoje só aresta.amon@gmail.com). Dados no Supabase `arestagencia-gestao`, tabela `tarefas` (dono = e-mail, titulo, notas,
+prazo, prioridade alta|media|baixa, cliente, area, subtarefas jsonb [{t,f}], repetir jsonb {freq dia|semana|mes|ano, a_cada,
+dia}, serie, feita_em, apagado_em; RLS sem políticas). Função `tarefas` (listar | salvar | concluir | apagar | restaurar),
+mesma checagem do Hub e filtro por `dono`; nada de tarefa vai no HTML nem nos repositórios.
+Repetição: ao concluir, a função cria a próxima (`proxima()`, mantém o dia do mês, ajusta para meses curtos, pula datas
+passadas); desmarcar apaga a próxima se ninguém mexeu nela. `listar` traz as abertas + concluídas dos últimos 60 dias.
+Página: área `tarefas` do admin_template.html (prefixo `tar`/`T`, `DATA.tar`): adicionar rápido (Enter, prazo e
+prioridade), grupos Atrasadas · Hoje · Amanhã · Próximos 7 dias · Mais adiante · Sem prazo, Concluídas recolhidas, filtro
+por cliente/área e busca, janela de edição (subtarefas, notas, repetir, excluir). Início do Hub: bloco "Para hoje"
+(atrasadas + hoje) para quem tem a área. Excluir só esconde: `update tarefas set apagado_em = null where id = ...`.
+
 ## Painel administrativo (hub.arestagencia.com.br, desde 02/12/2026)
 Site central da empresa, repositório `arestaagencia-cloud/hub` (GitHub Pages, branch main, raiz). A raiz `/` mostra
 os cards das áreas (pequenos, os 4 numa linha no computador e 2x2 no celular; fundo escuro texturizado com o nome da área na fonte
