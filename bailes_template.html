@@ -279,6 +279,17 @@
     .barra{grid-template-columns:1fr auto;row-gap:4px}.barra .trilho{grid-column:1/-1;order:3}
     .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
+  .pf{position:relative}
+  .perfil{width:38px;height:38px;border-radius:50%;border:1px solid #333;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;background:var(--card-2,#161616);color:var(--gold)}
+  .perfil img{width:100%;height:100%;object-fit:cover}
+  .perfil:hover{border-color:#555}
+  .menu-pf{position:absolute;right:0;top:calc(100% + 10px);z-index:40;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);text-align:left}
+  .mp-h{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .mp-h b{display:block;font-weight:600;font-size:14px}.mp-h span{font-size:12px;color:var(--muted);word-break:break-all}
+  .menu-pf button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2)}
+  .menu-pf button:hover{background:#1c1c1c;color:var(--ink)}
+  @media (max-width:760px){#atualizar{padding:7px 12px}}
+{{TOPO_CSS}}
 </style>
 </head>
 <body>
@@ -294,10 +305,17 @@
   </div>
 </div>
 
-<header class="top" id="topo" hidden>
-  <div class="esq"><a class="chip" href="/operacao/">← Hub</a></div>
-  <div class="brand"><img src="data:image/png;base64,{{LOGO}}" alt=""><span>ARESTAGÊNCIA</span></div>
-  <div class="dir"><span class="quem" id="quem"></span><button class="chip" id="atualizar" type="button">Atualizar</button></div>
+<header class="hb-top" id="topo" hidden>
+  <div class="hb-g">
+    <a class="hb-brand" href="/" aria-label="ArestAgência, início do Hub"><img src="data:image/png;base64,{{LOGO}}" alt="" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
+    <nav class="hb-abas" id="hbAbas" aria-label="Áreas do Hub"></nav>
+    <div class="hb-dir">
+      <button class="chip" id="atualizar" type="button" title="Buscar os números de novo">Atualizar</button>
+      <div class="pf"><button type="button" class="perfil" id="perfil" aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"><span>·</span></button>
+        <div class="menu-pf" id="menuPerfil" role="menu" hidden><div class="mp-h"><b id="mpNome"></b><span id="mpMail"></span></div>
+          <button type="button" id="mpSair" role="menuitem">Sair</button></div></div>
+    </div>
+  </div>
 </header>
 
 <main class="wrap" id="app" hidden>
@@ -583,7 +601,7 @@ aplicarDetalhes();
 function desenhar() {
   $("#carregando").hidden = true; $("#topo").hidden = false; $("#app").hidden = false;
   mosaico();
-  const u = D.usuario || {}; $("#quem").textContent = u.displayName || u.emailAddress || "";
+  contaUI(D.usuario || {});
   const t = D.totais, B = D.bailes;
   const ticketMedio = t.vendas ? Math.round(t.receita_centavos / t.vendas) : 0;
   $("#kpis").innerHTML = [
@@ -1141,6 +1159,23 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-co
   (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copiar) : Promise.reject()).then(() => { const t = b.textContent; b.textContent = "Link copiado"; setTimeout(() => (b.textContent = t), 1600); }).catch(() => prompt("Copie o link:", b.dataset.copiar)); });
 document.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-tip]"), tip = $("#tip");
   if (!el) { tip.style.display = "none"; return; } tip.textContent = el.dataset.tip; tip.style.display = "block"; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; });
+
+// ---------- conta (canto superior direito) ----------
+let EU = null;
+async function contaUI(u) {
+  if (!EU) { EU = u || {}; try { const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=user", { headers: { Authorization: `Bearer ${G.tok}` } }); if (r.ok) EU = Object.assign({}, EU, (await r.json()).user || {}); } catch {} }
+  const nome = EU.displayName || EU.emailAddress || "", b = $("#perfil");
+  b.innerHTML = EU.photoLink ? `<img src="${EU.photoLink.replace(/"/g, "")}" alt="" referrerpolicy="no-referrer">` : `<span>${(nome[0] || "?").toUpperCase().replace(/[<>&]/g, "")}</span>`;
+  b.title = nome; $("#mpNome").textContent = EU.displayName || "Conta Google"; $("#mpMail").textContent = EU.emailAddress || "";
+  hbConferir(G.tok, G.exp, EU);
+}
+function menuPf(abrir) { $("#menuPerfil").hidden = !abrir; $("#perfil").setAttribute("aria-expanded", String(abrir)); if (abrir) $("#mpSair").focus(); }
+$("#perfil").onclick = (e) => { e.stopPropagation(); menuPf($("#menuPerfil").hidden); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#menuPerfil").hidden) { menuPf(false); $("#perfil").focus(); } });
+document.addEventListener("click", (e) => { if (!e.target.closest("#menuPerfil") && !$("#menuPerfil").hidden) menuPf(false); });
+$("#mpSair").onclick = () => { const t = G.tok; G.tok = null; G.exp = 0; for (const k of ["aresta-bailes-s", "aresta-hub-s", "aresta-admin-s"]) { try { sessionStorage.removeItem(k); } catch {} }
+  try { t && google.accounts.oauth2.revoke(t, () => {}); } catch {} location.reload(); };
+{{TOPO_JS}}
 
 // token do Google vence em 1 h: volta para o login
 setInterval(() => { if (D && !$("#app").hidden && !logado()) bloquear("Sua conexão com o Google terminou.\nEntre de novo para continuar."); }, 15000);

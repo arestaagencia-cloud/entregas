@@ -320,6 +320,8 @@ def pagina(destino):
                 .replace("/*__PUB__*/null", json.dumps({"google": hub.get("google_client_id"), "chave": hub.get("chave_drive")})))
     destino = Path(destino) / "operacao" / "index.html"
     destino.parent.mkdir(parents=True, exist_ok=True)
+    import topo_hub
+    html = topo_hub.aplicar(html, "operacao")
     destino.write_text(html)
     print(f"{destino}: página do HUB (dados em {DADOS_URL})")
 

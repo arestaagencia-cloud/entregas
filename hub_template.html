@@ -66,7 +66,7 @@
   nav.secoes a:hover{color:var(--ink)}
 
   /* seções */
-  section.sec{border-top:1px solid var(--line);scroll-margin-top:70px}
+  section.sec{border-top:1px solid var(--line);scroll-margin-top:128px}
   section.sec:first-of-type{border-top:0}
   section.sec.alt{background:#080808}
   .sec-in{padding-top:72px;padding-bottom:84px}
@@ -322,7 +322,8 @@
 
   @media (max-width:760px){
     .top-g{grid-template-columns:auto 1fr auto;gap:12px}
-    .t-esq .sync,.btn-gold span,.top-g .brand span{display:none}
+    .t-esq .sync,.btn-gold span,.top-g .brand span,.hb-sub .sync{display:none}
+    .hb-sub nav.secoes{overflow-x:auto;scrollbar-width:none}
     .btn-gold{padding:0 12px}
     .top-g .brand{justify-content:center}
     .t-dir{gap:14px}
@@ -450,6 +451,7 @@
     .ag-seg button{padding:0 11px}
     .ag-grid input:not([type=checkbox]),.ag-grid select,.ag-grid textarea{font-size:16px}
   }
+{{TOPO_CSS}}
 </style>
 </head>
 <body>
@@ -466,24 +468,27 @@
   <div class="erro" id="erro"></div>
 </form></div>
 
-<header class="top">
-  <div class="wrap top-g">
-    <div class="t-esq">
-      <button type="button" class="btn-gold" id="refresh" title="Lê o Drive agora e atualiza todos os painéis">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        <span>Atualizar sistema</span>
-      </button>
-      <span class="sync" id="sync">Atualizado em …</span>
-    </div>
-    <a class="brand" href="/" title="Voltar ao Hub"><img src="data:image/png;base64,{{LOGO}}" alt="ArestAgência" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
-    <div class="t-dir">
-      <nav class="secoes" aria-label="Seções"><a href="#inicio" class="on">Início</a><a href="#agenda">Agenda</a><a href="#upload">Upload</a><a href="#paineis">Painéis</a></nav>
+<header class="hb-top">
+  <div class="hb-g">
+    <a class="hb-brand" href="/" aria-label="ArestAgência, início do Hub"><img src="data:image/png;base64,{{LOGO}}" alt="" width="34" height="34"><span>ARESTAGÊNCIA</span></a>
+    <nav class="hb-abas" id="hbAbas" aria-label="Áreas do Hub"></nav>
+    <div class="hb-dir">
       <div class="pf"><button type="button" class="perfil" id="perfil" hidden aria-label="Conta" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPerfil"></button>
         <div class="menu-pf" id="menuPerfil" role="menu" hidden><div class="mp-h"><b id="mpNome"></b><span id="mpMail"></span></div>
           <button type="button" id="mpTroca" role="menuitem">Trocar de conta</button><button type="button" id="mpSair" role="menuitem">Sair</button></div></div>
     </div>
   </div>
 </header>
+<div class="hb-sub"><div class="hb-sub-g">
+  <div>
+    <button type="button" class="btn-gold" id="refresh" title="Lê o Drive agora e atualiza todos os painéis">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      <span>Atualizar sistema</span>
+    </button>
+    <span class="sync" id="sync">Atualizado em …</span>
+  </div>
+  <nav class="secoes" aria-label="Seções da Operação"><a href="#inicio" class="on">Abertura</a><a href="#agenda">Agenda</a><a href="#upload">Upload</a><a href="#paineis">Painéis</a></nav>
+</div></div>
 
 <main>
   <section class="hero" id="inicio">
@@ -1549,6 +1554,7 @@ function agAbrir(it,data,origem){
   setTimeout(()=>(novo?f.titulo:m.querySelector('.ag-x')).focus(),30);
 }
 
+{{TOPO_JS}}
 // ---------- sessão: sempre com login Google; sem Google conectado, o HUB fecha ----------
 // sessionStorage = só esta aba, some ao fechar. Guarda a chave e o token para sobreviver ao recarregar (ex.: Atualizar sistema).
 const SESS={get(){try{return JSON.parse(sessionStorage.getItem('aresta-hub-s')||'null')}catch(e){return null}},
@@ -1563,6 +1569,7 @@ async function entrar(senha,via){
   $('#gate').hidden=true;$('#gMsg').textContent='';$('#perfil').hidden=false;
   if(!INI){INI=true;iniciar()}
   if(via==='google'){EU=null;await quemSouEu()}
+  hbConferir(via==='google'?G.tok:null,G.exp,EU);
   perfilUI();if(via==='google'){carregarAutores(calYM)}
   agendaCarregar();
 }

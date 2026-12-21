@@ -27,6 +27,8 @@ HUB = Path(sys.argv[sys.argv.index("--hub") + 1]) if "--hub" in sys.argv else RA
 logos = {g["evento"]: f'{SITE}/bailes/{g["pasta"]}/{g["parceiro"]["logo"]}' for g in galerias if (g.get("parceiro") or {}).get("logo")}
 hub = (RAIZ / "bailes_template.html").read_text().replace("{{LOGO}}", logo).replace(
     "{{LOGOS}}", json.dumps(logos, ensure_ascii=False).replace("</", "<\\/"))
+import topo_hub
+hub = topo_hub.aplicar(hub, "bailes")
 if HUB.is_dir():
     (HUB / "operacao" / "bailes").mkdir(parents=True, exist_ok=True)
     (HUB / "operacao" / "bailes" / "index.html").write_text(hub)

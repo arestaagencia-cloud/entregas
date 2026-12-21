@@ -895,6 +895,15 @@ saldo igual de jan/2025 a out/2026 (em 2023–2024 o Notion não somava o saldo 
 entradas + 1.722 saídas (jul/2023 a out/2026; totais conferidos com o Notion), 35 categorias, 2 bancos, 3 reservas,
 11 movimentações. Rodar de novo não altera o que já foi importado. Contas fixas iniciais = lista de out/2026 (R$ 14.850).
 
+## Barra superior única do Hub (21/12/2026, pedido da Aresta)
+Todas as páginas internas do hub.arestagencia.com.br usam a MESMA barra do Hub principal: marca (volta ao início), áreas
+no meio (Tarefas · Operação · Bailes · Financeiro · Administrativo · Projetos, só as liberadas) e conta à direita.
+Hub principal/Tarefas/Financeiro: `ABAS` em admin_template.html. Operação e Bailes: `topo_hub.py` (`ABAS`, CSS e JS
+injetados por `{{TOPO_CSS}}`/`{{TOPO_JS}}` em hub_template.html e bailes_template.html, via gerar_hub.py e gerar_bailes.py).
+Mudou uma área? Mude nos DOIS lugares. As áreas liberadas vêm da função `acesso` e ficam na sessão `aresta-admin-s`
+(`hbConferir()`), então o login vale para todas as áreas. Na Operação, "Atualizar sistema" e as seções (Abertura, Agenda,
+Upload, Painéis) ficam numa segunda faixa logo abaixo (fixa no computador). Nos Bailes: "Atualizar" + foto da conta com Sair.
+
 ## Tarefas (hub.arestagencia.com.br/tarefas/, desde 21/12/2026, pedido da Aresta)
 Lista de afazeres PRIVADA (só a dona vê as próprias tarefas). Acesso: linha `acessos (email,'tarefas','editar')`
 (hoje só aresta.amon@gmail.com). Dados no Supabase `arestagencia-gestao`, tabela `tarefas` (dono = e-mail, titulo, notas,
